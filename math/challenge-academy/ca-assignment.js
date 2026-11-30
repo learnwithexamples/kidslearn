@@ -6,6 +6,7 @@
     const params = new URLSearchParams(location.search);
     const topic = params.get('t');
     const id = Number(params.get('n')) || 1;
+    const set = Math.min(Math.max(Number(params.get('s')) || 1, 1), CA.ASSIGNMENT_SETS);
     const sheet = document.getElementById('ca-sheet');
 
     /** A worksheet for one of the ordinary math pages: worksheets/topics/<slug>.js */
@@ -30,12 +31,12 @@
         const info = CA.info(id);
         if (!info) { sheet.textContent = 'That lesson does not exist.'; return; }
         if (!CA.isAvailable(id)) { sheet.textContent = 'This lesson is coming soon.'; return; }
-        document.title = `Lesson ${id} Assignment - ${info.title} - Challenge Academy`;
+        document.title = `Lesson ${id} Assignment ${set} - ${info.title} - Challenge Academy`;
         document.getElementById('ca-back').href = `lesson.html?n=${id}#assignment`;
-        document.getElementById('ca-pdf').href = CA.pdfFile(id);
+        document.getElementById('ca-pdf').href = CA.pdfFile(id, set);
         const s = document.createElement('script');
         s.src = CA.lessonFile(id);
-        s.onload = () => render(CA.lessons[id], { title: info.title, series: `Challenge Academy · Book ${info.book} · Lesson ${id} · Assignment`, keyTitle: `Lesson ${id}: ${info.title}` });
+        s.onload = () => render(CA.lessons[id], { set, title: info.title, series: `Challenge Academy · Book ${info.book} · Lesson ${id} · Assignment ${set} of ${CA.ASSIGNMENT_SETS}`, keyTitle: `Lesson ${id}: ${info.title} (Assignment ${set})` });
         s.onerror = () => { sheet.textContent = 'This lesson is not available yet.'; };
         document.head.appendChild(s);
     }
@@ -47,7 +48,7 @@
     }
 
     function render(lesson, info) {
-        const problems = CA.buildAssignment(lesson);
+        const problems = CA.buildAssignment(lesson, info.set || 1);
         const cols = (lesson.assignmentCols === 1 ? ' one-col' : '') + (lesson.compact ? ' compact' : '');
         let html = `
             <div class="ca-sheet-head">

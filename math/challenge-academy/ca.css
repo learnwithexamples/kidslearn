@@ -139,3 +139,9 @@ body.ca-sheet-page { background: #edf2f7; padding: 20px; font-family: Georgia, '
     .ca-sheet { box-shadow: none; padding: 0; max-width: none; }
     .ca-key-page { margin-top: 0; }
 }
+
+/* Lesson page: the list of assignment sheets */
+.ca-section table.ca-sets { margin: 16px auto 0; }
+.ca-section table.ca-sets th, .ca-section table.ca-sets td { border: none; border-bottom: 1px solid #e2e8f0; padding: 8px 14px; background: none; text-align: left; }
+.ca-section table.ca-sets th { color: #2d3748; }
+.ca-section table.ca-sets .ca-btn { margin: 2px; }

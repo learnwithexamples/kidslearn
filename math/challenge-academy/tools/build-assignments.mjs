@@ -7,6 +7,8 @@
  *   node … 3 --preview /some/dir   # also write PNGs of the PDF pages and of the
  *                                  # lesson page (debug view) to look at
  *   node … 3 --no-pdf --preview /some/dir   # previews only; leaves assignments/ alone
+ *   node … 3 --set 2,5                  # only assignment sheets 2 and 5 of lesson 3
+ *                                       # (each lesson has CA.ASSIGNMENT_SETS sheets)
  *   node … equations fractions          # worksheets for the other math pages
  *   node … --topics                     # every worksheet in math/worksheets/topics/
  *   node … physics/speed                # a worksheet in another subject folder
@@ -38,8 +40,12 @@ const argv = process.argv.slice(2);
 const pv = argv.indexOf('--preview');
 const previewDir = pv >= 0 ? path.resolve(argv[pv + 1]) : null;
 const noPdf = argv.includes('--no-pdf');
+// --set 3 (or --set 2,4) builds only those assignment sheets of each lesson; default all.
+const st = argv.indexOf('--set');
+const sets = st >= 0 ? argv[st + 1].split(',').map(Number)
+    : Array.from({ length: CA.ASSIGNMENT_SETS }, (_, i) => i + 1);
 const wsDir = path.resolve(dir, '..', 'worksheets');
-const plain = argv.filter((a, i) => !(pv >= 0 && i === pv + 1));
+const plain = argv.filter((a, i) => !(pv >= 0 && i === pv + 1) && !(st >= 0 && i === st + 1));
 let ids = plain.filter(a => /^\d+$/.test(a)).map(Number).concat(plain.filter(a => /^[a-z][a-z0-9-]*(\/[a-z0-9-]+)?$/.test(a)));
 const si = argv.indexOf('--subject');
 if (si >= 0) {
@@ -111,16 +117,19 @@ for (const id of ids) {
     }
     const info = CA.info(id);
     console.log(`Lesson ${id}: ${info.title}`);
-    failures += checkDom('assignment page', pageUrl('assignment.html', id));
     failures += checkDom('lesson page', pageUrl('lesson.html', id, '&debug=1'));
-
-    const out = noPdf ? path.join(previewDir || os.tmpdir(), `lesson-${CA.pad2(id)}-assignment.pdf`) : path.join(dir, CA.pdfFile(id));
-    chrome(['--no-pdf-header-footer', `--print-to-pdf=${out}`], pageUrl('assignment.html', id));
-    if (!existsSync(out) || statSync(out).size < 20000) { console.log('  ✗ the PDF was not written'); failures++; continue; }
-    console.log(`  ✓ ${path.relative(repo, out)} (${Math.round(statSync(out).size / 1024)} KB)`);
+    for (const set of sets) {
+        const url = pageUrl('assignment.html', id, `&s=${set}`);
+        failures += checkDom(`assignment ${set}`, url);
+        const name = path.basename(CA.pdfFile(id, set));
+        const out = noPdf ? path.join(previewDir || os.tmpdir(), name) : path.join(dir, CA.pdfFile(id, set));
+        chrome(['--no-pdf-header-footer', `--print-to-pdf=${out}`], url);
+        if (!existsSync(out) || statSync(out).size < 20000) { console.log(`  ✗ assignment ${set}: the PDF was not written`); failures++; continue; }
+        console.log(`  ✓ ${path.relative(repo, out)} (${Math.round(statSync(out).size / 1024)} KB)`);
+        if (previewDir) toPng(out, path.join(previewDir, name.replace(/\.pdf$/, '')));
+    }
 
     if (previewDir) {
-        toPng(out, path.join(previewDir, `lesson-${CA.pad2(id)}-assignment`));
         const dbg = path.join(previewDir, `lesson-${CA.pad2(id)}-page.pdf`);
         chrome(['--no-pdf-header-footer', `--print-to-pdf=${dbg}`], pageUrl('lesson.html', id, '&debug=1'));
         toPng(dbg, path.join(previewDir, `lesson-${CA.pad2(id)}-page`));

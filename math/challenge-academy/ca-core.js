@@ -37,7 +37,8 @@
     CA.info = id => CA.catalog.find(l => l.id === Number(id));
     CA.pad2 = n => String(n).padStart(2, '0');
     CA.lessonFile = id => `lessons/lesson-${CA.pad2(id)}.js`;
-    CA.pdfFile = id => `assignments/lesson-${CA.pad2(id)}-${CA.info(id).slug}-assignment.pdf`;
+    /** Assignment PDF for a lesson. Set 1 keeps its original name; sets 2… get a -N suffix. */
+    CA.pdfFile = (id, set = 1) => `assignments/lesson-${CA.pad2(id)}-${CA.info(id).slug}-assignment${set > 1 ? '-' + set : ''}.pdf`;
 
     CA.register = function (lesson) {
         CA.lessons[lesson.id] = lesson;
@@ -258,32 +259,56 @@
         return plan.slice().sort((a, b) => (a.g.level || 2) - (b.g.level || 2));
     };
 
+    /** Challenge Academy lessons have this many assignment sheets each (topic worksheets have one). */
+    CA.ASSIGNMENT_SETS = 5;
+
     /**
-     * The 50 assignment problems.  Deterministic: the same lesson file always
-     * gives the same sheet, so the printed PDF and its answer key cannot drift.
+     * The 50 problems of assignment sheet `set` (1 … ASSIGNMENT_SETS).  Deterministic:
+     * the same lesson file always gives the same sheets, so the printed PDFs and their
+     * answer keys cannot drift.  Set 1 is the original sheet, unchanged.  Later sets
+     * use their own seed and steer clear of problems already used by earlier sets
+     * (when a generator runs short of fresh problems, a repeat from an earlier set is
+     * allowed, but never a repeat within the same sheet).
      */
-    CA.buildAssignment = function (lesson) {
+    CA.buildAssignment = function (lesson, set = 1) {
+        const used = new Set();
+        let sheet;
+        for (let s = 1; s <= set; s++) {
+            sheet = buildSet(lesson, s, used);
+            for (const p of sheet) for (const k of repeatKeys(p)) used.add(k);
+        }
+        return sheet;
+    };
+
+    // Same text and figure is a repeat; so is the same text with the same
+    // answer (only the picture moved), which would feel like a repeat.
+    const repeatKeys = p => [p.q + '|' + (p.fig || ''), p.q + '|=' + JSON.stringify(p.ans.canon)];
+
+    function buildSet(lesson, set, used) {
         const seed = typeof lesson.id === 'number' ? lesson.id * 977
             : [...String(lesson.id)].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % 1000003;
-        const rng = CA.rng(20260000 + seed);
+        const rng = CA.rng(20260000 + seed + (set - 1) * 7340033);
         const seen = new Set();
         const out = [];
         for (const { g, count } of CA.assignmentPlan(lesson)) {
             for (let i = 0; i < count; i++) {
-                let p = null;
+                let p = null, fallback = null;
                 for (let tries = 0; tries < 400; tries++) {
                     const cand = g.gen(rng);
-                    // Same text and figure is a repeat; so is the same text with the same
-                    // answer (only the picture moved), which would feel like a repeat.
-                    const key = cand.q + '|' + (cand.fig || ''), key2 = cand.q + '|=' + JSON.stringify(cand.ans.canon);
-                    if (!seen.has(key) && !seen.has(key2)) { seen.add(key); seen.add(key2); p = cand; break; }
+                    const keys = repeatKeys(cand);
+                    if (keys.some(k => seen.has(k))) continue;
+                    if (keys.some(k => used.has(k))) { fallback = fallback || cand; continue; }
+                    p = cand;
+                    break;
                 }
+                p = p || fallback;
                 if (!p) throw new Error(`Lesson ${lesson.id}: generator "${g.id}" cannot make ${count} different problems`);
+                for (const k of repeatKeys(p)) seen.add(k);
                 out.push({ n: out.length + 1, level: g.level || 2, skill: g.id, ...p });
             }
         }
         return out;
-    };
+    }
 
     // ── Figures (SVG strings) ────────────────────────────────────────────
     const F = CA.fig = {};

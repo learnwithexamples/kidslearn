@@ -152,6 +152,20 @@ for (const id of ids) {
         const again = CA.buildAssignment(L);
         if (JSON.stringify(sheet) !== JSON.stringify(again)) err('assignment', 'is not deterministic — a generator uses Math.random() instead of rng');
         console.log(`  assignment: ${sheet.length} problems (A ${perLevel[0]}, B ${perLevel[1]}, C ${perLevel[2]}); ${gens.length} generators` + (isTopic ? '' : `, ${L.tutorial.length} tutorial sections, ${L.examples.length} examples`));
+        if (!isTopic) {
+            // The other assignment sheets: right size, deterministic, and how much they overlap set 1…
+            const seenQ = new Set(sheet.map(p => p.q + '|' + (p.fig || '')));
+            let repeats = 0;
+            for (let set = 2; set <= CA.ASSIGNMENT_SETS; set++) {
+                const s2 = CA.buildAssignment(L, set);
+                if (s2.length !== CA.ASSIGNMENT_SIZE) err(`assignment ${set}`, `has ${s2.length} problems`);
+                if (JSON.stringify(s2) !== JSON.stringify(CA.buildAssignment(L, set))) err(`assignment ${set}`, 'is not deterministic');
+                for (const p of s2) { const k = p.q + '|' + (p.fig || ''); if (seenQ.has(k)) repeats++; seenQ.add(k); }
+            }
+            const total = CA.ASSIGNMENT_SIZE * CA.ASSIGNMENT_SETS;
+            console.log(`  ${CA.ASSIGNMENT_SETS} assignment sheets: ${total - repeats} of ${total} problems different`);
+            if (repeats > total * 0.1) warn('assignment', `${repeats} problems repeat an earlier sheet — the generators need more variety`);
+        }
     } catch (e) { err('assignment', e.message); }
 }
 

@@ -21,7 +21,7 @@
             <p><strong>📚 Tutorial</strong> explains the idea from the beginning.
                <strong>✏️ Examples</strong> are solved one step at a time — try each step before you reveal it.
                <strong>🎯 Practice</strong> gives you fresh questions for as long as you like and checks your answers.
-               <strong>📄 Assignment</strong> is a 50-problem PDF with an answer key at the end, to print and work through away from the screen.</p>
+               <strong>📄 Assignments</strong> are five different 50-problem PDFs, each with an answer key at the end, to print and work through away from the screen.</p>
         </div>
 
         <main id="ca-hub"></main>
@@ -46,7 +46,7 @@
                     <p>${l.blurb}</p>
                     <div class="ca-card-actions">${CA.isAvailable(l.id) ? `
                         <a class="ca-btn" href="lesson.html?n=${l.id}">Start lesson</a>
-                        <a class="ca-btn ghost" href="${CA.pdfFile(l.id)}" download title="50 problems with answers">⬇ Assignment PDF</a>` : `
+                        <a class="ca-btn ghost" href="lesson.html?n=${l.id}#assignment" title="${CA.ASSIGNMENT_SETS} printable sheets of 50 problems, with answers">📄 ${CA.ASSIGNMENT_SETS} Assignments</a>` : `
                         <span class="ca-soon">Coming soon</span>`}
                     </div>
                 </div>`).join('')}

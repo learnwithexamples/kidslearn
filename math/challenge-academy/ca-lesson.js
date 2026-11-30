@@ -250,14 +250,16 @@
     function renderAssignment(lesson, info) {
         $('#panel-assignment').innerHTML = `
             <section class="ca-section">
-                <h2>📄 Lesson ${lesson.id} Assignment</h2>
-                <p>A printable sheet of <strong>${CA.ASSIGNMENT_SIZE} problems</strong> on ${info.title}, sorted from
-                   warm-up to challenge, with a full <strong>answer key</strong> on the last pages. Download it, print
-                   it, and work through it away from the screen.</p>
-                <div class="ca-actions" style="margin-top:16px;">
-                    <a class="ca-btn" href="${CA.pdfFile(lesson.id)}" download>⬇ Download assignment (PDF)</a>
-                    <a class="ca-btn ghost" href="assignment.html?n=${lesson.id}" target="_blank" rel="noopener">Open printable page</a>
-                </div>
+                <h2>📄 Lesson ${lesson.id} Assignments</h2>
+                <p><strong>${CA.ASSIGNMENT_SETS} printable sheets</strong> of <strong>${CA.ASSIGNMENT_SIZE} problems</strong> each on
+                   ${info.title}, sorted from warm-up to challenge, with a full <strong>answer key</strong> on the last pages.
+                   Each sheet has different problems, so finish one, check it, and take the next for more practice.</p>
+                <table class="ca-sets" style="margin-top:16px;">
+                    ${Array.from({ length: CA.ASSIGNMENT_SETS }, (_, i) => i + 1).map(s => `
+                    <tr><th>Assignment ${s}</th>
+                        <td><a class="ca-btn" href="${CA.pdfFile(lesson.id, s)}" download>⬇ PDF</a>
+                            <a class="ca-btn ghost" href="assignment.html?n=${lesson.id}&amp;s=${s}" target="_blank" rel="noopener">Printable page</a></td></tr>`).join('')}
+                </table>
                 <div class="ca-tip" style="margin-top:18px;"><strong>How to use it:</strong> do Part A without help, check
                    your answers, then move on. If a Part C problem beats you, read its solution in the key, close the
                    key, and try it again tomorrow.</div>
