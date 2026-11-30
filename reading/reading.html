@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reading Room - KidsLearn</title>
+    <link rel="stylesheet" href="../styles/main.css">
+    <link rel="stylesheet" href="reading.css">
+    <script src="rd-core.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📖 Reading Room</h1>
+            <p class="subtitle">50 stories and articles — read carefully, then answer the questions</p>
+            <a href="../index.html" class="back-link">← Back to Home</a>
+        </header>
+
+        <div class="intro-section">
+            <h2>How it works</h2>
+            <p>Pick a passage and read it all the way through. Then answer the questions — type your answer or pick a choice.
+               Stuck? Press <strong>💡 Hint</strong> to see where to look. Press <strong>✔ Check</strong> to see if you're right,
+               or <strong>👀 Answer</strong> to see the answer. Every passage also has a <strong>printable PDF</strong>
+               with an answer key on the last page. The levels go from Grade 2 (Level 1) up to Grade 6 (Level 5).</p>
+        </div>
+
+        <div class="rd-filter" id="rd-filter"></div>
+        <main id="rd-hub"></main>
+
+        <footer>
+            <p>Read, think, and grow! 📚</p>
+        </footer>
+    </div>
+
+    <script>
+    RD.loadAll(() => {
+        const hub = document.getElementById('rd-hub');
+        const filter = document.getElementById('rd-filter');
+        let genre = 'All';
+        const genres = ['All', ...RD.genres.filter(g => RD.list().some(p => p.genre === g))];
+
+        function draw() {
+            filter.innerHTML = genres.map(g => `<button class="${g === genre ? 'active' : ''}" data-g="${g}">${g}</button>`).join('');
+            hub.innerHTML = Object.entries(RD.levels).map(([lv, L]) => {
+                const all = RD.list().filter(p => RD.level(p.n) === +lv);
+                const items = all.filter(p => genre === 'All' || p.genre === genre);
+                if (!items.length) return '';
+                const done = all.filter(p => RD.saved(p.n).done).length;
+                return `
+                <div class="rd-level-head" style="--lv:${L.color}">
+                    <h2>${L.name}</h2><span>${L.grade}</span>
+                    <span class="rd-progress">${done} / ${all.length} finished</span>
+                </div>
+                <div class="rd-grid">${items.map(p => `
+                    <div class="rd-card" style="--lv:${L.color}">
+                        ${RD.saved(p.n).done ? '<span class="rd-done">✓ Done</span>' : ''}
+                        <div class="rd-card-top">
+                            <span class="rd-card-icon">${p.icon}</span>
+                            <div><div class="rd-card-num">Passage ${p.n} · ${p.genre}</div><h3>${p.title}</h3></div>
+                        </div>
+                        <p>Skill: ${p.skill} · ${p.questions.length} questions</p>
+                        <div class="rd-card-actions">
+                            <a class="rd-btn" href="passage.html?n=${p.n}">Read</a>
+                            <a class="rd-btn ghost" href="${RD.pdfFile(p)}" download>⬇ PDF</a>
+                        </div>
+                    </div>`).join('')}
+                </div>`;
+            }).join('');
+        }
+        filter.addEventListener('click', e => {
+            if (e.target.dataset.g) { genre = e.target.dataset.g; draw(); }
+        });
+        draw();
+    });
+    </script>
+</body>
+</html>

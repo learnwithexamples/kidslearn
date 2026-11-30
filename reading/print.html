@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Printable - Reading Room - KidsLearn</title>
+    <link rel="stylesheet" href="reading.css">
+    <script src="rd-core.js"></script>
+</head>
+<body class="rd-print">
+    <div class="rd-print-bar">
+        <a class="rd-btn ghost" id="rd-back" href="reading.html">← Back</a>
+        <button class="rd-btn" onclick="print()">🖨 Print</button>
+        <a class="rd-btn ghost" id="rd-pdf" href="#" download>⬇ PDF</a>
+    </div>
+    <div class="rd-sheet" id="rd-sheet">Loading…</div>
+
+    <!-- tools/build-pdfs.mjs prints this page with headless Chrome to make pdf/*.pdf -->
+    <script>
+    RD.loadAll(() => {
+        const n = Number(new URLSearchParams(location.search).get('n')) || 1;
+        const p = RD.passages[n], sheet = document.getElementById('rd-sheet');
+        if (!p) { sheet.textContent = 'Passage not found.'; return; }
+        const L = RD.levels[RD.level(n)];
+        document.title = `${p.title} - Reading Room - KidsLearn`;
+        document.getElementById('rd-back').href = `passage.html?n=${n}`;
+        document.getElementById('rd-pdf').href = RD.pdfFile(p);
+
+        const qHTML = (q, i) => {
+            let body;
+            if (q.type === 'mc') body = `<ol>${q.choices.map((c, k) => `<li>${RD.letter(k)}. ${c}</li>`).join('')}</ol>`;
+            else if (q.type === 'tf') body = '<ol class="tf"><li>True</li><li>False</li></ol>';
+            else body = '<div class="line"></div>'.repeat(q.accept ? 1 : 3);
+            return `<div class="rd-sheet-q"><span class="n">${i + 1}.</span><div class="body">${q.type === 'tf' ? 'True or false? ' : ''}${q.q}${body}</div></div>`;
+        };
+        const keyHTML = (q, i) => `<div class="k"><span class="n">${i + 1}.</span><div>
+            <span class="a">${q.type === 'short' && !q.accept ? 'Sample answer: ' : ''}${RD.answerText(q)}</span>${q.explain ? `<span class="s">${q.explain}</span>` : ''}
+            ${q.type === 'short' && !q.accept ? '<span class="s"><i>Answers may vary. Accept any answer supported by the passage.</i></span>' : ''}</div></div>`;
+
+        sheet.innerHTML = `
+            <div class="rd-sheet-head">
+                <div>
+                    <div class="series">KidsLearn Reading Room · ${L.name} (${L.grade}) · Passage ${n}</div>
+                    <h1>${p.title}</h1>
+                </div>
+                <span class="icon">${p.icon}</span>
+            </div>
+            <div class="rd-sheet-meta"><span>Name:</span><span class="narrow">Date:</span><span class="narrow">Score: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; / ${p.questions.length}</span></div>
+            <div class="rd-sheet-sub">${p.genre} · Skill: ${p.skill}. Read the passage, then answer the questions. Fill in the circle next to the best answer.</div>
+            <div class="rd-sheet-text${p.genre === 'Poetry' ? ' poem' : ''}">
+                ${p.text.map((t, i) => `<p><span class="pn">${i + 1}</span><span>${t}</span></p>`).join('')}
+            </div>
+            <h2>Questions</h2>
+            ${p.questions.map(qHTML).join('')}
+            <div class="rd-key">
+                <h2>Answer Key — ${p.title}</h2>
+                <div class="rd-key-list">${p.questions.map(keyHTML).join('')}</div>
+            </div>`;
+        document.body.dataset.ready = '1';
+    });
+    </script>
+</body>
+</html>
