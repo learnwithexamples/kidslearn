@@ -23,7 +23,7 @@
             $('#ca-title').textContent = `${info.icon} Lesson ${id}: ${info.title}`;
             return fail('This lesson is coming soon.');
         }
-        document.title = `Lesson ${id}: ${info.title} - Challenge Academy - KidsLearn`;
+        document.title = `Lesson ${id}: ${info.title} - ${CA.SERIES || 'Challenge Academy'} - KidsLearn`;
         $('#ca-title').textContent = `${info.icon} Lesson ${id}: ${info.title}`;
         $('#ca-subtitle').textContent = info.blurb;
 

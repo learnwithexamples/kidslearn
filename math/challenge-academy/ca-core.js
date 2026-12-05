@@ -282,28 +282,41 @@
 
     // Same text and figure is a repeat; so is the same text with the same
     // answer (only the picture moved), which would feel like a repeat.
-    const repeatKeys = p => [p.q + '|' + (p.fig || ''), p.q + '|=' + JSON.stringify(p.ans.canon)];
+    // With CA.STRICT_REPEATS (set by a series' setup file), the same wording and answer
+    // with only the names changed ("Mia and Leo" vs "Gamma and Delta") is a repeat too.
+    const nameless = q => q.replace(/\b[A-Z][a-z]+\b/g, 'X');
+    const repeatKeys = p => {
+        const keys = [p.q + '|' + (p.fig || ''), p.q + '|=' + JSON.stringify(p.ans.canon)];
+        if (CA.STRICT_REPEATS) keys.push(nameless(p.q) + '|=' + JSON.stringify(p.ans.canon));
+        return keys;
+    };
+    // Optional p.topic tags (a string or an array): the builder avoids two problems with the
+    // same topic on one sheet, across all generators, while it has other choices.
+    const topicsOf = p => [].concat(p.topic || []);
 
     function buildSet(lesson, set, used) {
         const seed = typeof lesson.id === 'number' ? lesson.id * 977
             : [...String(lesson.id)].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % 1000003;
         const rng = CA.rng(20260000 + seed + (set - 1) * 7340033);
         const seen = new Set();
+        const topics = new Set();
         const out = [];
         for (const { g, count } of CA.assignmentPlan(lesson)) {
             for (let i = 0; i < count; i++) {
-                let p = null, fallback = null;
+                let p = null, clash = null, fallback = null;
                 for (let tries = 0; tries < 400; tries++) {
                     const cand = g.gen(rng);
                     const keys = repeatKeys(cand);
                     if (keys.some(k => seen.has(k))) continue;
                     if (keys.some(k => used.has(k))) { fallback = fallback || cand; continue; }
+                    if (topicsOf(cand).some(t => topics.has(t))) { clash = clash || cand; continue; }
                     p = cand;
                     break;
                 }
-                p = p || fallback;
+                p = p || clash || fallback;
                 if (!p) throw new Error(`Lesson ${lesson.id}: generator "${g.id}" cannot make ${count} different problems`);
                 for (const k of repeatKeys(p)) seen.add(k);
+                topicsOf(p).forEach(t => topics.add(t));
                 out.push({ n: out.length + 1, level: g.level || 2, skill: g.id, ...p });
             }
         }

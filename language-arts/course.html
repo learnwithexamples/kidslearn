@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Language Arts Academy - KidsLearn</title>
+    <link rel="stylesheet" href="../styles/main.css">
+    <link rel="stylesheet" href="la.css">
+    <script defer src="la-core.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header class="la-header">
+            <div class="la-kicker">📚 Language Arts Academy</div>
+            <h1 id="la-title">Course</h1>
+            <p class="subtitle" id="la-subtitle"></p>
+            <a href="index.html" class="back-link">← All courses</a>
+        </header>
+        <div class="la-course-tabs" id="la-course-tabs"></div>
+        <main id="la-path" class="la-path"></main>
+        <footer><p>Read it, write it, own it! 📚</p></footer>
+    </div>
+    <script>
+    window.addEventListener('DOMContentLoaded', () => {
+        const c = new URLSearchParams(location.search).get('c') || 'reading';
+        const C = LA.course(c);
+        if (!C) { document.getElementById('la-title').textContent = 'That course does not exist.'; return; }
+        document.title = `${C.title} - Language Arts Academy - KidsLearn`;
+        document.documentElement.style.setProperty('--course', C.color);
+        document.documentElement.style.setProperty('--course-soft', C.soft);
+        document.getElementById('la-title').textContent = `${C.icon} ${C.title}`;
+        document.getElementById('la-subtitle').textContent = C.blurb;
+        document.getElementById('la-course-tabs').innerHTML = LA.courseIds.map(k =>
+            `<a href="course.html?c=${k}" class="${k === c ? 'active' : ''}" style="--course:${LA.courses[k].color}">${LA.courses[k].icon} ${LA.courses[k].title}</a>`).join('');
+        document.getElementById('la-path').innerHTML = C.lessons.map((L, i) => {
+            const n = i + 1, p = LA.progress.get(c, n);
+            return `
+            <div class="la-step${p.visited ? ' visited' : ''}">
+                <div class="la-step-num">${p.visited ? '✓' : n}</div>
+                <div class="la-step-body">
+                    <div class="la-step-top"><span class="la-step-icon">${L.icon}</span>
+                        <div><div class="la-step-kicker">Step ${n} · Grades ${L.grade}</div><h3>${L.title}</h3></div></div>
+                    <p>${L.blurb}</p>
+                    <div class="la-step-actions">
+                        <a class="la-btn" href="lesson.html?c=${c}&amp;n=${n}">${p.visited ? 'Review' : 'Start'} lesson</a>
+                        <a class="la-btn ghost" href="lesson.html?c=${c}&amp;n=${n}#practice">🎯 Practice</a>
+                        <a class="la-btn ghost" href="lesson.html?c=${c}&amp;n=${n}#assignment">📄 ${LA.ASSIGNMENT_SETS} Assignments</a>
+                        ${p.best ? `<span class="la-best">🔥 best streak ${p.best}</span>` : ''}
+                    </div>
+                </div>
+            </div>`;
+        }).join('');
+    });
+    </script>
+</body>
+</html>

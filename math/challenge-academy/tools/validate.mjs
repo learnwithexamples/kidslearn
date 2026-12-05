@@ -48,6 +48,8 @@ function checkText(where, s, { allowEmpty = false } = {}) {
     const ctl = s.match(/[\x00-\x09\x0b-\x1f]/);
     if (ctl) err(where, `contains control character 0x${ctl[0].charCodeAt(0).toString(16)} — write TeX in String.raw templates`);
     for (const bad of ['undefined', 'NaN', '[object', 'Infinity']) if (s.includes(bad)) err(where, `contains "${bad}": ${snippet(s, bad)}`);
+    // A non-raw template literal also drops the backslash of \( \), so "\\(\\frac…\\)" prints as "((…))".
+    if (/\(\([^()]*\\[a-z]|\(\(\s*\d+\s*[-+×÷=]/.test(s.replace(/\\[()]/g, '§'))) err(where, `looks like TeX that lost its backslashes ("((…))") — write it in a String.raw template: ${snippet(s, '((')}`);
     const open = (s.match(/\\\(/g) || []).length, close = (s.match(/\\\)/g) || []).length;
     if (open !== close) err(where, `unbalanced \\( \\): ${open} open, ${close} close`);
     const dopen = (s.match(/\\\[/g) || []).length, dclose = (s.match(/\\\]/g) || []).length;

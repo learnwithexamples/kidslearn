@@ -31,12 +31,12 @@
         const info = CA.info(id);
         if (!info) { sheet.textContent = 'That lesson does not exist.'; return; }
         if (!CA.isAvailable(id)) { sheet.textContent = 'This lesson is coming soon.'; return; }
-        document.title = `Lesson ${id} Assignment ${set} - ${info.title} - Challenge Academy`;
+        document.title = `Lesson ${id} Assignment ${set} - ${info.title} - ${CA.SERIES || 'Challenge Academy'}`;
         document.getElementById('ca-back').href = `lesson.html?n=${id}#assignment`;
         document.getElementById('ca-pdf').href = CA.pdfFile(id, set);
         const s = document.createElement('script');
         s.src = CA.lessonFile(id);
-        s.onload = () => render(CA.lessons[id], { set, title: info.title, series: `Challenge Academy · Book ${info.book} · Lesson ${id} · Assignment ${set} of ${CA.ASSIGNMENT_SETS}`, keyTitle: `Lesson ${id}: ${info.title} (Assignment ${set})` });
+        s.onload = () => render(CA.lessons[id], { set, title: info.title, series: `${CA.SERIES || 'Challenge Academy'} · Book ${info.book} · Lesson ${id} · Assignment ${set} of ${CA.ASSIGNMENT_SETS}`, keyTitle: `Lesson ${id}: ${info.title} (Assignment ${set})` });
         s.onerror = () => { sheet.textContent = 'This lesson is not available yet.'; };
         document.head.appendChild(s);
     }
@@ -56,7 +56,7 @@
                 <h1>${info.title}</h1>
             </div>
             <div class="ca-sheet-meta"><span>Name:</span><span class="narrow">Date:</span><span class="narrow">Score: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; / ${problems.length}</span></div>
-            <p class="ca-sheet-note">${lesson.assignmentNote || 'Show your working in the space under each problem. Give exact answers (fractions, π or square roots) unless a problem asks you to round.'} Answers are at the end.</p>`;
+            <p class="ca-sheet-note">${lesson.assignmentNote || CA.SHEET_NOTE || 'Show your working in the space under each problem. Give exact answers (fractions, π or square roots) unless a problem asks you to round.'} Answers are at the end.</p>`;
         let level = 0, open = false;
         for (const p of problems) {
             if (p.level !== level) {

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Language Arts Academy - KidsLearn</title>
+    <link rel="stylesheet" href="../styles/main.css">
+    <link rel="stylesheet" href="la.css">
+    <script defer src="la-core.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 Language Arts Academy</h1>
+            <p class="subtitle">Reading, writing, spelling and grammar for grades 3–6 — one step at a time</p>
+            <a href="../index.html" class="back-link">← Back to Home</a>
+        </header>
+
+        <div class="intro-section">
+            <h2>How it works</h2>
+            <p>Each course is a path of 12 steps, from easier (grade 3) to harder (grade 6). Every step has four parts:
+               <strong>📚 Tutorial</strong> teaches the skill with clear rules and examples.
+               <strong>✏️ Examples</strong> are solved one step at a time.
+               <strong>🎯 Practice</strong> gives you new questions to answer for as long as you like, with <em>💡 hints</em>
+               and <em>👀 answers</em>.
+               <strong>📄 Assignments</strong> are printable PDFs with an answer key at the end.</p>
+        </div>
+
+        <main id="la-hub" class="la-hub"></main>
+
+        <footer><p>Read it, write it, own it! 📚</p></footer>
+    </div>
+    <script>
+    window.addEventListener('DOMContentLoaded', () => {
+        const prog = LA.progress.all();
+        document.getElementById('la-hub').innerHTML = LA.courseIds.map(c => {
+            const C = LA.courses[c];
+            const done = C.lessons.filter((_, i) => (prog[LA.key(c, i + 1)] || {}).visited).length;
+            return `
+            <a class="la-course-card" href="course.html?c=${c}" style="--course:${C.color};--course-soft:${C.soft}">
+                <div class="la-course-icon">${C.icon}</div>
+                <h2>${C.title}</h2>
+                <p>${C.blurb}</p>
+                <div class="la-course-meta"><span>${C.lessons.length} steps</span><span>${C.lessons.length * LA.ASSIGNMENT_SETS} printable assignments</span></div>
+                <div class="la-bar"><div style="width:${Math.round(100 * done / C.lessons.length)}%"></div></div>
+                <span class="la-btn">Start ${C.title} →</span>
+            </a>`;
+        }).join('');
+    });
+    </script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Language Arts Academy - KidsLearn</title>
+    <link rel="stylesheet" href="../styles/main.css">
+    <link rel="stylesheet" href="la.css">
+    <script defer src="la-core.js"></script>
+    <script defer src="la-lesson.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header class="la-header">
+            <div class="la-kicker" id="la-kicker"></div>
+            <h1 id="la-title">Language Arts Academy</h1>
+            <p class="subtitle" id="la-subtitle">Loading lesson…</p>
+            <a href="index.html" class="back-link" id="la-back">← Back</a>
+        </header>
+
+        <div class="la-panel"><div class="la-nav" id="la-nav"></div></div>
+
+        <div class="la-tabs" id="la-tabs">
+            <button class="la-tab" data-tab="tutorial">📚 Tutorial</button>
+            <button class="la-tab" data-tab="examples">✏️ Examples</button>
+            <button class="la-tab" data-tab="practice">🎯 Practice</button>
+            <button class="la-tab" data-tab="assignment">📄 Assignments</button>
+        </div>
+
+        <div class="la-panel" id="panel-tutorial"></div>
+        <div class="la-panel la-hidden" id="panel-examples"></div>
+        <div class="la-panel la-hidden" id="panel-practice"></div>
+        <div class="la-panel la-hidden" id="panel-assignment"></div>
+
+        <footer><p>Read it, write it, own it! 📚</p></footer>
+    </div>
+</body>
+</html>
