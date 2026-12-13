@@ -147,6 +147,141 @@
     for (const w of BUILD) if (w.parts.map(p => p[0]).join('') !== w.word) throw new Error('lesson-12: parts do not spell ' + w.word);
     const rootsIn = w => ROOTS.filter(r => w.includes(r.root)).map(r => r.root);
 
+    // ── Root twins: a Greek root and a Latin root with the same meaning, spelled differently.
+    //    [meaning, Latin root, Latin words [word, blanked, clue], Greek root, Greek words [word, blanked, clue]] ──
+    const TWINS = [
+        ['water', 'aqua', [['aquarium', '___rium', 'a glass tank where fish live'], ['aquatic', '___tic', 'living or growing in water'], ['aquamarine', '___marine', 'a blue-green color, like clear sea water']],
+            'hydr', [['hydrant', '___ant', 'a street pipe that firefighters get water from'], ['dehydrated', 'de___ated', 'dried out; without enough water'], ['hydrogen', '___ogen', 'the gas that makes up part of every drop of water'], ['hydroplane', '___oplane', 'a fast boat that skims over the water']]],
+        ['earth, land', 'terr', [['territory', '___itory', 'an area of land that belongs to someone'], ['terrain', '___ain', 'the kind of land: rocky, flat, hilly…'], ['terrarium', '___arium', 'a glass box with soil and plants inside'], ['subterranean', 'sub___anean', 'under the ground']],
+            'geo', [['geography', '___graphy', 'the study of the earth’s lands, places and people'], ['geology', '___logy', 'the study of rocks and the earth'], ['geometry', '___metry', 'the math of shapes (first used to measure land)']]],
+        ['foot', 'ped', [['pedestrian', '___estrian', 'a person traveling on foot'], ['pedicure', '___icure', 'a treatment that cleans and shapes toenails']],
+            'pod', [['tripod', 'tri___', 'a stand with three legs (feet) for a camera'], ['podium', '___ium', 'a small raised stand a speaker steps onto']]],
+        ['write', 'scrib / script', [['scribble', '___ble', 'to write or draw quickly and messily'], ['manuscript', 'manu___', 'a book or paper written by hand']],
+            'graph', [['autograph', 'auto___', 'a famous person’s own signature'], ['paragraph', 'para___', 'a group of sentences about one idea'], ['biography', 'bio___y', 'the written story of a person’s life']]],
+        ['see, look', 'vis / spect', [['visible', '___ible', 'able to be seen'], ['spectator', '___ator', 'a person who watches a game or show']],
+            'scop', [['telescope', 'tele___e', 'a tool for looking at faraway stars'], ['microscope', 'micro___e', 'a tool for looking at tiny things'], ['periscope', 'peri___e', 'a tube with mirrors for looking around corners']]],
+        ['light', 'lumin', [['illuminate', 'il___ate', 'to light up'], ['luminous', '___ous', 'giving off light; glowing']],
+            'photo', [['photograph', '___graph', 'a picture made with light and a camera'], ['photosynthesis', '___synthesis', 'how plants make food using light']]],
+        ['life', 'viv / vit', [['survive', 'sur___e', 'to stay alive'], ['vitamin', '___amin', 'something in food your body needs to live and grow']],
+            'bio', [['biology', '___logy', 'the study of living things'], ['biome', '___me', 'a large area with its own plants and animals, like a desert']]],
+        ['star', 'stell', [['constellation', 'con___ation', 'a group of stars that makes a picture in the sky']],
+            'astr', [['astronaut', '___onaut', 'a person who travels into space'], ['astronomy', '___onomy', 'the study of stars and planets']]],
+        ['sound', 'son', [['supersonic', 'super___ic', 'faster than the speed of sound'], ['unison', 'uni___', 'singing or speaking all together, as one sound']],
+            'phon', [['microphone', 'micro___e', 'a device that picks up sound'], ['symphony', 'sym___y', 'a long piece of music for a whole orchestra'], ['headphones', 'head___es', 'speakers you wear over your ears']]],
+    ].map(([mean, lat, latW, gr, grW]) => ({ mean, lat, latW, gr, grW }));
+    const lastRoot = r => r.split(' / ').pop();
+    for (const t of TWINS) for (const [list, root] of [[t.latW, t.lat], [t.grW, t.gr]]) for (const [w, blank] of list) {
+        const filled = root.split(' / ').some(r => blank.replace('___', r) === w);
+        if (!filled) throw new Error(`lesson-12: twin blank ${blank} + ${root} does not spell ${w}`);
+    }
+    // Real (or nearly real) words that a wrong root would make: never offer such a root as a distractor.
+    const TWIN_TRAPS = new Set(['astrain', 'astral', 'autophon', 'biograph', 'biometry', 'bioscopy', 'biosynthesis', 'biotic', 'geotic', 'graphium',
+        'hydrator', 'hydriatrist', 'hydrous', 'luminal', 'luminant', 'luminator', 'parapod', 'pedant', 'pediatrist', 'phonal', 'photography',
+        'photology', 'photometry', 'podal', 'scribal', 'scriptitory', 'sonant', 'televise', 'terral', 'terrible', 'trigraph', 'uniped', 'unipod',
+        'vital', 'vitium', 'vivarium']);
+    // One item per twin word: [word, blanked, clue, this twin's root, the other twin's root, twin entry]
+    const TWIN_WORDS = TWINS.flatMap(t => [
+        ...t.latW.map(([w, bl, clue]) => {
+            const r = t.lat.split(' / ').find(x => bl.replace('___', x) === w);
+            return { w, bl, clue, root: r, other: t.gr, t, from: 'Latin' };
+        }),
+        ...t.grW.map(([w, bl, clue]) => ({ w, bl, clue, root: t.gr, other: lastRoot(t.lat), t, from: 'Greek' })),
+    ]);
+
+    // ── Family or impostor? [root, meaning, real family members, impostors {word: where it really comes from}] ──
+    const FAMILIES = [
+        ['dent', 'tooth', ['dentist', 'dental', 'dentures', 'trident'],
+            { student: 'comes from a Latin word meaning “to study”', accident: 'comes from a Latin word meaning “to fall” or “happen”', evident: 'comes from <i>vid</i>, “to see” (as in <i>video</i>)', president: 'comes from a Latin word meaning “to sit in front”' }],
+        ['port', 'carry', ['portable', 'export', 'transport', 'import', 'report', 'support'],
+            { portrait: 'comes from a word meaning “to draw out” a picture', portion: 'comes from a Latin word meaning “a share” or “part”' }],
+        ['ped', 'foot', ['pedal', 'pedestrian', 'centipede', 'pedestal', 'pedicure', 'millipede'],
+            { pediatrician: 'comes from a Greek root meaning “child” (a children’s doctor)', encyclopedia: 'comes from Greek words meaning “all-around teaching” (its <i>ped</i> is the Greek word for “child”)', torpedo: 'comes from a Latin word meaning “to be numb”', stampede: 'comes from a Spanish word meaning “a crash” or “an uproar”' }],
+        ['cent', 'hundred', ['century', 'percent', 'centipede', 'centimeter', 'centennial'],
+            { center: 'comes from a Greek word for the sharp point of a compass', recent: 'comes from a Latin word meaning “fresh” or “new”', decent: 'comes from a Latin word meaning “to be fitting”', innocent: 'comes from Latin words meaning “not harming”', accent: 'comes from Latin words meaning “to sing to”' }],
+        ['geo', 'earth', ['geography', 'geology', 'geometry'],
+            { pigeon: 'comes from a Latin word for a peeping baby bird', dungeon: 'comes from an old French word for a castle’s main tower', surgeon: 'comes from Greek words meaning “hand work”' }],
+        ['mit', 'send', ['transmit', 'submit', 'admit', 'permit', 'emit', 'omit'],
+            { mitten: 'comes from an old French word for a glove', limit: 'comes from a Latin word meaning “a boundary”', summit: 'comes from a Latin word meaning “highest”', hermit: 'comes from a Greek word meaning “a person of the desert”' }],
+        ['terr', 'earth, land', ['territory', 'terrain', 'terrarium', 'terrace', 'subterranean'],
+            { terrible: 'comes from a Latin word meaning “to frighten”', terrific: 'comes from a Latin word meaning “to frighten” (it once meant “scary”!)', terror: 'comes from a Latin word meaning “great fear”' }],
+        ['aud', 'hear', ['audience', 'audio', 'audible', 'auditorium', 'audition'],
+            { applaud: 'comes from a Latin word meaning “to clap”', fraud: 'comes from a Latin word meaning “a trick” or “cheating”' }],
+        ['duc', 'lead', ['produce', 'introduce', 'reduce', 'conductor', 'educate'],
+            { duck: 'is an old English word for the bird that “ducks” (dives) under water' }],
+        ['form', 'shape', ['transform', 'uniform', 'reform', 'formation', 'conform', 'inform'],
+            { former: 'comes from an old English word meaning “first” or “earlier”', formidable: 'comes from a Latin word meaning “fear”' }],
+        ['mar', 'sea', ['marine', 'submarine', 'maritime', 'mariner', 'aquamarine'],
+            { market: 'comes from a Latin word meaning “to buy and sell”', marble: 'comes from a Greek word meaning “shining stone”', marvel: 'comes from a Latin word meaning “wonderful”' }],
+        ['man', 'hand', ['manual', 'manuscript', 'manicure', 'manufacture'],
+            { mango: 'comes from a word for the fruit in the Tamil language of India', mansion: 'comes from a Latin word meaning “to stay” or “live”', human: 'comes from a Latin word meaning “a person”' }],
+        ['son', 'sound', ['sonic', 'unison', 'resonate', 'supersonic'],
+            { season: 'comes from a Latin word meaning “planting time”', reason: 'comes from a Latin word meaning “thinking”', lesson: 'comes from a Latin word meaning “reading”', poison: 'comes from a Latin word meaning “a drink”' }],
+        ['phon', 'sound', ['telephone', 'microphone', 'symphony', 'phonics', 'headphones', 'saxophone'],
+            { siphon: 'comes from a Greek word meaning “a tube” or “pipe”' }],
+    ].map(([root, mean, real, imp]) => ({ root, mean, real, imp }));
+    for (const f of FAMILIES) for (const w of [...f.real, ...Object.keys(f.imp)]) if (!w.includes(f.root)) throw new Error(`lesson-12: ${w} does not contain ${f.root}`);
+
+    // ── Spelling shifts inside a family: [base, family member, what to write, the shift, misspellings] ──
+    const SHIFTS = [
+        ['permit', 'permission', 'a noun ending in -ssion', 'mit → miss', ['permition', 'permitsion']],
+        ['admit', 'admission', 'a noun ending in -ssion', 'mit → miss', ['admition', 'admitsion']],
+        ['submit', 'submission', 'a noun ending in -ssion', 'mit → miss', ['submition', 'submitsion']],
+        ['omit', 'omission', 'a noun ending in -ssion', 'mit → miss', ['omition', 'ommition']],
+        ['transmit', 'transmission', 'a noun ending in -ssion', 'mit → miss', ['transmition', 'transmittion']],
+        ['emit', 'emission', 'a noun ending in -ssion', 'mit → miss', ['emition', 'emmition']],
+        ['describe', 'description', 'a noun ending in -tion', 'scribe → script', ['describtion', 'descripsion']],
+        ['prescribe', 'prescription', 'a noun ending in -tion', 'scribe → script', ['prescribtion', 'prescripsion']],
+        ['subscribe', 'subscription', 'a noun ending in -tion', 'scribe → script', ['subscribtion', 'subscripsion']],
+        ['inscribe', 'inscription', 'a noun ending in -tion', 'scribe → script', ['inscribtion', 'inscripsion']],
+        ['transcribe', 'transcription', 'a noun ending in -tion', 'scribe → script', ['transcribtion', 'transcripsion']],
+        ['receive', 'reception', 'a noun ending in -tion', 'ceive → cept', ['receivtion', 'recepsion']],
+        ['deceive', 'deception', 'a noun ending in -tion', 'ceive → cept', ['deceivtion', 'decepsion']],
+        ['perceive', 'perception', 'a noun ending in -tion', 'ceive → cept', ['perceivtion', 'percepsion']],
+        ['assume', 'assumption', 'a noun ending in -tion', 'sume → sump', ['assumtion', 'assumsion']],
+        ['consume', 'consumption', 'a noun ending in -tion', 'sume → sump', ['consumtion', 'consumsion']],
+        ['produce', 'production', 'a noun ending in -tion', 'duce → duct', ['producetion', 'producsion']],
+        ['reduce', 'reduction', 'a noun ending in -tion', 'duce → duct', ['reducetion', 'reducsion']],
+        ['introduce', 'introduction', 'a noun ending in -tion', 'duce → duct', ['introducetion', 'introducsion']],
+        ['destroy', 'destruction', 'a noun ending in -tion', 'stroy → struct', ['destroytion', 'distruction']],
+        ['absorb', 'absorption', 'a noun ending in -tion', 'b → p', ['absorbtion', 'absorbsion']],
+        ['decide', 'decision', 'a noun ending in -sion', 'de → s', ['decidsion', 'decition']],
+        ['divide', 'division', 'a noun ending in -sion', 'de → s', ['dividsion', 'divition']],
+        ['explode', 'explosion', 'a noun ending in -sion', 'de → s', ['explodsion', 'explotion']],
+        ['include', 'inclusion', 'a noun ending in -sion', 'de → s', ['includsion', 'inclution']],
+        ['conclude', 'conclusion', 'a noun ending in -sion', 'de → s', ['concludsion', 'conclution']],
+        ['erode', 'erosion', 'a noun ending in -sion', 'de → s', ['erodsion', 'erotion']],
+        ['invade', 'invasion', 'a noun ending in -sion', 'de → s', ['invadsion', 'invation']],
+        ['persuade', 'persuasion', 'a noun ending in -sion', 'de → s', ['persuadsion', 'persuation']],
+        ['collide', 'collision', 'a noun ending in -sion', 'de → s', ['collidsion', 'collition']],
+        ['convert', 'conversion', 'a noun ending in -sion', 'vert → vers', ['convertion', 'converssion']],
+        ['divert', 'diversion', 'a noun ending in -sion', 'vert → vers', ['divertion', 'diverssion']],
+        ['expel', 'expulsion', 'a noun ending in -sion', 'pel → puls', ['expelsion', 'expellsion']],
+        ['propel', 'propulsion', 'a noun ending in -sion', 'pel → puls', ['propelsion', 'propellsion']],
+        ['recede', 'recession', 'a noun ending in -ssion', 'cede → cess', ['recedsion', 'recesion']],
+        ['concede', 'concession', 'a noun ending in -ssion', 'cede → cess', ['concedsion', 'concesion']],
+        ['succeed', 'success', 'a noun ending in -ess', 'ceed → cess', ['succeess', 'sucess']],
+        ['exceed', 'excess', 'a noun ending in -ess', 'ceed → cess', ['exceess', 'exess']],
+        ['pronounce', 'pronunciation', 'a noun ending in -ation', 'nounce → nunci (the o drops out)', ['pronounciation', 'pronunceation']],
+        ['explain', 'explanation', 'a noun ending in -ation', 'ai → a', ['explaination', 'explanaition']],
+        ['exclaim', 'exclamation', 'a noun ending in -ation', 'ai → a', ['exclaimation', 'exclamaition']],
+        ['proclaim', 'proclamation', 'a noun ending in -ation', 'ai → a', ['proclaimation', 'proclamaition']],
+        ['maintain', 'maintenance', 'a noun ending in -ance', 'tain → ten', ['maintainance', 'maintenence']],
+        ['repeat', 'repetition', 'a noun ending in -ition', 'peat → pet', ['repeatition', 'repitition']],
+        ['enter', 'entrance', 'a noun ending in -ance', 'the e of -ter drops out', ['enterance', 'entrence']],
+        ['hinder', 'hindrance', 'a noun ending in -ance', 'the e of -der drops out', ['hinderance', 'hindrence']],
+        ['remember', 'remembrance', 'a noun ending in -ance', 'the e of -ber drops out', ['rememberance', 'remembrence']],
+        ['disaster', 'disastrous', 'an adjective ending in -ous', 'the e of -ter drops out', ['disasterous', 'disastorous']],
+        ['monster', 'monstrous', 'an adjective ending in -ous', 'the e of -ter drops out', ['monsterous', 'monstorous']],
+        ['curious', 'curiosity', 'a noun ending in -ity', 'the u of -ous drops out', ['curiousity', 'curiosaty']],
+        ['generous', 'generosity', 'a noun ending in -ity', 'the u of -ous drops out', ['generousity', 'generocity']],
+        ['clear', 'clarity', 'a noun ending in -ity', 'ea → a', ['clearity', 'clarety']],
+        ['able', 'ability', 'a noun ending in -ity', 'ble → bil', ['ableity', 'abilaty']],
+        ['long', 'length', 'a noun ending in -th', 'o → e', ['longth', 'lenth']],
+        ['strong', 'strength', 'a noun ending in -th', 'o → e', ['strongth', 'strenth']],
+        ['speak', 'speech', 'the noun that names a talk given to an audience', 'ea → ee, k → ch', ['speach', 'speeche']],
+    ].map(([base, word, want, shift, bad]) => ({ base, word, want, shift, bad }));
+    const shiftWhy = s => `<i>${s.base}</i> → <b>${s.word}</b>: the family changes its spelling (${s.shift}).`;
+
     // ── The most-misspelled words: [word, typical misspellings, trick] ──
     const TRICKY = [
         ['because', ['becuase', 'becaus', 'beacause'], '<b>B</b>ig <b>E</b>lephants <b>C</b>an <b>A</b>lways <b>U</b>nderstand <b>S</b>mall <b>E</b>lephants.'],
@@ -453,6 +588,54 @@
                     <b>invisible</b>: “cannot be seen.” Spell each part, then join them.</div>`,
             },
             {
+                h: 'Root twins and impostors',
+                html: `<p>Greek and Latin often had <b>two different roots for the same idea</b>. English borrowed both, so the same
+                    meaning can be spelled two ways. These are <b>root twins</b>. Each twin keeps its own spelling, so you must know
+                    which twin a word uses.</p>
+                    <table><tr><th>Meaning</th><th>Latin twin</th><th>Greek twin</th></tr>
+                    <tr><td>water</td><td><b>aqua</b>: aquarium, aquatic</td><td><b>hydr</b>: hydrant, dehydrated</td></tr>
+                    <tr><td>earth, land</td><td><b>terr</b>: territory, terrain</td><td><b>geo</b>: geography, geology</td></tr>
+                    <tr><td>foot</td><td><b>ped</b>: pedal, pedestrian</td><td><b>pod</b>: tripod, podium</td></tr>
+                    <tr><td>write</td><td><b>scrib / script</b>: scribble, manuscript</td><td><b>graph</b>: autograph, paragraph</td></tr>
+                    <tr><td>see, look</td><td><b>vis / spect</b>: visible, spectator</td><td><b>scop</b>: telescope, microscope</td></tr>
+                    <tr><td>light</td><td><b>lumin</b>: illuminate, luminous</td><td><b>photo</b>: photograph</td></tr>
+                    <tr><td>life</td><td><b>viv / vit</b>: survive, vitamin</td><td><b>bio</b>: biology</td></tr>
+                    <tr><td>star</td><td><b>stell</b>: constellation</td><td><b>astr</b>: astronaut, astronomy</td></tr>
+                    <tr><td>sound</td><td><b>son</b>: supersonic, unison</td><td><b>phon</b>: microphone, symphony</td></tr></table>
+                    <div class="la-tip"><b>Twins can’t swap places.</b> Each word was built with one twin, and it keeps it:
+                    <i><b>hydr</b>ant</i>, never <s>aquant</s>; <i>tri<b>pod</b></i>, never <s>triped</s>; <i>geo<b>graph</b>y</i>, never <s>geoscripty</s>. When you learn a word, notice which twin it uses. Spelling it is then easy:
+                    a root is spelled the same in every word it builds.</div>
+                    <div class="la-warn"><b>Family or impostor?</b> The same letters do NOT always mean the same root. Check the meaning:
+                    <ul><li><i>dentist, dental, dentures</i> are about teeth, but <i>stu<b>dent</b></i> comes from “study.”</li>
+                    <li><i>portable, export, transport</i> are about carrying, but a <i><b>port</b>rait</i> is a drawn picture.</li>
+                    <li><i>pedal, pedestrian, centipede</i> are about feet, but a <i><b>ped</b>iatrician</i> is a children’s doctor
+                    (from a Greek word for “child”).</li>
+                    <li><i>century, percent</i> are about a hundred, but <i>re<b>cent</b></i> and <i><b>cent</b>er</i> are not.</li></ul>
+                    Ask: <b>does the meaning fit?</b> If not, the word is an impostor, and the root will not help you spell it.</div>`,
+            },
+            {
+                h: 'Families that shift their spelling',
+                html: `<p>Most roots keep their spelling, but some families <b>shift a letter or two</b> when the word changes. If you
+                    know the shift, you will not glue the ending onto the whole word and get <s>permition</s> or <s>describtion</s>.</p>
+                    <table><tr><th>Shift</th><th>Family</th></tr>
+                    <tr><td>mit → <b>miss</b></td><td>permit → per<b>miss</b>ion, admit → ad<b>miss</b>ion, submit → sub<b>miss</b>ion</td></tr>
+                    <tr><td>scribe → <b>script</b></td><td>describe → de<b>script</b>ion, prescribe → pre<b>script</b>ion</td></tr>
+                    <tr><td>ceive → <b>cept</b></td><td>receive → re<b>cept</b>ion, deceive → de<b>cept</b>ion</td></tr>
+                    <tr><td>duce → <b>duct</b></td><td>produce → pro<b>duct</b>ion, reduce → re<b>duct</b>ion</td></tr>
+                    <tr><td>sume → <b>sump</b></td><td>assume → as<b>sump</b>tion, consume → con<b>sump</b>tion</td></tr>
+                    <tr><td>-de → <b>-sion</b></td><td>divide → divi<b>s</b>ion, decide → deci<b>s</b>ion, explode → explo<b>s</b>ion</td></tr>
+                    <tr><td>vert → <b>vers</b>, pel → <b>puls</b></td><td>convert → con<b>vers</b>ion, expel → ex<b>puls</b>ion</td></tr>
+                    <tr><td>a letter drops out</td><td>enter → ent<b>r</b>ance, disaster → disast<b>r</b>ous, pronounce → pron<b>u</b>nciation,
+                    explain → expl<b>a</b>nation, curious → curi<b>o</b>sity</td></tr>
+                    <tr><td>the vowel changes</td><td>long → l<b>e</b>ngth, strong → str<b>e</b>ngth, speak → sp<b>ee</b>ch, clear → cl<b>a</b>rity</td></tr></table>
+                    <div class="la-key">Say the new word slowly and <b>spell what you hear</b>: “pro-<b>nun</b>-ci-a-tion” has no “noun” in it, and
+                    “en-<b>trance</b>” has only two syllables, so there is no e between t and r.</div>
+                    <div class="la-tip"><b>-cede, -ceed or -sede?</b> The root <i>cede/cess</i> means “go.” Only <b>one</b> word ends in
+                    -sede (<i>supersede</i>) and only <b>three</b> end in -ceed (<i>exceed, proceed, succeed</i>). All the others end in
+                    -cede: <i>precede, recede, concede, intercede</i>. The family shifts to <b>cess</b>: succeed → suc<b>cess</b>,
+                    exceed → ex<b>cess</b>, recede → re<b>cess</b>ion.</div>`,
+            },
+            {
                 h: 'The most-misspelled words',
                 html: `<p>Some everyday words break the patterns. Good spellers don’t guess. They use a <b>strategy</b>:</p>
                     <ul><li><b>Spelling voice:</b> say it the way it is spelled: <i>Wed-nes-day</i>, <i>Feb-ru-ar-y</i>, <i>k-now-ledge</i>.</li>
@@ -483,7 +666,8 @@
         summary: [
             { topic: 'Schwa', points: ['Unstressed vowels say “uh”', 'Find a relative where the vowel is stressed: define → definite'] },
             { topic: 'Silent letters', points: ['Relatives reveal them: muscle ← muscular, sign ← signal, autumn ← autumnal'] },
-            { topic: 'Roots', points: ['Greek: tele, photo, graph, phon, micro, scope, bio, geo', 'Latin: port, rupt, dict, spect, struct, aud, vis, tract, ject'] },
+            { topic: 'Roots', points: ['Greek: tele, photo, graph, phon, micro, scope, bio, geo', 'Latin: port, rupt, dict, spect, struct, aud, vis, tract, ject', 'Twins: aqua/hydr, terr/geo, ped/pod, scrib/graph', 'Impostors: student is not a dent word: check the meaning'] },
+            { topic: 'Spelling shifts', points: ['permit → permission, describe → description, receive → reception', 'divide → division; enter → entrance; long → length', 'Only supersede, exceed, proceed, succeed; all others -cede'] },
             { topic: 'Tricky words', points: ['Spelling voice: Wed-nes-day', 'Words inside: a rat in separate', 'Count the doubles: necessary, embarrass'] },
         ],
         examples: [
@@ -492,6 +676,9 @@
             { title: 'Root meaning', q: 'What does the root <b>rupt</b> mean in <i>interrupt</i>, <i>erupt</i> and <i>disrupt</i>?', steps: ['A volcano <i>erupts</i>: the ground breaks open.', 'To <i>interrupt</i> is to break into someone’s talking.'], answer: '<b>break</b>' },
             { title: 'Build from roots', q: 'Write the word: <b>tele</b> (far) + <b>scope</b> (look at) = a tool for looking at faraway things.', steps: ['Spell each root exactly: tele + scope.', 'Join them; nothing changes.'], answer: '<b>telescope</b>' },
             { title: 'Use roots to find meaning', q: 'What does <b>aquatic</b> probably mean?', steps: ['Find the root: <b>aqua</b> = water (as in aquarium).', 'So <i>aquatic</i> has to do with water.'], answer: '<b>living or growing in water</b>' },
+            { title: 'Root twins', q: 'Which root completes the word: <b>___rant</b> (a street pipe firefighters get water from)? <i>aqua</i> or <i>hydr</i>?', steps: ['Both roots mean “water.” They are twins.', 'Try each one: <i>aquarant</i> is not a word; <i>hydrant</i> is.', 'This word was built with the Greek twin, and it always keeps it.'], answer: '<b>hydr</b>: hydrant' },
+            { title: 'Family or impostor?', q: '<b>cent</b> = “hundred.” Which word is the impostor: <i>century, percent, recent, centimeter</i>?', steps: ['All four words have the letters <b>cent</b>.', 'A century is 100 years; percent means “out of 100”; a centimeter is one hundredth of a meter.', '<i>recent</i> means “not long ago.” Nothing about a hundred!'], answer: '<b>recent</b> (it comes from a Latin word meaning “fresh, new”)' },
+            { title: 'Spelling shift', q: 'Write the noun ending in -ssion: <b>permit</b> → ?', steps: ['Don’t just glue on the ending: <s>permition</s> is wrong.', 'In this family <b>mit</b> shifts to <b>miss</b>: admit → admission, submit → submission.', 'So permit → per<b>miss</b> + ion.'], answer: '<b>permission</b>' },
             { title: 'A tricky word', q: 'Which is correct: <i>seperate</i> or <i>separate</i>?', steps: ['The middle vowel is a schwa, so you can’t trust your ears.', 'Use the trick: there is <b>a rat</b> in sep<b>arat</b>e.'], answer: '<b>separate</b>' },
             { title: 'Proofread', q: 'Find and fix the mistakes: “Our histery teacher told a wierd story.”', steps: ['<i>histery</i>: think of <i>historical</i> (his-TOR-i-cal): the vowel is o → <b>history</b>.', '<i>wierd</i>: <i>weird</i> breaks the i-before-e rule → <b>weird</b>.'], answer: '<b>history, weird</b>' },
         ],
@@ -539,6 +726,57 @@
                         ans: LA.mc(rng, odd, ex, { inline: true }),
                         hint: `Look for the letters <b>${r.root}</b> in each word.`,
                         sol: `<i>${odd}</i> does not contain <b>${r.root}</b>. ${ex.join(', ')} all do.`,
+                    };
+                },
+            },
+            {
+                id: 'twin-root', name: 'Root twins', level: 1,
+                directions: 'A Greek root and a Latin root can mean the same thing but be spelled differently. Circle the twin root.',
+                gen(rng) {
+                    const t = rng.pick(TWINS);
+                    const greekSide = rng.bool();
+                    const [from, root, words, to, twin] = greekSide ? ['Greek', t.gr, t.grW, 'Latin', t.lat] : ['Latin', t.lat, t.latW, 'Greek', t.gr];
+                    const ex = rng.pick(words)[0];
+                    const wrong = rng.sample(TWINS.filter(o => o !== t).map(o => (greekSide ? o.lat : o.gr)), 3);
+                    return {
+                        q: `<b>${root}</b> (${from}) means “${t.mean},” as in <i>${ex}</i>. Which ${to} root means the same?`,
+                        ans: LA.mc(rng, twin, wrong, { inline: true }),
+                        hint: `Think of words that have to do with “${t.mean}.” Which root do they share?`,
+                        sol: `<b>${t.gr}</b> (Greek) and <b>${t.lat}</b> (Latin) both mean “${t.mean}”: ${t.grW.map(w => w[0]).join(', ')} · ${t.latW.map(w => w[0]).join(', ')}.`,
+                        topic: 'twin-' + t.gr,
+                    };
+                },
+            },
+            {
+                id: 'twin-fill', name: 'Which twin spells the word?', level: 2,
+                directions: 'Read the meaning. Circle the root that correctly completes the word.',
+                gen(rng) {
+                    const x = rng.pick(TWIN_WORDS);
+                    const ok = r => !TWIN_TRAPS.has(x.bl.replace('___', r));
+                    const third = rng.pick(TWINS.filter(o => o !== x.t).flatMap(o => [lastRoot(o.lat), o.gr]).filter(ok));
+                    if (!ok(x.other)) throw new Error('lesson-12: twin distractor makes a word: ' + x.w);
+                    return {
+                        q: `${b(x.bl)}: ${x.clue}`,
+                        ans: LA.mc(rng, x.root, [x.other, third], { inline: true }),
+                        hint: `Try each root in the blank. Which one makes a real word you know?`,
+                        sol: `<b>${x.w}</b> uses the ${x.from} root <b>${x.root}</b> (“${x.t.mean}”). Its twin, <i>${x.from === 'Greek' ? x.t.lat : x.t.gr}</i>, means the same but makes other words.`,
+                        topic: 'w-' + x.w,
+                    };
+                },
+            },
+            {
+                id: 'impostor', name: 'Family or impostor?', level: 2,
+                directions: 'Three words belong to the root family. One word only LOOKS like it belongs. Circle the impostor.',
+                gen(rng) {
+                    const f = rng.pick(FAMILIES);
+                    const real = rng.sample(f.real, 3);
+                    const imp = rng.pick(Object.keys(f.imp));
+                    return {
+                        q: `<b>${f.root}</b> = “${f.mean}”`,
+                        ans: LA.mc(rng, imp, real, { inline: true }),
+                        hint: `All four words have the letters <b>${f.root}</b>. Which word has nothing to do with “${f.mean}”?`,
+                        sol: `<i>${imp}</i> has the letters <b>${f.root}</b>, but it ${f.imp[imp]}. ${real.map(w => `<i>${w}</i>`).join(', ')} all have to do with “${f.mean}.”`,
+                        topic: 'fam-' + f.root,
                     };
                 },
             },
@@ -604,6 +842,20 @@
                 },
             },
             {
+                id: 'shift-choose', name: 'Family spelling shifts', level: 2,
+                directions: 'The word in bold has a relative whose spelling shifts a little. Circle the relative that is spelled correctly.',
+                gen(rng) {
+                    const s = rng.pick(SHIFTS);
+                    return {
+                        q: `${b(s.base)} → ${s.want}`,
+                        ans: LA.mc(rng, s.word, s.bad, { inline: true }),
+                        hint: 'Don’t just glue the ending onto the whole word. Families often change a letter or two.',
+                        sol: shiftWhy(s),
+                        topic: 'w-' + s.word,
+                    };
+                },
+            },
+            {
                 id: 'dictation', name: 'Listen and spell (on screen only)', level: 2,
                 gen(rng) {
                     // Leave out words with a sound-alike (piece/peace, build/billed, metal/medal…): hearing them is not enough.
@@ -636,6 +888,22 @@
                 },
             },
             {
+                id: 'shift-write', name: 'Write the family member', level: 3,
+                directions: 'Write the word asked for. It belongs to the same family, but its spelling shifts.',
+                gen(rng) {
+                    const s = rng.pick(SHIFTS);
+                    const fam = SHIFTS.filter(o => o !== s && o.shift === s.shift);
+                    const model = fam.length ? rng.pick(fam) : null;
+                    return {
+                        q: `${b(s.base)} → ${s.want}`,
+                        ans: LA.text(s.word),
+                        hint: model ? `It shifts the same way as <i>${model.base}</i> → <i>${model.word}</i>.` : 'Say the new word slowly. Which letters of the base word do you really hear?',
+                        sol: shiftWhy(s),
+                        topic: 'w-' + s.word,
+                    };
+                },
+            },
+            {
                 id: 'proofread', name: 'Proofread the sentence', level: 3,
                 directions: 'One word in each sentence is misspelled. Find it and write it correctly.',
                 gen(rng) {
@@ -663,6 +931,6 @@
                 },
             },
         ],
-        assignment: [['root-meaning', 5], ['find-root', 3], ['odd-root', 3], ['relative-mc', 3], ['build-word', 5], ['schwa-fill', 3], ['silent', 2], ['tricky-choose', 5], ['tricky-fix', 4], ['use-roots', 4], ['schwa-word', 3], ['proofread', 4], ['fix-two', 3]],
+        assignment: [['root-meaning', 3], ['find-root', 2], ['odd-root', 2], ['twin-root', 2], ['relative-mc', 2], ['build-word', 4], ['twin-fill', 3], ['impostor', 3], ['schwa-fill', 2], ['silent', 2], ['tricky-choose', 3], ['tricky-fix', 3], ['shift-choose', 3], ['use-roots', 3], ['schwa-word', 2], ['shift-write', 3], ['proofread', 4], ['fix-two', 3]],
     });
 })();

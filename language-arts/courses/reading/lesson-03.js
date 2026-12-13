@@ -766,17 +766,17 @@
         ['excuse', [['ends like <i>choose</i>', 'to forgive, or to let someone off'], ['ends like <i>loose</i>', 'a reason given for doing or not doing something']], [['Please **excuse** me for being late.', 0], ['The nurse will **excuse** you from gym if you are sick.', 0], ['Ben’s **excuse** was that his dog ate his homework.', 1], ['There is no **excuse** for being rude.', 1]]],
         ['sow', [['rhymes with <i>go</i>', 'to plant seeds'], ['rhymes with <i>cow</i>', 'a grown-up female pig']], [['Farmers **sow** wheat seeds in the fall.', 0], ['We will **sow** sunflower seeds along the fence.', 0], ['The **sow** fed her ten piglets.', 1], ['A big pink **sow** rolled in the mud.', 1]]],
         ['bass', [['rhymes with <i>face</i>', 'the lowest sounds in music, or an instrument that plays them'], ['rhymes with <i>class</i>', 'a kind of fish']], [['Dad plays the **bass** guitar in a band.', 0], ['The singer with the deep **bass** voice stood in the back row.', 0], ['Grandpa caught a big **bass** in the lake.', 1], ['A striped **bass** swam under the dock.', 1]]],
-        ['present', [['<b>PREZ</b>-ent (louder at the start)', 'a gift'], ['pre-<b>ZENT</b> (louder at the end)', 'to give or show something to a group']], [['I wrapped a **present** for Grandma.', 0], ['Uncle Rafi brought a **present** to the party.', 0], ['Each student will **present** a report to the class.', 1], ['The mayor will **present** the award to the winner.', 1]], true],
-        ['record', [['<b>REK</b>-erd (louder at the start)', 'the best ever done, or a written list of facts'], ['re-<b>KORD</b> (louder at the end)', 'to save sounds, pictures or facts to use later']], [['She set a new **record** in the long jump.', 0], ['The nurse keeps a **record** of every shot I get.', 0], ['We will **record** the song on Dad’s phone.', 1], ['Scientists **record** the temperature every hour.', 1]], true],
-        ['object', [['<b>OB</b>-jekt (louder at the start)', 'a thing you can see or touch'], ['ob-<b>JEKT</b> (louder at the end)', 'to say you do not agree']], [['A shiny **object** was buried in the sand.', 0], ['Name an **object** that is shaped like a circle.', 0], ['Did anyone **object** to the new rule?', 1], ['My parents **object** to me staying up past ten.', 1]], true],
-        ['desert', [['<b>DEZ</b>-ert (louder at the start)', 'a dry place with little rain'], ['de-<b>ZURT</b> (louder at the end, like <i>dessert</i>)', 'to leave someone alone when they need you']], [['Camels can cross the hot **desert** for days.', 0], ['Many cactuses grow in the **desert**.', 0], ['A true friend will not **desert** you when times are hard.', 1], ['The captain told the crew not to **desert** the ship.', 1]], true],
-        ['produce', [['<b>PRO</b>-doos (louder at the start)', 'fresh fruits and vegetables'], ['pro-<b>DOOS</b> (louder at the end)', 'to make']], [['The store sells fresh **produce** like carrots and peaches.', 0], ['The farmer brings her **produce** to the market every Saturday.', 0], ['Bees **produce** honey.', 1], ['This factory can **produce** a thousand bikes a day.', 1]], true],
-        ['refuse', [['<b>REF</b>-yoos (louder at the start)', 'trash; garbage'], ['re-<b>FYOOZ</b> (louder at the end)', 'to say no']], [['Trucks carry the town’s **refuse** to the dump.', 0], ['The sign says to put all **refuse** in the green bins.', 0], ['I **refuse** to give up.', 1], ['Most cats **refuse** to take a bath.', 1]], true],
-        ['project', [['<b>PRAH</b>-jekt (louder at the start)', 'a big piece of work or a plan'], ['pruh-<b>JEKT</b> (louder at the end)', 'to shine a picture onto a screen']], [['Our science **project** is about magnets.', 0], ['Building the treehouse was a summer-long **project**.', 0], ['The teacher will **project** the map onto the screen.', 1], ['Can you **project** the movie onto the wall?', 1]], true],
-        ['content', [['<b>KON</b>-tent (louder at the start)', 'what is inside something, such as a book or website'], ['kun-<b>TENT</b> (louder at the end)', 'happy and satisfied']], [['The **content** of this website is written for kids.', 0], ['The teacher liked the **content** of my essay but not the spelling.', 0], ['The cat was **content** to nap in the sun.', 1], ['Grandpa is **content** with a cup of tea and a good book.', 1]], true],
-        ['minute', [['<b>MIN</b>-it (louder at the start)', 'sixty seconds'], ['my-<b>NOOT</b> (louder at the end)', 'very, very tiny']], [['Wait a **minute** while I find my shoes.', 0], ['The microwave beeped after one **minute**.', 0], ['A **minute** speck of dust floated in the sunbeam.', 1], ['Through the microscope we saw **minute** creatures swimming in pond water.', 1]], true],
-        ['conduct', [['<b>KON</b>-dukt (louder at the start)', 'the way someone behaves'], ['kun-<b>DUKT</b> (louder at the end)', 'to lead, direct or carry out']], [['Our class won a prize for good **conduct** on the field trip.', 0], ['The coach praised the team’s **conduct** after the loss.', 0], ['Mr. Ray will **conduct** the school band.', 1], ['Scientists **conduct** experiments to test their ideas.', 1]], true],
-        ['permit', [['<b>PUR</b>-mit (louder at the start)', 'a paper that says you are allowed to do something'], ['pur-<b>MIT</b> (louder at the end)', 'to allow']], [['You need a **permit** to fish in this lake.', 0], ['The builders got a **permit** before they started the new library.', 0], ['The rules do not **permit** running in the hall.', 1], ['Will your parents **permit** you to come to the sleepover?', 1]], true],
+        ['present', [['PREZ-ent (louder at the start)', 'a gift'], ['pre-ZENT (louder at the end)', 'to give or show something to a group']], [['I wrapped a **present** for Grandma.', 0], ['Uncle Rafi brought a **present** to the party.', 0], ['Each student will **present** a report to the class.', 1], ['The mayor will **present** the award to the winner.', 1]], true],
+        ['record', [['REK-erd (louder at the start)', 'the best ever done, or a written list of facts'], ['re-KORD (louder at the end)', 'to save sounds, pictures or facts to use later']], [['She set a new **record** in the long jump.', 0], ['The nurse keeps a **record** of every shot I get.', 0], ['We will **record** the song on Dad’s phone.', 1], ['Scientists **record** the temperature every hour.', 1]], true],
+        ['object', [['OB-jekt (louder at the start)', 'a thing you can see or touch'], ['ob-JEKT (louder at the end)', 'to say you do not agree']], [['A shiny **object** was buried in the sand.', 0], ['Name an **object** that is shaped like a circle.', 0], ['Did anyone **object** to the new rule?', 1], ['My parents **object** to me staying up past ten.', 1]], true],
+        ['desert', [['DEZ-ert (louder at the start)', 'a dry place with little rain'], ['de-ZURT (louder at the end, like <i>dessert</i>)', 'to leave someone alone when they need you']], [['Camels can cross the hot **desert** for days.', 0], ['Many cactuses grow in the **desert**.', 0], ['A true friend will not **desert** you when times are hard.', 1], ['The captain told the crew not to **desert** the ship.', 1]], true],
+        ['produce', [['PRO-doos (louder at the start)', 'fresh fruits and vegetables'], ['pro-DOOS (louder at the end)', 'to make']], [['The store sells fresh **produce** like carrots and peaches.', 0], ['The farmer brings her **produce** to the market every Saturday.', 0], ['Bees **produce** honey.', 1], ['This factory can **produce** a thousand bikes a day.', 1]], true],
+        ['refuse', [['REF-yoos (louder at the start)', 'trash; garbage'], ['re-FYOOZ (louder at the end)', 'to say no']], [['Trucks carry the town’s **refuse** to the dump.', 0], ['The sign says to put all **refuse** in the green bins.', 0], ['I **refuse** to give up.', 1], ['Most cats **refuse** to take a bath.', 1]], true],
+        ['project', [['PRAH-jekt (louder at the start)', 'a big piece of work or a plan'], ['pruh-JEKT (louder at the end)', 'to shine a picture onto a screen']], [['Our science **project** is about magnets.', 0], ['Building the treehouse was a summer-long **project**.', 0], ['The teacher will **project** the map onto the screen.', 1], ['Can you **project** the movie onto the wall?', 1]], true],
+        ['content', [['KON-tent (louder at the start)', 'what is inside something, such as a book or website'], ['kun-TENT (louder at the end)', 'happy and satisfied']], [['The **content** of this website is written for kids.', 0], ['The teacher liked the **content** of my essay but not the spelling.', 0], ['The cat was **content** to nap in the sun.', 1], ['Grandpa is **content** with a cup of tea and a good book.', 1]], true],
+        ['minute', [['MIN-it (louder at the start)', 'sixty seconds'], ['my-NOOT (louder at the end)', 'very, very tiny']], [['Wait a **minute** while I find my shoes.', 0], ['The microwave beeped after one **minute**.', 0], ['A **minute** speck of dust floated in the sunbeam.', 1], ['Through the microscope we saw **minute** creatures swimming in pond water.', 1]], true],
+        ['conduct', [['KON-dukt (louder at the start)', 'the way someone behaves'], ['kun-DUKT (louder at the end)', 'to lead, direct or carry out']], [['Our class won a prize for good **conduct** on the field trip.', 0], ['The coach praised the team’s **conduct** after the loss.', 0], ['Mr. Ray will **conduct** the school band.', 1], ['Scientists **conduct** experiments to test their ideas.', 1]], true],
+        ['permit', [['PUR-mit (louder at the start)', 'a paper that says you are allowed to do something'], ['pur-MIT (louder at the end)', 'to allow']], [['You need a **permit** to fish in this lake.', 0], ['The builders got a **permit** before they started the new library.', 0], ['The rules do not **permit** running in the hall.', 1], ['Will your parents **permit** you to come to the sleepover?', 1]], true],
     ];
     const HG_ITEMS = [];
     HOMOGRAPHS.forEach(([w, says, ss, stress]) => ss.forEach(([s, k]) => HG_ITEMS.push({ w, says, s, k, stress: !!stress, others: ss.filter(x => x[1] !== k).map(x => x[0]) })));
@@ -855,7 +855,6 @@
         ['**Gravity** is the force that pulls things toward the center of Earth.', 'the force that pulls things toward the center of Earth', ['things', 'the center of Earth']],
         ['Metal is a good **conductor**, meaning that heat and electricity move through it easily.', 'heat and electricity move through it easily', ['metal', 'a good']],
         ['Earth is wrapped in the **atmosphere**, the layer of air that surrounds our planet.', 'the layer of air that surrounds our planet', ['Earth', 'is wrapped']],
-        ['An **herbivore**, such as a deer or a cow, is an animal that eats only plants.', 'an animal that eats only plants', ['a deer or a cow', 'such as']],
     ].map(([s, d, wrong]) => ({ s, d, wrong, w: s.match(/\*\*(.+?)\*\*/)[1] }));
 
     LA.register({
@@ -866,6 +865,7 @@
             'Test a meaning with the <b>substitution trick</b>: put your meaning in place of the word.',
             'Use <b>prefixes</b> (un-, re-, pre-, mis-, dis-, in-, non-…) and <b>suffixes</b> (-ful, -less, -able, -er, -ness, -ly) to figure out meanings.',
             'Use <b>Greek and Latin roots</b> (vis, aud, dict, port, tele, graph…) and choose the right meaning of a <b>multiple-meaning word</b>.',
+            'Find clues in <b>nearby sentences</b>, use a word’s <b>origin</b>, and read <b>homographs</b> (wind, tear, record) the right way.',
         ],
         reminder: 'Stuck on a word? Read the sentences around it for a clue (or, but, such as). Split the word into prefix + base/root + suffix. Then put your meaning in the sentence — does it make sense?',
         tutorial: [
@@ -897,6 +897,25 @@
                     <div class="la-warn"><b>Common mistake:</b> choosing the opposite by accident. Test answers often include the
                     contrast word’s meaning (“quiet and shy”) as a trap. When you see <i>but</i> or <i>unlike</i>, the word means the
                     <b>opposite</b> of the clue.</div>`,
+            },
+            {
+                h: 'When the clue is in another sentence',
+                html: `<p>Sometimes the sentence with the hard word gives you no help at all. Then the clue is in a <b>nearby sentence</b> —
+                    usually the next one, sometimes the one before. Authors often use a word and then <b>show</b> what it means.</p>
+                    <div class="la-model">The plain was <b>arid</b>. <span class="hl3">No rain had fallen for three years, and the riverbed was cracked clay.</span></div>
+                    <p>The first sentence alone could mean almost anything — flat? empty? huge? The <span class="hl3">second sentence</span> tells
+                    you the land had no water at all, so <b>arid</b> means <b>very dry</b>.</p>
+                    <div class="la-cols"><div><h4>Clue AFTER the word</h4>The fox was <b>wary</b>. It crept forward, sniffed, and darted back at the smallest sound. → careful, on guard</div>
+                    <div><h4>Clue BEFORE the word</h4>Dust covered every shelf, and cobwebs hung from the lamp. The cabin had been <b>neglected</b>. → not taken care of</div></div>
+                    <h4>Science words that explain themselves</h4>
+                    <p>Science and social studies books love to define a new term <b>right where they use it</b>. Look for these signals:</p>
+                    <table><tr><th>Signal</th><th>Example</th></tr>
+                    <tr><td><i>or</i></td><td><b>Magma</b>, <span class="hl1">or melted rock deep underground</span>, rises through a volcano.</td></tr>
+                    <tr><td><i>called / is called</i></td><td><span class="hl1">Plants that live under water</span>, called <b>hydrophytes</b>, have bendy stems.</td></tr>
+                    <tr><td>commas or dashes</td><td>A <b>fossil</b> — <span class="hl1">the remains or print of a living thing from long ago</span> — was in the rock.</td></tr>
+                    <tr><td><i>is / are / means</i></td><td>A <b>predator</b> is <span class="hl1">an animal that hunts other animals for food</span>.</td></tr></table>
+                    <div class="la-warn"><b>Common mistake:</b> copying an <b>example</b> instead of the definition. In “A caterpillar is a <b>larva</b>, the
+                    young form of an insect,” <i>caterpillar</i> is one example of a larva — the definition is “the young form of an insect.”</div>`,
             },
             {
                 h: 'The substitution trick',
@@ -964,8 +983,40 @@
                     night</i> point to the animal.</div>`,
             },
             {
+                h: 'Homographs: same spelling, different sound',
+                html: `<p>Some words are spelled the same but are <b>said differently</b> and mean different things. They are called
+                    <b>homographs</b> (<i>homo</i> = same, <i>graph</i> = writing). You cannot read them aloud correctly until you know which meaning the
+                    sentence uses — so figure out the meaning <b>first</b>.</p>
+                    <table><tr><th>Word</th><th>Say it one way…</th><th>…or the other way</th></tr>
+                    <tr><td>wound</td><td>rhymes with <i>tuned</i>: The nurse cleaned the <b>wound</b>. (an injury)</td><td>rhymes with <i>found</i>: She <b>wound</b> the yarn into a ball. (wrapped)</td></tr>
+                    <tr><td>tear</td><td>rhymes with <i>deer</i>: A <b>tear</b> ran down his cheek.</td><td>rhymes with <i>bear</i>: Don’t <b>tear</b> the page.</td></tr>
+                    <tr><td>lead</td><td>rhymes with <i>seed</i>: You <b>lead</b> the way. (guide)</td><td>rhymes with <i>bed</i>: a <b>lead</b> pipe (a metal)</td></tr>
+                    <tr><td>dove</td><td>rhymes with <i>love</i>: a white <b>dove</b> (a bird)</td><td>rhymes with <i>stove</i>: She <b>dove</b> into the pool.</td></tr></table>
+                    <div class="la-key"><b>Thing or action?</b> Many two-part homographs change which part you say louder:
+                    a <b>thing</b> is louder at the <b>start</b> — a <b>PREZ</b>-ent, a <b>REK</b>-erd, the <b>DEZ</b>-ert;
+                    an <b>action</b> (or a describing word) is louder at the <b>end</b> — to pre-<b>ZENT</b>, to re-<b>KORD</b>, con-<b>TENT</b> (happy).</div>
+                    <div class="la-tip">Homographs are one kind of multiple-meaning word. <i>Bat</i> and <i>bank</i> sound the same in both meanings;
+                    <i>wind</i> and <i>bow</i> do not.</div>`,
+            },
+            {
+                h: 'Word origins: old words inside new ones',
+                html: `<p>Many English words came from other languages — most often Latin and Greek, but also French, German, Japanese, Swahili and
+                    many more. Dictionaries give a word’s <b>origin</b> (its history) in brackets. Knowing the old word can unlock the new one.</p>
+                    <table><tr><th>Old word</th><th>Meant</th><th>English words</th></tr>
+                    <tr><td><i>luna</i> (Latin)</td><td>moon</td><td>lunar</td></tr>
+                    <tr><td><i>sol</i> (Latin)</td><td>sun</td><td>solar</td></tr>
+                    <tr><td><i>nox, noctis</i> (Latin)</td><td>night</td><td>nocturnal</td></tr>
+                    <tr><td><i>manus</i> (Latin)</td><td>hand</td><td>manual, manuscript</td></tr>
+                    <tr><td><i>pes, pedis</i> (Latin)</td><td>foot</td><td>pedestrian, pedal</td></tr>
+                    <tr><td><i>chronos</i> (Greek)</td><td>time</td><td>chronological</td></tr>
+                    <tr><td><i>tsu + nami</i> (Japanese)</td><td>harbor + wave</td><td>tsunami</td></tr></table>
+                    <div class="la-tip">The origin gives you the <b>core idea</b>; the sentence tells you the exact meaning. <i>Manual</i> comes from
+                    “hand” — a manual can opener is one you work by hand.</div>`,
+            },
+            {
                 h: 'Putting it together: the word-detective steps',
                 html: `<ol><li><b>Stop</b> at the word. Read the whole sentence, and the ones before and after.</li>
+                    <li>No clue in that sentence? <b>Read on</b> — the next sentence often shows what the word means.</li>
                     <li><b>Look for signal words</b>: <i>or</i> (definition), <i>but / unlike</i> (contrast), <i>such as / like</i> (examples).</li>
                     <li><b>Look inside the word</b>: Is there a prefix, root or suffix you know?</li>
                     <li><b>Guess</b> a meaning.</li>
@@ -975,10 +1026,10 @@
             },
         ],
         summary: [
-            { topic: 'Context clues', points: ['Definition/synonym: or, which means, commas, dashes', 'Antonym/contrast: but, unlike, however → flip it', 'Examples: such as, like, for example', 'General sense: picture the whole situation'] },
+            { topic: 'Context clues', points: ['Definition/synonym: or, which means, commas, dashes', 'Antonym/contrast: but, unlike, however → flip it', 'Examples: such as, like, for example', 'General sense: picture the whole situation', 'No clue in the sentence? Read the one before and after'] },
             { topic: 'Test it', points: ['Put your meaning in place of the word', 'It must make sense in THIS sentence'] },
             { topic: 'Word parts', points: ['un-/in-/dis-/non- = not, re- = again, pre- = before, mis- = wrongly', '-ful = full of, -less = without, -able = able to be, -er/-or = person who', 'Fake prefixes: uncle, ready, dish'] },
-            { topic: 'Roots & multiple meanings', points: ['vis = see, aud = hear, dict = say, port = carry, tele = far', 'Same spelling, different meanings — context decides'] },
+            { topic: 'Roots & multiple meanings', points: ['vis = see, aud = hear, dict = say, port = carry, tele = far', 'Same spelling, different meanings — context decides', 'Homographs (wind, tear, record): find the meaning, then say it', 'Origins: luna = moon, sol = sun, manus = hand'] },
         ],
         examples: [
             {
@@ -1010,6 +1061,16 @@
                 title: 'Which meaning?', q: 'Which meaning of <b>bank</b> is used? “We sat on the grassy <b>bank</b> and watched the river flow.”',
                 steps: ['bank can mean (1) a place to keep money or (2) the land along a river.', 'Clue words: <i>grassy</i>, <i>river</i>.', 'You can’t sit on a grassy money building and watch a river, so it is meaning 2.'],
                 answer: 'the land along the side of a river',
+            },
+            {
+                title: 'The clue is in the next sentence', q: 'The plain was <b>arid</b>. No rain had fallen for three years, and the riverbed was cracked clay. What does <b>arid</b> mean?',
+                steps: ['The first sentence gives no clue — <i>arid</i> could mean flat, huge or empty.', 'Read on: no rain for three years, and the riverbed was cracked clay.', 'Land with no rain and a dried-up river is very dry. Test it: “The plain was very dry.” ✔'],
+                answer: '<b>arid</b> = very dry',
+            },
+            {
+                title: 'A homograph', q: 'How do you say <b>wind</b> in each sentence? (a) The <b>wind</b> howled all night. (b) <b>Wind</b> the yarn into a ball.',
+                steps: ['Find the meaning first. In (a), wind howls — it is moving air, a thing.', 'In (b), you turn the yarn around and around — an action.', 'Moving air rhymes with <i>pinned</i>; to turn or twist rhymes with <i>kind</i>.'],
+                answer: '(a) rhymes with <i>pinned</i>; (b) rhymes with <i>kind</i>',
             },
             {
                 title: 'Real prefix or not?', q: 'Is <b>re-</b> a prefix meaning “again” in <b>refill</b>? In <b>ready</b>?',
@@ -1158,6 +1219,75 @@
                 gen: passageGen(STORIES),
             },
             {
+                id: 'defined-term', name: 'Terms defined in place', level: 1,
+                directions: 'Science and social studies books often define a new word right in the sentence. Circle the letter of the words that tell what the bold term means.',
+                gen(rng) {
+                    const x = rng.pick(DEFINED);
+                    return {
+                        q: `${bolden(x.s)}<br>Which words tell what <b>${x.w.toLowerCase()}</b> means?`,
+                        ans: LA.mc(rng, `“${x.d}”`, x.wrong.map(w => `“${w}”`)),
+                        hint: 'Look for <i>or</i>, <i>called</i>, <i>is</i>, <i>which means</i>, or words set off by commas or dashes. An example is not a definition.',
+                        sol: `“${LA.cap(x.d)}” is the definition of <b>${x.w.toLowerCase()}</b>. The other choices are details or examples from the sentence, not the meaning.`,
+                        topic: 'dt-' + x.w.toLowerCase(),
+                    };
+                },
+            },
+            {
+                id: 'homograph', name: 'Homographs: how do you say it?', level: 2,
+                directions: 'These words are spelled the same but said two ways. Work out the meaning first, then circle the letter of the right answer.',
+                gen(rng) {
+                    const x = rng.pick(HG_ITEMS);
+                    const [say, mean] = x.says[x.k];
+                    const tip = x.stress ? ' Is it a thing, or an action or describing word? A thing is usually louder at the start.' : '';
+                    if (rng.bool(0.35)) {
+                        // Which sentence uses this pronunciation?
+                        const other = rng.pick(x.others);
+                        return {
+                            q: `In which sentence is <b>${x.w}</b> said this way: ${say}?`,
+                            ans: LA.mc(rng, x.s.replace(/\*\*/g, ''), [other.replace(/\*\*/g, '')]),
+                            hint: `Said this way, ${x.w} means “${mean}.” Which sentence uses that meaning?${tip}`,
+                            sol: `In “${bolden(x.s)}” <b>${x.w}</b> means “${mean},” so it is said this way: ${say}.`,
+                            topic: ['hg-' + x.w, 'multi-' + x.w],
+                        };
+                    }
+                    return {
+                        q: `${bolden(x.s)}<br>How do you say <b>${x.w}</b> in this sentence?`,
+                        ans: LA.mc(null, say, x.says.map(z => z[0]), { keepOrder: true }),
+                        hint: `First decide what ${x.w} means here.${tip}`,
+                        sol: `Here <b>${x.w}</b> means “${mean},” so it is said this way: ${say}. Said the other way, it means “${x.says[1 - x.k][1]}.”`,
+                        topic: ['hg-' + x.w, 'multi-' + x.w],
+                    };
+                },
+            },
+            {
+                id: 'origin-clue', name: 'Word-origin clues', level: 2,
+                directions: 'Use the word’s origin and the sentence to work out what the word in bold means. Circle the letter.',
+                gen(rng) {
+                    const x = rng.pick(ORIGINS);
+                    return {
+                        q: `The word <b>${x.w}</b> comes from ${/”$/.test(x.o) ? x.o.replace(/”$/, '.”') : x.o + '.'}<br>${bolden(x.s)}<br>What does <b>${x.w}</b> mean?`,
+                        ans: LA.mc(rng, x.m, x.wrong),
+                        hint: 'Which choice keeps the meaning of the old word? Then test it in the sentence.',
+                        sol: `${LA.cap(x.w)} comes from ${/”$/.test(x.o) ? x.o.replace(/”$/, ',”') : x.o + ','} so it means ${x.m}. The meaning fits the sentence.`,
+                        topic: 'or-' + x.w,
+                    };
+                },
+            },
+            {
+                id: 'paragraph-clue', name: 'Clues in another sentence', level: 3,
+                directions: 'The clue is NOT in the same sentence as the bold word. Read all the sentences, then circle the letter of the best meaning.',
+                gen(rng) {
+                    const x = rng.pick(PARA);
+                    return {
+                        q: `${bolden(x.s)}<br>What does <b>${x.w}</b> mean?`,
+                        ans: LA.mc(rng, x.m, x.wrong),
+                        hint: 'The sentence with the word does not explain it. What do the other sentences show?',
+                        sol: `The other sentence shows it: “${x.clue}.” So <b>${x.w}</b> means ${x.m}.`,
+                        topic: x.topic,
+                    };
+                },
+            },
+            {
                 id: 'real-prefix', name: 'Real prefix or fake?', level: 3,
                 directions: 'Not every word that starts with these letters has a prefix. Cover the letters and check whether a real base word is left. Circle the letter.',
                 gen(rng) {
@@ -1201,6 +1331,6 @@
                 gen: passageGen(ARTICLES),
             },
         ],
-        assignment: [['prefix-meaning', 5], ['suffix-meaning', 4], ['clue-type', 4], ['context-meaning', 4], ['build-word', 4], ['root-meaning', 4], ['multi-meaning', 4], ['story', 1], ['real-prefix', 3], ['explain-word', 2], ['article', 1]],
+        assignment: [['prefix-meaning', 3], ['suffix-meaning', 3], ['clue-type', 3], ['defined-term', 2], ['context-meaning', 3], ['build-word', 3], ['root-meaning', 3], ['multi-meaning', 3], ['homograph', 3], ['origin-clue', 2], ['story', 1], ['real-prefix', 2], ['paragraph-clue', 3], ['explain-word', 2], ['article', 1]],
     });
 })();

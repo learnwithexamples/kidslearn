@@ -863,6 +863,307 @@
         ['Every morning a newspaper lands on the Garcias\' porch. This week four newspapers were piled up by the door, the mailbox was overflowing, and the lawn had not been mowed.', 'What can you infer about the Garcias?', '<b>It says:</b> Four newspapers are piled up, the mailbox is overflowing and the lawn is not mowed. <b>I say:</b> When people are home, they pick up their papers and mail every day. <b>And so:</b> The Garcias are probably away on a trip.'],
     ];
 
+    // ── Logic grids (levels 2 and 3): rule-built puzzles with exactly one answer ──
+    // Each domain: things, and properties [key, holders, positive clue, negative clue]; n = name, p = his/her.
+    const KIDS = [['Mia', 'her'], ['Theo', 'his'], ['Ada', 'her'], ['Omar', 'his'], ['Lena', 'her'], ['Jamal', 'his'], ['Priya', 'her'], ['Ben', 'his'], ['Rosa', 'her'], ['Kenji', 'his'], ['Zara', 'her'], ['Luis', 'his']];
+    const GRID_DOMAINS = [
+        {
+            noun: 'pet', things: ['dog', 'cat', 'goldfish', 'parakeet', 'lizard', 'rabbit', 'hamster'],
+            props: [
+                ['fur', ['dog', 'cat', 'rabbit', 'hamster'], (n, p) => `${n}’s pet is soft and furry.`, (n, p) => `${n} is allergic to fur.`],
+                ['tank', ['goldfish', 'lizard'], (n, p) => `${n}’s pet lives in a glass tank.`, (n, p) => `${n}’s pet does not live in a tank.`],
+                ['feathers', ['parakeet'], (n, p) => `${n}’s pet has feathers.`, (n, p) => `${n}’s pet has no feathers.`],
+                ['scales', ['lizard', 'goldfish'], (n, p) => `${n}’s pet is covered in scales.`, (n, p) => `${n}’s pet has no scales.`],
+                ['legs4', ['dog', 'cat', 'lizard', 'rabbit', 'hamster'], (n, p) => `${n}’s pet walks on four legs.`, (n, p) => `${n}’s pet does not have four legs.`],
+                ['walk', ['dog'], (n, p) => `${n} takes ${p} pet for a walk on a leash every day.`, null],
+                ['water', ['goldfish'], (n, p) => `${n}’s pet spends its whole life under water.`, (n, p) => `${n}’s pet breathes air.`],
+                ['cage', ['parakeet', 'hamster'], (n, p) => `${n} keeps ${p} pet in a cage at night.`, null],
+                ['ears', ['rabbit'], (n, p) => `${n}’s pet has long ears and hops.`, null],
+                ['wheel', ['hamster'], (n, p) => `${n}’s pet runs on a little wheel at night.`, null],
+                ['purr', ['cat'], (n, p) => `${n}’s pet purrs when it is happy.`, null],
+            ],
+        },
+        {
+            noun: 'sport', things: ['soccer', 'swimming', 'tennis', 'hockey', 'basketball', 'baseball', 'gymnastics'],
+            props: [
+                ['ball', ['soccer', 'tennis', 'basketball', 'baseball'], (n, p) => `${n}’s sport uses a ball.`, (n, p) => `${n}’s sport does not use a ball.`],
+                ['water', ['swimming'], (n, p) => `${n} practices in a pool.`, (n, p) => `${n} never gets wet at practice.`],
+                ['racket', ['tennis'], (n, p) => `${n} carries a racket to practice.`, null],
+                ['ice', ['hockey'], (n, p) => `${n} needs skates for ${p} sport.`, null],
+                ['stick', ['hockey'], (n, p) => `${n} hits a puck with a stick.`, null],
+                ['hoop', ['basketball'], (n, p) => `${n} shoots at a hoop.`, null],
+                ['bat', ['baseball'], (n, p) => `${n} swings a bat.`, null],
+                ['kick', ['soccer'], (n, p) => `${n} is not allowed to touch the ball with ${p} hands, except to throw it in from the sideline.`, null],
+                ['mat', ['gymnastics'], (n, p) => `${n} does flips and handstands on a mat.`, null],
+                ['team', ['soccer', 'basketball', 'baseball', 'hockey'], (n, p) => `${n} plays on a team that tries to score goals or points or runs.`, null],
+            ],
+        },
+        {
+            noun: 'instrument', things: ['violin', 'guitar', 'cello', 'drums', 'flute', 'trumpet'],
+            props: [
+                ['strings', ['violin', 'guitar', 'cello'], (n, p) => `${n}’s instrument has strings.`, (n, p) => `${n}’s instrument has no strings.`],
+                ['bow', ['violin', 'cello'], (n, p) => `${n} plays with a bow.`, (n, p) => `${n} never uses a bow.`],
+                ['blow', ['flute', 'trumpet'], (n, p) => `${n} blows into ${p} instrument.`, (n, p) => `${n} does not blow into ${p} instrument.`],
+                ['sticks', ['drums'], (n, p) => `${n} plays with two sticks.`, null],
+                ['chin', ['violin'], (n, p) => `${n} tucks ${p} instrument under ${p} chin.`, null],
+                ['knees', ['cello'], (n, p) => `${n} sits and holds ${p} instrument between ${p} knees.`, null],
+                ['sideways', ['flute'], (n, p) => `${n} holds ${p} instrument sideways, to the right of ${p} mouth.`, null],
+                ['valves', ['trumpet'], (n, p) => `${n} presses three valves while playing.`, null],
+                ['strum', ['guitar'], (n, p) => `${n} strums ${p} instrument with a pick.`, null],
+            ],
+        },
+    ];
+    function permutations(arr) {
+        if (arr.length <= 1) return [arr.slice()];
+        return arr.flatMap((x, i) => permutations([...arr.slice(0, i), ...arr.slice(i + 1)]).map(r => [x, ...r]));
+    }
+    function makeGrid(rng, size) {
+        const dom = rng.pick(GRID_DOMAINS);
+        const kids = rng.sample(KIDS, size);
+        // Choose things so that every thing has at least one property no other chosen thing shares, or the puzzle gets dull.
+        const things = rng.sample(dom.things, size);
+        const sol = rng.shuffle(things);           // sol[i] belongs to kids[i]
+        const has = (t, key) => dom.props.find(p => p[0] === key)[1].includes(t);
+        // Candidate clues: [text, test(perm) → bool, kind]
+        const cands = [];
+        kids.forEach(([n, p], i) => {
+            dom.props.forEach(([key, holders, pos, neg]) => {
+                const inSet = things.filter(t => holders.includes(t)).length;
+                if (inSet === 0 || inSet === size) return;          // tells nothing
+                if (holders.includes(sol[i])) cands.push([pos(n, p), perm => holders.includes(perm[i]), 'prop']);
+                else if (neg) cands.push([neg(n, p), perm => !holders.includes(perm[i]), 'prop']);
+            });
+            things.forEach(t => { if (t !== sol[i]) cands.push([`${n} does not have the ${t}.`.replace(/have the (soccer|swimming|tennis|hockey|basketball|baseball|gymnastics)/, 'play $1'), perm => perm[i] !== t, 'not']); });
+        });
+        const perms = permutations(things);
+        const fits = clues => perms.filter(perm => clues.every(c => c[1](perm)));
+        // Property clues first (they need inference), direct "not" clues only if needed.
+        const order = [...rng.shuffle(cands.filter(c => c[2] === 'prop')), ...rng.shuffle(cands.filter(c => c[2] === 'not'))];
+        let clues = [];
+        for (const c of order) {
+            if (fits(clues).length === 1) break;
+            const before = fits(clues).length;
+            if (fits([...clues, c]).length < before) clues.push(c);
+        }
+        // Drop any clue the others make unnecessary.
+        for (const c of clues.slice()) {
+            const rest = clues.filter(x => x !== c);
+            if (fits(rest).length === 1) clues = rest;
+        }
+        clues = rng.shuffle(clues);
+        const names = kids.map(k => k[0]);
+        const verb = dom.noun === 'sport' ? 'plays' : 'has';
+        const grid = `<table class="la-organizer"><tr><th></th>${things.map(t => `<th>${t}</th>`).join('')}</tr>${names.map(n => `<tr><th>${n}</th>${things.map(() => '<td></td>').join('')}</tr>`).join('')}</table>`;
+        return {
+            q: `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]} each ${dom.noun === 'sport' ? 'play' : 'have'} a different ${dom.noun}: ${things.slice(0, -1).join(', ')} or ${things[things.length - 1]}.<br>${clues.map((c, i) => `${i + 1}. ${c[0]}`).join('<br>')}<br>Which ${dom.noun} does each child ${dom.noun === 'sport' ? 'play' : 'have'}? Write them in this order: <b>${names.join(', ')}</b>.`,
+            ans: LA.seq(sol, { lines: 1 }),
+            hint: `Use a grid: put an ✘ in every box a clue rules out. When a row or column has only one empty box left, that box is the answer.`,
+            sol: `${names.map((n, i) => `${n} ${verb} the ${sol[i]}`).join('; ')}. This is the only way that fits every clue — check each clue against it.`.replace(/plays the /g, 'plays '),
+            grid,
+            key: dom.noun + ':' + names.join('') + ':' + sol.join(''),
+        };
+    }
+
+    // ── Who or where? Clues in special words (level 1) ──
+    // [dialogue, question, answer, wrong[], why]
+    const JARGON = [
+        ['“Scalpel.” “Here, Doctor.” “Clamp. How is her pulse?” “Steady.”', 'Where are these people?', 'an operating room in a hospital', ['a restaurant kitchen', 'a car repair shop', 'a dentist’s waiting room'], 'A scalpel and a clamp are tools for surgery, and they are checking a pulse — this is an operating room.'],
+        ['“Two scoops of mint chip in a waffle cone, please.” “Sprinkles on top?”', 'Where are these people?', 'an ice cream shop', ['a bakery', 'a pizza place', 'a candy factory'], 'Scoops, mint chip and a waffle cone are ice cream words.'],
+        ['“Runner on second, two outs.” “Keep your eye on the ball and swing level!”', 'What are these people doing?', 'playing baseball', ['playing soccer', 'playing tennis', 'bowling'], 'A runner on second base, outs and swinging at the ball all belong to baseball.'],
+        ['“Please fasten your seat belts and put your tray tables in the upright position. We will be landing shortly.”', 'Who is most likely speaking?', 'a flight attendant on an airplane', ['a bus driver', 'a teacher on a field trip', 'a race car driver'], 'Tray tables and landing tell you it is an airplane, and the flight attendant gives these instructions.'],
+        ['“Open wide. Does it hurt when I tap here?” “A little.” “Looks like you need a small filling.”', 'Who is most likely speaking first?', 'a dentist', ['an eye doctor', 'a barber', 'a music teacher'], '“Open wide” and a filling are dentist words — fillings fix teeth.'],
+        ['“I’d like to renew these two books.” “Sure. Scan your card. They’re due back in three weeks.”', 'Where are these people?', 'a library', ['a bookstore', 'a post office', 'a bank'], 'You renew books and have a due date only when you borrow them — at a library. A bookstore sells books.'],
+        ['“Just a little off the sides, and leave it long on top.” “Sure. Want me to wash it first?”', 'Where are these people?', 'a hair salon or barbershop', ['a clothing store', 'a dentist’s office', 'a shoe store'], '“A little off the sides” and “long on top” are words people use about a haircut.'],
+        ['“Tickets, please.” “Next stop, Union Station. Doors will open on the left.”', 'Who is most likely speaking?', 'a train conductor', ['an airplane pilot', 'a taxi driver', 'a ship’s captain'], 'Collecting tickets and announcing stops at a station are a train conductor’s job.'],
+        ['“Mark the spot where you found the arrowhead, and brush the dirt away gently.” “Look — there’s a piece of a clay pot here too!”', 'Who are these people?', 'scientists digging up objects from long ago', ['gardeners planting seeds', 'builders pouring a sidewalk', 'miners looking for gold'], 'Gently brushing dirt off arrowheads and old pottery is what archaeologists do.'],
+        ['“Line up for the vault. Chalk your hands, and point your toes when you land.”', 'What are these people doing?', 'a gymnastics practice', ['a swim meet', 'a soccer game', 'a piano lesson'], 'A vault, chalked hands and pointed toes on the landing are gymnastics words.'],
+        ['“Quiet on the set!” “Lights, camera, action!” … “Cut! Let’s do that scene one more time.”', 'Where are these people?', 'on a movie set', ['in a movie theater audience', 'at a camera store', 'in a library'], '“Action,” “cut” and “scene” are what a film crew says while making a movie.'],
+        ['“The tide is turning. Pull in the nets and check the lobster traps on the way back to the dock.”', 'Where are these people?', 'on a fishing boat', ['in a pet store', 'at a swimming pool', 'on a farm'], 'Tides, nets, lobster traps and a dock all point to a fishing boat.'],
+        ['“Order up! Two burgers, no onions, and fries for table six!”', 'Where is the speaker?', 'in a restaurant kitchen', ['in a grocery store', 'at a picnic', 'in a school classroom'], '“Order up” and “table six” are how cooks call out finished food in a restaurant.'],
+        ['“The X-ray shows the bone is broken in one place.” “How long will the cast stay on?” “About six weeks.”', 'Who is most likely giving the news?', 'a doctor', ['a coach', 'a dentist', 'a pharmacist'], 'Reading an X-ray of a broken bone and putting on a cast is a doctor’s job. A dentist does not put on casts.'],
+        ['“Hold still while I trim her claws. Good girl. Now let me listen to her heart.”', 'Who is most likely speaking?', 'a veterinarian', ['a dog walker', 'a pet store clerk', 'a hair stylist'], 'Checking an animal’s heart is what an animal doctor — a veterinarian — does.'],
+        ['“Please rise.” “You may be seated.” “Your Honor, I would like to call my first witness.”', 'Where are these people?', 'in a courtroom', ['in a classroom', 'in a theater', 'in a museum'], '“Your Honor” and calling a witness are words used in court.'],
+        ['“All systems are go.” “T-minus ten seconds and counting… three, two, one — liftoff!”', 'What is happening?', 'a rocket launch', ['an airplane landing', 'a car race starting', 'a fireworks show'], 'A countdown to “liftoff” is how a rocket launch begins.'],
+        ['“Put on your goggles. When I say go, push off the wall and kick, kick, kick!”', 'What are these people doing?', 'a swimming lesson', ['a science experiment', 'a ski lesson', 'a soccer practice'], 'Goggles alone could mean a lab or skiing, but pushing off the wall and kicking happens in a pool.'],
+        ['“Measure 50 milliliters of vinegar. Add the baking soda slowly, then write what you see in your lab notebook.”', 'Where are these people?', 'in a science class', ['in a bakery', 'at a gas station', 'in a library'], 'Measuring in milliliters and writing results in a lab notebook point to a science experiment, not baking.'],
+        ['“Did you water the tomatoes?” “Yes, and I pulled the weeds between the bean rows.”', 'Where have these people been working?', 'in a vegetable garden', ['in a flower shop', 'in a grocery store', 'in a kitchen'], 'Watering tomatoes and weeding bean rows is garden work.'],
+        ['“This package should go first class.” “Sign here for the certified letter, please.”', 'Where are these people?', 'at a post office', ['at a bank', 'at a library', 'at a toy store'], 'Packages, first class mail and certified letters are post office words.'],
+        ['“The ice is too thin past the red flags. Stay on this side, and keep your skates laced tight.”', 'Where are these people?', 'on a frozen pond', ['at an indoor ice rink', 'on a ski hill', 'at a swimming pool'], 'Thin ice that is marked with flags happens on a pond outdoors. An indoor rink’s ice is made thick and even.'],
+        ['“Do you have a rewards card?” “Yes, here it is.” “Your total is $14.50. Would you like a bag?”', 'Where are these people?', 'at a store checkout', ['at a library desk', 'at a bank', 'at a doctor’s office'], 'Rewards cards, a total to pay and a bag point to a store. A library checks out books for free.'],
+        ['“Hard hats on before you walk under the crane!” “The cement truck is backing in now.”', 'Where are these people?', 'at a construction site', ['at a playground', 'on a farm', 'at a zoo'], 'Hard hats, a crane and a cement truck are found where something is being built.'],
+        ['“The lion cubs get their bottles at noon, and the giraffe yard needs fresh branches.”', 'Who is most likely speaking?', 'a zookeeper', ['a farmer', 'a park ranger', 'a pet store clerk'], 'Feeding lion cubs and giraffes is a job at a zoo.'],
+        ['“Places, everyone! The curtain goes up in five minutes. Does everyone have their costume on?”', 'Where are these people?', 'backstage at a play', ['in a movie theater audience', 'in a clothing store', 'at a soccer game'], 'A curtain going up, places and costumes are words used backstage before a play.'],
+        ['“Check the tire pressure, and I’ll put the car up on the lift to look at the brakes.”', 'Where are these people?', 'at a car repair shop', ['at a car wash', 'in a parking lot', 'at a toy store'], 'Putting a car on a lift and checking brakes is repair work.'],
+        ['“Today’s special is tomato soup. Would you like a booth or a table by the window?”', 'Who is most likely speaking?', 'a restaurant host or server', ['a chef in a cooking class', 'a grocery store cashier', 'a school nurse'], 'Telling the special and asking where you want to sit is what a restaurant host or server does.'],
+        ['“Fire on the second floor! Hook the hose to the hydrant and raise the ladder!”', 'Who is most likely speaking?', 'a firefighter', ['a police officer', 'a mail carrier', 'a painter'], 'Hoses, hydrants and raising the ladder to a fire are firefighter jobs.'],
+        ['“The forecast calls for six inches of snow tonight, with strong winds from the north.”', 'Who is most likely speaking?', 'a weather forecaster', ['a ski instructor', 'a pilot', 'a snowplow driver'], 'A forecaster tells what the weather will do — “the forecast calls for…” is a weather report.'],
+        ['“Remember, carry the one!” “So 47 plus 38 is… 85!” “Correct. Now try the next row.”', 'Where are these people?', 'in a math class', ['in a music class', 'in a store', 'at a basketball game'], '“Carry the one” and adding numbers happen in a math lesson.'],
+        ['“Pitch the tent away from the creek, and hang the food bag high in a tree so the bears can’t reach it.”', 'Where are these people?', 'at a campsite in the woods', ['in a backyard', 'at a zoo', 'in a sporting goods store'], 'Pitching a tent and hanging food away from bears is what campers do in the wilderness.'],
+    ];
+
+    // ── Mini-mysteries (level 3): one clue does not fit a suspect’s story ──
+    const MYSTERY = [
+        {
+            title: 'The Case of the Missing Pie',
+            paras: [
+                'Grandma set a pie on the windowsill to cool. When she came back an hour later, the pie was gone. The empty dish had been washed and left in the sink.',
+                'Three suspects were home. Biscuit the dog was asleep on the rug. Leo had just come in from soccer practice, his cleats caked with mud. Nora was upstairs reading.',
+                'Grandma gathered everyone in the kitchen. “Someone took my pie,” she said. Leo shrugged. “I just got home.” Nora folded her arms. “Well, I didn’t touch your blueberry pie. I’ve been in my room all afternoon.”',
+                'Grandma raised an eyebrow. She had not told anyone what kind of pie it was.',
+            ],
+            qs: [
+                { q: 'Who most likely took the pie?', a: 'Nora', w: ['Leo', 'Biscuit the dog', 'Grandma'], h: 'Whose words show they knew something only the thief would know?', s: 'Nora named the flavor — blueberry — even though Grandma never said it. Only someone who saw the pie would know.' },
+                { q: 'Which clue shows that Nora’s story is not true?', a: 'She knew it was a blueberry pie, but no one had told her.', w: ['She was upstairs reading.', 'She folded her arms.', 'The dish was in the sink.'], h: 'Look at the last paragraph. What had Grandma NOT told anyone?', s: 'If Nora had been in her room all afternoon, she could not know the flavor.' },
+                { q: 'Why is Biscuit the dog probably NOT the thief?', a: 'A dog could not wash the dish and put it in the sink.', w: ['Dogs do not like pie.', 'Biscuit was outside at soccer.', 'Grandma said so.'], h: 'Reread paragraph 1. What happened to the dish?', s: 'The dish was washed and left in the sink — something a person does, not a dog.' },
+            ],
+        },
+        {
+            title: 'Lights Out',
+            paras: [
+                'A thunderstorm knocked out the power on Maple Street at six o’clock. The lights did not come back on until ten.',
+                'The next morning, Mom found that the last piece of birthday cake was gone. “It was there at seven,” she said. “I saw it when I lit the candles in the kitchen.”',
+                'Uncle Sam said he had gone to bed at seven with a headache. Everyone had heard him snoring through the wall. Lily said she had played cards with Dad by candlelight all evening, and Dad nodded. Max said, “I was in the den watching my favorite TV show from seven until ten. I never left the couch.”',
+            ],
+            qs: [
+                { q: 'Whose story does NOT hold up?', a: 'Max’s', w: ['Lily’s', 'Uncle Sam’s', 'Dad’s'], h: 'What was not working between six and ten?', s: 'The power was out from six to ten, so no one could watch TV then.' },
+                { q: 'Which detail from paragraph 1 proves Max was not telling the truth?', a: 'The power was out from six o’clock until ten.', w: ['There was a thunderstorm.', 'The street is called Maple Street.', 'The lights came back on.'], h: 'What does a TV need in order to work?', s: 'A TV needs electricity, and the power was off the whole time Max said he was watching.' },
+                { q: 'How do we know Lily’s story is probably true?', a: 'Dad agrees that she played cards with him.', w: ['Lily likes cake.', 'Candles were lit.', 'She was snoring.'], h: 'Does anyone back up what Lily says?', s: 'Dad nodded, so someone else confirms where Lily was.' },
+            ],
+        },
+        {
+            title: 'Fresh Snow',
+            paras: [
+                'Snow began falling at midnight and stopped at six in the morning. By then, a smooth white blanket covered every yard on Hill Road.',
+                'At eight o’clock, Mr. Patel found that his snow shovel, which had been leaning against his porch, was missing. He followed a line of boot prints that led from his porch straight across the yard to one house.',
+                'Ms. Green said she had not left her house since yesterday. Carlos said he had borrowed the shovel last week and returned it. The twins said they had been sledding since seven — and their sled tracks ran down the hill behind their own house, not near Mr. Patel’s porch.',
+                'The boot prints ended at Ms. Green’s front steps.',
+            ],
+            qs: [
+                { q: 'Who most likely took the shovel?', a: 'Ms. Green', w: ['Carlos', 'the twins', 'Mr. Patel'], h: 'Where do the boot prints end?', s: 'The fresh boot prints lead from Mr. Patel’s porch to Ms. Green’s steps.' },
+                { q: 'Why does the time the snow stopped matter?', a: 'Any prints in the snow had to be made after six o’clock that morning.', w: ['It shows the twins went sledding.', 'It explains why Mr. Patel needed a shovel.', 'It shows Carlos returned the shovel.'], h: 'If prints had been made during the snowfall, what would have happened to them?', s: 'Prints made before six would have been covered. These prints are fresh, so someone walked there after six — but Ms. Green said she had not left her house since yesterday.' },
+                { q: 'Explain how the snow proves Ms. Green’s story is false. Use It Says / I Say / And So.', o: 'It says the snow stopped at six and fresh boot prints lead from Mr. Patel’s porch to Ms. Green’s steps. I know prints made before six would be covered by new snow. And so someone walked from the porch to her house that morning, even though she said she had not left her house.', h: 'Use paragraph 1 and paragraph 4.' },
+            ],
+        },
+        {
+            title: 'The Wet Paint',
+            paras: [
+                'On Saturday morning, Mr. Lopez painted the school’s front bench bright yellow. He put up a sign: WET PAINT — DO NOT SIT.',
+                'At noon, he found a big smudge on the seat and a handprint on the back of the bench. Someone had sat on it!',
+                'Three students had been on the playground. Jada was wearing a blue dress. Kofi was wearing a white T-shirt and gray shorts with a yellow stripe across the back. Sam had a green jacket with yellow mud on his shoes.',
+                '“I was on the swings the whole time,” said Kofi. “I never went near the bench.” Mr. Lopez noticed that the playground mud was brown, not yellow.',
+            ],
+            qs: [
+                { q: 'Who most likely sat on the bench?', a: 'Kofi', w: ['Jada', 'Sam', 'Mr. Lopez'], h: 'Whose clothes have a fresh yellow mark where you would touch a bench?', s: 'Kofi has a yellow stripe across the back of his shorts — right where you sit.' },
+                { q: 'Why does it matter that the playground mud was brown?', a: 'It means the yellow on Sam’s shoes may not be mud — it might be paint, so Sam should be checked too.', w: ['It proves Jada did it.', 'It means it rained.', 'It shows the paint was dry.'], h: 'Sam had “yellow mud.” What else could be yellow?', s: 'Brown playground mud cannot be yellow, so the yellow on Sam’s shoes could be paint. Sam might have stepped near the bench — but the stripe across the back of Kofi’s shorts shows who sat.' },
+                { q: 'Which detail shows Kofi’s story is not true?', a: 'His shorts have a yellow stripe across the back.', w: ['He was on the swings.', 'He wore a white T-shirt.', 'He talked to Mr. Lopez.'], h: 'Compare what Kofi says with what he is wearing.', s: 'If he had never gone near the bench, he would not have yellow paint across the back of his shorts.' },
+            ],
+        },
+        {
+            title: 'The Melted Ice',
+            paras: [
+                'It was the hottest day of the summer, and the class picnic started at noon. At one o’clock, Ms. Ford discovered that someone had eaten all the strawberries meant for dessert.',
+                '“I just got here five minutes ago,” said Kayla, holding up a cup of lemonade. “My mom dropped me off late.”',
+                'Ms. Ford looked at Kayla’s cup. The lemonade was warm, and the ice cubes the helpers had put in every cup at noon had melted away to nothing. Meanwhile, Diego had only just been handed his cup, and his ice cubes were still clinking.',
+            ],
+            qs: [
+                { q: 'What does the melted ice suggest about Kayla?', a: 'She had been at the picnic much longer than five minutes.', w: ['She does not like cold drinks.', 'She is telling the truth.', 'She got her lemonade from home.'], h: 'How long does ice take to melt on a very hot day?', s: 'Ice cubes put in at noon would melt over an hour on a hot day. In five minutes they would still be there, like Diego’s.' },
+                { q: 'Why does the author tell us about Diego’s cup?', a: 'To compare a cup that was just poured with Kayla’s cup.', w: ['To show Diego ate the strawberries.', 'To show Diego was thirsty.', 'To explain why lemonade is sweet.'], h: 'What is different between the two cups?', s: 'Diego’s fresh cup still has ice, so Kayla’s melted ice shows hers was poured long ago.' },
+                { q: 'Is it fair to say Kayla definitely ate the strawberries? Explain.', o: 'Not definitely. The melted ice shows she lied about arriving five minutes ago, so she is a strong suspect. But no clue shows her eating strawberries, so we would need more evidence, like red juice on her fingers.', c: ['Says the ice shows she lied about when she came', 'Says lying about the time is not proof she ate them', 'Suggests what other evidence would help'], h: 'Lying about one thing is a clue, but is it proof?' },
+            ],
+        },
+        {
+            title: 'The Quiet Dog',
+            paras: [
+                'Rufus, the Okafors’ big dog, barks loudly at every stranger who walks up the driveway. He even barks at the mail carrier, who comes every day.',
+                'On Tuesday afternoon, someone left the garden gate open, and the family’s tomatoes were picked clean. Mrs. Okafor was inside all afternoon with the windows open, and she never heard Rufus bark once.',
+                'A delivery driver had dropped off a package at the door at two. A neighbor said she saw “a stranger in a red cap” on the street. Cousin Ana, who visits every weekend and feeds Rufus treats, had stopped by to borrow a ladder.',
+            ],
+            qs: [
+                { q: 'Who most likely picked the tomatoes?', a: 'Cousin Ana', w: ['the delivery driver', 'the stranger in a red cap', 'the mail carrier'], h: 'Who would Rufus NOT bark at?', s: 'Rufus barks at strangers — even the mail carrier — but he knows Ana well, so he stayed quiet.' },
+                { q: 'What is the most important clue?', a: 'Rufus did not bark at all that afternoon.', w: ['The tomatoes were red.', 'A package came at two.', 'The windows were open.'], h: 'Sometimes the clue is something that did NOT happen.', s: 'The silence tells us the visitor was someone Rufus knew. The open windows matter only because they mean Mrs. Okafor would have heard any barking.' },
+                { q: 'Explain why the delivery driver is probably not the one. Use a clue and what you know.', o: 'The delivery driver is a stranger to Rufus, and Rufus barks at every stranger, even the mail carrier. Mrs. Okafor would have heard barking through the open windows, but she heard none. So the visitor must have been someone Rufus knew, like Ana.', h: 'What does Rufus do when a stranger comes?' },
+            ],
+        },
+        {
+            title: 'The Sandy Shoes',
+            paras: [
+                'On Sunday, someone borrowed Dad’s new kite without asking, and it came back with a torn tail. Dad asked his three children where they had been that afternoon.',
+                '“I was at the library,” said Jen. “I was at Grandma’s, helping her bake,” said Eli. “I was at the beach with my friends,” said Pia, “but we only swam. We didn’t fly anything.”',
+                'Dad walked to the hall closet. Pia’s sandals had sand on them, which made sense. But Eli’s sneakers were full of sand too, and a strip of torn kite tail was caught in one shoelace. Jen’s shoes were clean.',
+            ],
+            qs: [
+                { q: 'Who most likely took the kite?', a: 'Eli', w: ['Jen', 'Pia', 'Dad'], h: 'Whose shoes show a place they said they did not go?', s: 'Eli said he was at Grandma’s, but his sneakers were full of sand and had a piece of kite tail in the lace.' },
+                { q: 'Why is the sand on Pia’s sandals NOT a strong clue against her?', a: 'She said she went to the beach, so sand fits her story.', w: ['Sand is always on sandals.', 'Pia does not like kites.', 'The library has sand.'], h: 'Does the sand go against what Pia said, or agree with it?', s: 'A clue only shows a lie when it goes against the story. Pia told the truth about the beach.' },
+                { q: 'Which TWO clues together point to Eli? Write them.', o: 'His sneakers were full of sand even though he said he was at Grandma’s, and a strip of torn kite tail was caught in his shoelace.', c: ['Names the sand in Eli’s sneakers', 'Names the piece of kite tail in the lace', 'Explains that the sand does not fit his story'], h: 'Look closely at Eli’s sneakers in paragraph 3.', lines: 2 },
+            ],
+        },
+        {
+            title: 'The Library on Monday',
+            paras: [
+                'Somebody drew a mustache on the class poster of the President. It happened on Monday afternoon, while the class was out at recess.',
+                'Ms. Reyes asked who had stayed inside. Ty said he had been at the dentist all afternoon, and he showed a note from the dentist’s office. Bella said she had been in the gym helping the coach, and the coach agreed. Mason said, “I wasn’t even at school during recess. I was at the public library returning books.”',
+                'Ms. Reyes remembered the sign on the public library door: CLOSED MONDAYS. She also noticed a black marker sticking out of Mason’s pocket.',
+            ],
+            qs: [
+                { q: 'Whose story falls apart?', a: 'Mason’s', w: ['Ty’s', 'Bella’s', 'the coach’s'], h: 'Could Mason really have been where he said?', s: 'The library is closed on Mondays, so Mason could not have been returning books inside it that afternoon.' },
+                { q: 'Why are Ty and Bella less likely to be guilty?', a: 'Someone else backs up each of their stories.', w: ['They both like the poster.', 'They are older.', 'They were at the library.'], h: 'Look for proof besides their own words.', s: 'Ty has a dentist’s note, and the coach agrees with Bella. Mason’s story has no one to back it up — and it does not fit the facts.' },
+                { q: 'Which detail is extra evidence, not the main proof?', a: 'A black marker was sticking out of Mason’s pocket.', w: ['The library is closed on Mondays.', 'It happened during recess.', 'Ty had a note.'], h: 'Lots of students carry markers. Which detail adds to the case but would not prove it alone?', s: 'Many people carry markers, so the marker supports the case. The closed library shows Mason’s story is false.' },
+            ],
+        },
+        {
+            title: 'Who Fed the Fish?',
+            paras: [
+                'The class goldfish, Captain, was supposed to get one small pinch of food each morning. On Thursday, Mr. Ito found a thick layer of food floating in the tank — someone had dumped in far too much.',
+                'Three students had fish duty that week. Ruby said, “I fed him on Monday.” Jonah said, “I fed him on Tuesday and Wednesday.” Amir said, “Thursday was my day, but I haven’t fed him yet.”',
+                'Mr. Ito checked the food jar. It had been nearly full on Wednesday afternoon; now it was almost empty. There were fish-food flakes on the cuff of Amir’s sweater.',
+            ],
+            qs: [
+                { q: 'Who most likely put too much food in the tank?', a: 'Amir', w: ['Ruby', 'Jonah', 'Mr. Ito'], h: 'When did the jar go from full to empty?', s: 'The jar was nearly full on Wednesday afternoon and almost empty Thursday, and Amir — Thursday’s feeder — has flakes on his sleeve.' },
+                { q: 'Which detail shows the food was dumped AFTER Wednesday afternoon?', a: 'The jar was nearly full on Wednesday afternoon.', w: ['Ruby fed Captain on Monday.', 'The fish is named Captain.', 'One pinch is enough.'], h: 'Look at the jar in paragraph 3.', s: 'If the jar was still nearly full on Wednesday afternoon, the food was dumped later — on Thursday.' },
+                { q: 'What lesson about being a detective does this story teach?', a: 'Check what people say against the evidence.', w: ['Always believe the first person who speaks.', 'Goldfish do not need food.', 'Only adults can solve mysteries.'], h: 'How did Mr. Ito solve it?', s: 'Amir said he had not fed the fish yet, but the jar and the flakes on his sweater say otherwise.' },
+            ],
+        },
+        {
+            title: 'The Sunburned Nose',
+            paras: [
+                'Someone had left the family’s new beach umbrella at the park on Saturday, and it was gone when Mom went back for it.',
+                'Mom asked who had taken it out. “Not me,” said Cole. “I stayed inside all day Saturday building my model ship.” “I went to the park,” said June, “but I didn’t take the umbrella. I played tennis in the shade of the trees.”',
+                'That evening, Mom noticed that Cole’s nose and cheeks were bright pink and sore, and there was a pale stripe on his wrist where a watch had been. June’s face was not burned at all.',
+            ],
+            qs: [
+                { q: 'Whose story does not fit the clues?', a: 'Cole’s', w: ['June’s', 'Mom’s', 'nobody’s'], h: 'What causes a sunburn and a pale watch stripe?', s: 'A sunburn and a pale stripe where a watch blocked the sun mean Cole spent a long time outside in the sun — not inside all day.' },
+                { q: 'What does the pale stripe on Cole’s wrist tell you?', a: 'His watch covered that spot while the rest of his skin got sun.', w: ['He lost his watch.', 'He hurt his wrist building the ship.', 'He wore sunscreen only on his wrist.'], h: 'Why would one stripe of skin stay lighter?', s: 'Skin under a watch is shaded, so it stays pale while uncovered skin burns.' },
+                { q: 'Why does June’s unburned face fit her story?', a: 'She said she played in the shade of the trees.', w: ['She never went outside.', 'She used the umbrella.', 'She does not like tennis.'], h: 'Reread what June said.', s: 'Playing in the shade would keep her from getting burned, so her face matches her story.' },
+            ],
+        },
+        {
+            title: 'The Muddy Bike',
+            paras: [
+                'Nate’s bike had been parked, sparkling clean, in the garage on Friday night. On Saturday morning, it was covered in mud, and the front tire was flat.',
+                'It had rained hard all night, but the sun came out at seven. Nate’s sister Ivy said she had been asleep until nine. His friend Gus, who was sleeping over, said, “I went for an early ride on my own bike. That’s my mud on the driveway.”',
+                'Nate looked at Gus’s bike. It was spotless, and its tires were dry. Then he looked at Ivy’s rain boots by the door: they were dripping and caked with fresh mud from the trail.',
+            ],
+            qs: [
+                { q: 'Who most likely rode Nate’s bike?', a: 'Ivy', w: ['Gus', 'Nate', 'nobody'], h: 'Whose boots show they were out on the muddy trail?', s: 'Ivy said she slept until nine, but her boots were dripping and caked with fresh trail mud.' },
+                { q: 'What is strange about Gus’s story?', a: 'He says he rode his bike, but it is spotless and dry.', w: ['He slept over.', 'He likes to ride early.', 'He talked about the driveway.'], h: 'Compare what Gus says with how his bike looks.', s: 'After a ride on wet, muddy ground, his bike would be muddy. So Gus’s story is odd — he may be covering for Ivy.' },
+                { q: 'Two people may not be telling the truth. Explain which clues show this.', o: 'Ivy said she slept until nine, but her boots were dripping and muddy from the trail, so she was outside. Gus said he rode his own bike, but it was spotless with dry tires, so he did not ride it in the mud. Maybe Gus said that to cover for Ivy.', c: ['Names the clue against Ivy (muddy boots)', 'Names the clue against Gus (clean, dry bike)', 'Explains what each clue shows'], h: 'Check each person’s story against their things.' },
+            ],
+        },
+        {
+            title: 'The Early Bird',
+            paras: [
+                'The school garden’s first ripe strawberry was supposed to go to the class that planted it. But on Wednesday morning, the stem was bare.',
+                'The gate is locked every night and opened by the custodian at 7:30 a.m. The buses arrive at 8:00. Three students were questioned. Rana said she rode the bus. Felix said his dad dropped him off at 7:45 for band practice, and the band teacher agreed. Hugo said he walked to school and arrived at 8:10.',
+                'The custodian said, “When I unlocked the gate at 7:30, I glanced at the plant. The strawberry was already gone.”',
+            ],
+            qs: [
+                { q: 'What can you conclude from the custodian’s words?', a: 'The strawberry was taken before 7:30, so none of the three students could have taken it that morning.', w: ['Felix took it.', 'Hugo took it.', 'Rana took it.'], h: 'When was the strawberry already gone? When did each student arrive?', s: 'The berry was gone at 7:30, before any of them arrived, and the gate had been locked all night.' },
+                { q: 'Which is the most likely explanation?', a: 'An animal, such as a bird or squirrel, ate it while the gate was locked.', w: ['The custodian is a student.', 'Rana came early on the bus.', 'Felix climbed the gate during band.'], h: 'Who could get into a locked garden?', s: 'A locked gate keeps out people but not birds or squirrels, which love ripe strawberries.' },
+                { q: 'Why is it important to check the times before blaming someone?', o: 'Because the times show that no student was at school before the strawberry disappeared. If we did not check, we might blame Felix just because he came early, even though the berry was gone before 7:45.', c: ['Uses the times from the story', 'Explains why Felix might be blamed unfairly', 'Says evidence must fit before you blame someone'], h: 'Who might be blamed unfairly?' },
+            ],
+        },
+    ];
+
     LA.register({
         course: 'reading',
         id: 7,

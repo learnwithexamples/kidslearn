@@ -286,6 +286,97 @@
         ['Dad found an egg. It was blue. It was small.', 'Dad found a small blue egg.'],
     ];
 
+    // ── Order of adjectives: [determiner ('a' = a/an chosen automatically), adjectives in natural order, noun, categories] ──
+    // number → opinion → size → age → shape → color → origin → material → noun
+    const ORDER = [
+        ['a', ['big', 'red'], 'balloon', 'size → color'], ['a', ['new', 'blue', 'wool'], 'sweater', 'age → color → material'],
+        ['two', ['small', 'plastic'], 'cups', 'size → material'], ['a', ['beautiful', 'old', 'stone'], 'bridge', 'opinion → age → material'],
+        ['a', ['cute', 'little'], 'puppy', 'opinion → size'], ['a', ['huge', 'round'], 'pumpkin', 'size → shape'],
+        ['a', ['tiny', 'green'], 'frog', 'size → color'], ['a', ['old', 'wooden'], 'chair', 'age → material'],
+        ['a', ['lovely', 'long', 'silk'], 'scarf', 'opinion → size → material'], ['a', ['small', 'round', 'glass'], 'bowl', 'size → shape → material'],
+        ['a', ['old', 'Mexican'], 'song', 'age → origin'], ['a', ['famous', 'French'], 'chef', 'opinion → origin'],
+        ['three', ['little', 'gray'], 'mice', 'size → color'], ['a', ['funny', 'little', 'green'], 'alien', 'opinion → size → color'],
+        ['a', ['big', 'square', 'cardboard'], 'box', 'size → shape → material'], ['a', ['ugly', 'old', 'brown'], 'boot', 'opinion → age → color'],
+        ['a', ['pretty', 'blue', 'silk'], 'dress', 'opinion → color → material'], ['a', ['huge', 'old', 'oak'], 'tree', 'size → age → kind of wood'],
+        ['two', ['friendly', 'young'], 'dogs', 'opinion → age'], ['a', ['round', 'metal'], 'tray', 'shape → material'],
+        ['some', ['delicious', 'Italian'], 'bread', 'opinion → origin'], ['a', ['wonderful', 'Japanese'], 'garden', 'opinion → origin'],
+        ['a', ['thin', 'gold'], 'chain', 'size → material'], ['a', ['dirty', 'old'], 'sneaker', 'opinion → age'],
+        ['a', ['tiny', 'black'], 'ant', 'size → color'], ['a', ['large', 'rectangular', 'wooden'], 'table', 'size → shape → material'],
+        ['a', ['gorgeous', 'orange'], 'sunset', 'opinion → color'], ['a', ['heavy', 'iron'], 'gate', 'size → material'],
+        ['five', ['tall', 'green', 'glass'], 'bottles', 'size → color → material'], ['a', ['interesting', 'old', 'Chinese'], 'map', 'opinion → age → origin'],
+        ['a', ['cozy', 'little'], 'cabin', 'opinion → size'], ['a', ['strange', 'purple'], 'mushroom', 'opinion → color'],
+        ['a', ['enormous', 'gray'], 'elephant', 'size → color'], ['a', ['young', 'brown'], 'horse', 'age → color'],
+        ['a', ['silly', 'pink'], 'hat', 'opinion → color'], ['a', ['small', 'Canadian'], 'town', 'size → origin'],
+        ['two', ['big', 'brown'], 'eyes', 'size → color'], ['a', ['new', 'plastic'], 'toy', 'age → material'],
+        ['an', ['old', 'round', 'clay'], 'pot', 'age → shape → material'], ['a', ['smart', 'young'], 'scientist', 'opinion → age'],
+        ['many', ['tiny', 'silver'], 'stars', 'size → color'], ['a', ['long', 'white', 'cotton'], 'sock', 'size → color → material'],
+        ['four', ['shiny', 'red'], 'apples', 'opinion → color'],
+        ['a', ['tall', 'African'], 'giraffe', 'size → origin'], ['a', ['comfortable', 'old', 'leather'], 'chair', 'opinion → age → material'],
+    ];
+    const detFor = (d, adjs) => (d === 'a' || d === 'an') ? LA.an(adjs[0]) : d;
+    const phrase = (d, adjs, noun) => `${detFor(d, adjs)} ${adjs.join(' ')} ${noun}`;
+    const perms = arr => arr.length <= 1 ? [arr] : arr.flatMap((x, i) => perms([...arr.slice(0, i), ...arr.slice(i + 1)]).map(p => [x, ...p]));
+
+    // ── -ed (the person feels it) or -ing (the thing causes it): [sentence, right, wrong] ──
+    const EDING = [
+        ['The roller coaster ride was ___.', 'thrilling', 'thrilled'], ['I was ___ by the magic trick.', 'amazed', 'amazing'],
+        ['The long car ride was ___.', 'boring', 'bored'], ['We were ___ after the long hike.', 'tired', 'tiring'],
+        ['The directions for the game were ___.', 'confusing', 'confused'], ['I was ___ by the tricky directions.', 'confused', 'confusing'],
+        ['The news about the storm was ___.', 'worrying', 'worried'], ['Mom was ___ when we came home late.', 'worried', 'worrying'],
+        ['The ending of the movie was ___.', 'surprising', 'surprised'], ['Everyone was ___ by the snow in May.', 'surprised', 'surprising'],
+        ['The clown’s tricks were ___.', 'amusing', 'amused'], ['The kids were ___ by the clown’s tricks.', 'amused', 'amusing'],
+        ['Our team was ___ about the big game.', 'excited', 'exciting'], ['The last minute of the game was ___.', 'exciting', 'excited'],
+        ['The thunder was loud and ___.', 'frightening', 'frightened'], ['The kitten was ___ by the loud thunder.', 'frightened', 'frightening'],
+        ['I was ___ with my test score.', 'disappointed', 'disappointing'], ['Our rainy vacation was ___.', 'disappointing', 'disappointed'],
+        ['The museum tour was very ___.', 'interesting', 'interested'], ['Leo is ___ in dinosaurs.', 'interested', 'interesting'],
+        ['The puppy was ___ after playing all day.', 'exhausted', 'exhausting'], ['Moving all those boxes was ___.', 'exhausting', 'exhausted'],
+        ['The warm bath was ___.', 'relaxing', 'relaxed'], ['Grandpa felt ___ on the porch swing.', 'relaxed', 'relaxing'],
+        ['I was ___ when I tripped on the stage.', 'embarrassed', 'embarrassing'], ['Tripping on the stage was ___.', 'embarrassing', 'embarrassed'],
+        ['The view from the mountain top was ___.', 'amazing', 'amazed'], ['My brother was ___ because there was nothing to do.', 'bored', 'boring'],
+        ['Cleaning the whole garage was a ___ job.', 'tiring', 'tired'], ['The crowd was ___ by the fireworks.', 'thrilled', 'thrilling'],
+        ['The fireworks show was ___.', 'thrilling', 'thrilled'], ['Ava was ___ to hear that her friend was moving.', 'surprised', 'surprising'],
+        ['The puzzle was so ___ that I gave up.', 'frustrating', 'frustrated'], ['Omar felt ___ when his kite kept crashing.', 'frustrated', 'frustrating'],
+        ['The baby was ___ by the bubbles.', 'fascinated', 'fascinating'], ['Watching the bees build their hive was ___.', 'fascinating', 'fascinated'],
+        ['My grandma’s stories are always ___.', 'entertaining', 'entertained'], ['The audience was ___ by the puppet show.', 'entertained', 'entertaining'],
+    ];
+
+    // ── More comparing rules: [correct, incorrect, why] ──
+    const OTHER = 'You cannot be bigger, faster or older than yourself — add <b>other</b> (or <b>else</b>) when you compare something with the rest of its own group.';
+    const LIKE = 'Compare like with like: a thing with a thing (<b>Sam’s</b> bike), not a thing with a person.';
+    const KINDS = '<i>These</i> and <i>those</i> are plural, so they go with <b>kinds</b> or <b>sorts</b>; <i>this</i> and <i>that</i> go with <b>kind</b> or <b>sort</b>.';
+    const XCMP = [
+        ['Kai is taller than any other boy in his class.', 'Kai is taller than any boy in his class.', OTHER],
+        ['Our cat is lazier than any other cat on our street.', 'Our cat is lazier than any cat on our street.', OTHER],
+        ['Mia is faster than anyone else on the team.', 'Mia is faster than anyone on the team.', OTHER],
+        ['Mount Everest is taller than any other mountain on Earth.', 'Mount Everest is taller than any mountain on Earth.', OTHER],
+        ['Grandpa is older than anyone else in our family.', 'Grandpa is older than anyone in our family.', OTHER],
+        ['Jupiter is bigger than any other planet in our solar system.', 'Jupiter is bigger than any planet in our solar system.', OTHER],
+        ['This book is more exciting than any other book on the shelf.', 'This book is more exciting than any book on the shelf.', OTHER],
+        ['My bike is newer than Sam’s.', 'My bike is newer than Sam.', LIKE],
+        ['Your drawing is more colorful than Ava’s.', 'Your drawing is more colorful than Ava.', LIKE],
+        ['Our garden is bigger than our neighbor’s.', 'Our garden is bigger than our neighbor.', LIKE],
+        ['My sandwich is bigger than Leo’s.', 'My sandwich is bigger than Leo.', LIKE],
+        ['Sofia’s voice is louder than her brother’s.', 'Sofia’s voice is louder than her brother.', LIKE],
+        ['Ben’s backpack is heavier than mine.', 'Ben’s backpack is heavier than me.', LIKE],
+        ['A rabbit’s ears are longer than a cat’s.', 'A rabbit’s ears are longer than a cat.', LIKE],
+        ['This trail is less steep than that one.', 'This trail is less steeper than that one.', 'Use <b>less</b> with the plain adjective: less steep (never "less steeper").'],
+        ['My room is less messy than my brother’s room.', 'My room is less messier than my brother’s room.', 'Use <b>less</b> with the plain adjective: less messy.'],
+        ['Today is less windy than yesterday.', 'Today is less windier than yesterday.', 'Use <b>less</b> with the plain adjective: less windy.'],
+        ['The blue chair is the least comfortable of the three.', 'The blue chair is the less comfortable of the three.', 'Three or more things → <b>least</b>; two things → less.'],
+        ['Of the two puzzles, this one is less difficult.', 'Of the two puzzles, this one is least difficult.', 'Only two puzzles → <b>less</b>; least is for three or more.'],
+        ['This is the least crowded beach in town.', 'This is the less crowded beach in town.', 'All the beaches in town (more than two) → <b>least</b>.'],
+        ['These kinds of apples are sweet.', 'These kind of apples are sweet.', KINDS],
+        ['I like this kind of music.', 'I like these kind of music.', KINDS],
+        ['Those sorts of games are fun.', 'Those sort of games are fun.', KINDS],
+        ['These kinds of clouds bring rain.', 'These kind of clouds bring rain.', KINDS],
+        ['Those kinds of shoes hurt my feet.', 'Those kind of shoes hurt my feet.', KINDS],
+        ['That kind of bug is harmless.', 'Those kind of bug is harmless.', KINDS],
+        ['Her answer was perfect.', 'Her answer was more perfect than mine.', 'Some adjectives cannot be compared: something is <b>perfect</b> or it is not.'],
+        ['Every snowflake is unique.', 'This snowflake is more unique than that one.', '<i>Unique</i> means "the only one of its kind," so it cannot be compared.'],
+        ['That was the final question.', 'That was the most final question.', '<i>Final</i> means "last" — nothing can be more last. It cannot be compared.'],
+        ['The battery in my flashlight is dead.', 'My flashlight battery is deader than yours.', 'Some adjectives cannot be compared: a battery is <b>dead</b> or it is not.'],
+    ];
+
     // ── One-error sentences (hand bank): [wrong, right, why] ──
     const FIX = [
         ['We saw a owl in the barn.', 'We saw an owl in the barn.', '<i>owl</i> starts with a vowel sound → <b>an</b>.'],
@@ -375,6 +466,7 @@
             'Choose <b>a</b> or <b>an</b> by the first <b>sound</b>, and use <b>this, that, these, those</b> (never "them books").',
             'Compare with <b>-er/-est</b>, <b>more/most</b> and the irregulars <b>good, bad, many, little, far</b> — and never double-compare.',
             'Capitalize proper adjectives and put a comma between equal adjectives.',
+            'Put two or three adjectives in the natural order (opinion, size, age, color, origin, material) and choose -ed or -ing.',
         ],
         reminder: 'Adjectives tell what kind, how many, which one. "an" before a vowel SOUND (an hour, a unicorn). Two things → -er / more; three or more → -est / most. Never "more taller" or "them crayons."',
         tutorial: [
@@ -445,6 +537,12 @@
                     <tr><td>good</td><td>better</td><td>best</td></tr><tr><td>bad</td><td>worse</td><td>worst</td></tr>
                     <tr><td>many / much</td><td>more</td><td>most</td></tr><tr><td>little (amount)</td><td>less</td><td>least</td></tr>
                     <tr><td>far</td><td>farther</td><td>farthest</td></tr></table>
+                    <p><b>Comparing downward:</b> use <b>less</b> and <b>least</b> with the plain adjective: less noisy → least noisy (never "<s>less noisier</s>").</p>
+                    <div class="la-tip"><b>Three more comparing rules:</b><ul>
+                    <li><b>Some adjectives cannot be compared</b> — unique, perfect, final, dead: not "<s>more unique</s>."</li>
+                    <li><b>Use <i>other</i> or <i>else</i></b> when you compare with the rest of a group: "Kai is taller than any <b>other</b> boy in his class." (He cannot be taller than himself!)</li>
+                    <li><b>Compare like with like:</b> "My bike is newer than <b>Sam’s</b>" (Sam’s bike), not "than Sam."</li></ul>
+                    Notes: <i>farther</i> is for real distance (farther down the road); <i>further</i> often means "more" (further questions). <i>Elder/eldest</i> are used for people in a family: my <i>eldest</i> sister.</div>
                     <div class="la-warn"><b>Never double-compare:</b> <s>more taller</s> → taller; <s>most kindest</s> → kindest; <s>more better</s> → better.
                     And never use a superlative for two things: "the <s>best</s> <b>better</b> of the two."</div>`,
             },
@@ -456,8 +554,23 @@
                     <table><tr><th>Phrase</th><th>"and" test</th><th>Switch test</th><th>Comma?</th></tr>
                     <tr><td>a cold rainy day</td><td>a cold and rainy day ✓</td><td>a rainy cold day ✓</td><td><b>a cold, rainy day</b></td></tr>
                     <tr><td>a big red balloon</td><td>a big and red balloon ✗</td><td>a red big balloon ✗</td><td><b>a big red balloon</b></td></tr></table>
-                    <p>English has a natural order for adjectives: <b>how many → opinion → size → age → shape → color → origin → material</b>.
-                    That's why we say <i>two cute little brown puppies</i>, <i>an old Mexican song</i>, and <i>a round wooden table</i> — and never "<s>a wooden round table</s>."</div>`,
+                    <div class="la-tip"><b>Order tie-in:</b> adjectives from <b>different</b> groups in the order chart (size + color: <i>a big red ball</i>) usually take <b>no</b> comma.
+                    Two adjectives from the <b>same</b> group — often two opinions — take a comma: <i>a kind, funny teacher</i>.</div>`,
+            },
+            {
+                h: 'Adjectives in order',
+                html: `<p>When two or three adjectives come before a noun, English speakers line them up in a set order. You already hear it: "a red big ball" sounds wrong!</p>
+                    <table><tr><th>1 number</th><th>2 opinion</th><th>3 size</th><th>4 age</th><th>5 shape</th><th>6 color</th><th>7 origin</th><th>8 material</th><th>noun</th></tr>
+                    <tr><td>three</td><td>lovely</td><td>little</td><td>old</td><td>round</td><td>brown</td><td>French</td><td>wooden</td><td>boxes</td></tr></table>
+                    <div class="la-key"><b>Memory trick:</b> "<b>N</b>ine <b>O</b>ld <b>S</b>ailors <b>A</b>te <b>S</b>ix <b>C</b>runchy <b>O</b>range <b>M</b>uffins" — Number, Opinion, Size, Age, Shape, Color, Origin, Material.</div>
+                    <ul><li>a <b>big red</b> balloon (size → color), not <s>a red big balloon</s></li>
+                    <li>a <b>new blue wool</b> sweater (age → color → material)</li>
+                    <li>a <b>beautiful old stone</b> bridge (opinion → age → material)</li></ul>
+                    <p>Nobody writes all eight at once — two or three is plenty. Remember to choose <i>a</i> or <i>an</i> for the <b>first</b> adjective: <i>an old stone bridge</i>.</p>
+                    <p><b>Nouns as adjectives.</b> A noun can describe another noun and goes right next to it: a <b>school</b> bus, an <b>apple</b> pie, a <b>soccer</b> ball — a <i>big yellow</i> <b>school</b> bus.</p>
+                    <div class="la-cols"><div><h4>-ed = how someone FEELS</h4><p>I was <b>bored</b>. The kids were <b>excited</b>.</p></div>
+                    <div><h4>-ing = what CAUSES the feeling</h4><p>The movie was <b>boring</b>. The game was <b>exciting</b>.</p></div></div>
+                    <div class="la-warn"><b>this kind / these kinds:</b> say <i>this <b>kind</b> of apple</i> or <i>these <b>kinds</b> of apples</i> — never "<s>these kind</s>."</div>`,
             },
             {
                 h: 'Putting it together: adjective checklist',
@@ -475,7 +588,7 @@
             { topic: 'Adjectives', points: ['Tell what kind, how many, which one', 'Before a noun or after a linking verb', 'Proper adjectives get a capital: Mexican'] },
             { topic: 'Articles & pointers', points: ['an + vowel sound: an hour, an owl', 'a + consonant sound: a unicorn, a one-way street', 'this/these (near), that/those (far); never "them" + noun'] },
             { topic: 'Comparing', points: ['Two → -er / more; three+ → -est / most', 'bigger, nicer, happier (spelling rules)', 'good/better/best, bad/worse/worst, far/farther/farthest'] },
-            { topic: 'Watch out', points: ['No double comparing: more taller, most kindest', 'better (not best) of two', 'Comma between equal adjectives: a cold, rainy day'] },
+            { topic: 'Watch out', points: ['No double comparing: more taller, most kindest', 'better (not best) of two; taller than any OTHER boy', 'Comma between equal adjectives: a cold, rainy day', 'Order: number, opinion, size, age, shape, color, origin, material — a big red balloon', 'bored (feel) / boring (cause); these kinds'] },
         ],
         examples: [
             { title: 'Find the adjectives', q: 'Find the adjectives and tell what each one tells: "Three noisy crows sat on that fence."', steps: ['Look at each noun and the words describing it: <i>crows</i>, <i>fence</i>.', '<i>Three</i> tells how many crows; <i>noisy</i> tells what kind.', '<i>That</i> tells which fence.'], answer: '<b>Three</b> (how many), <b>noisy</b> (what kind), <b>that</b> (which one)' },
@@ -484,6 +597,8 @@
             { title: 'Spelling the -est form', q: 'Write the superlative of <b>big</b> and of <b>happy</b>.', steps: ['<i>big</i>: one short vowel + one consonant → double the g → <i>biggest</i>.', '<i>happy</i>: consonant + y → change y to i → <i>happiest</i>.'], answer: '<b>biggest, happiest</b>' },
             { title: 'Long words', q: 'Fill in <b>beautiful</b>: "That was the ___ sunset I have ever seen."', steps: ['<i>Ever seen</i> means all sunsets → superlative.', '<i>beautiful</i> has three syllables → use <i>most</i>, not -est.'], answer: 'the <b>most beautiful</b> sunset' },
             { title: 'Irregular', q: 'Fix: "That was the baddest storm of the year."', steps: ['<i>bad</i> is irregular: bad → worse → worst.', 'All the storms of the year = three or more → superlative.'], answer: 'That was the <b>worst</b> storm of the year.' },
+            { title: 'Adjective order', q: 'Put in order: a (wool, new, blue) sweater', steps: ['Sort the words: <i>new</i> = age, <i>blue</i> = color, <i>wool</i> = material.', 'The order chart says age → color → material.', 'Check the article: <i>new</i> starts with a consonant sound → <i>a</i>.'], answer: '<b>a new blue wool sweater</b>' },
+            { title: 'Compare with "other"', q: 'Which is correct? (a) "Jupiter is bigger than any planet." (b) "Jupiter is bigger than any other planet."', steps: ['Jupiter is itself a planet.', 'Sentence (a) says Jupiter is bigger than every planet — including itself, which is impossible.', 'Adding <i>other</i> leaves Jupiter out of the group.'], answer: '(b) <b>Jupiter is bigger than any other planet.</b>' },
             { title: 'Combine with adjectives', q: 'Combine: "We saw a turtle. It was tiny. It was green."', steps: ['Move both adjectives in front of the noun: <i>tiny green turtle</i>.', 'Test for a comma: "tiny and green turtle" sounds odd, "green tiny turtle" is wrong → no comma.'], answer: '<b>We saw a tiny green turtle.</b>' },
         ],
         practice: [
@@ -526,6 +641,35 @@
                     hint: 'Say the word right after the blank out loud. Does it start with a vowel sound or a consonant sound?',
                     sol: note ? `<b>${art} ${w}</b>. ${note}` : `<b>${art} ${w}</b>: <i>${w.split(' ')[0]}</i> starts with a ${art === 'an' ? 'vowel' : 'consonant'} sound.`,
                 })),
+            },
+            {
+                id: 'order-choose', name: 'Adjectives in order', level: 1,
+                directions: 'Which phrase has the adjectives in the natural English order? Circle the letter.',
+                gen(rng) {
+                    const e = rng.pick(ORDER);
+                    const [d, adjs, noun, cats] = e;
+                    const right = phrase(d, adjs, noun);
+                    const wrong = rng.sample(perms(adjs).slice(1).map(p => phrase(d, p, noun)), adjs.length === 2 ? 1 : 2);
+                    return {
+                        topic: 'ord-' + ORDER.indexOf(e),
+                        q: 'Which sounds right?', ans: LA.mc(rng, right, wrong, { inline: true }),
+                        hint: 'Remember the order: number → opinion → size → age → shape → color → origin → material → noun.',
+                        sol: `<b>${right}</b> — ${cats}.`,
+                    };
+                },
+            },
+            {
+                id: 'ed-ing', name: '-ed or -ing?', level: 1,
+                directions: 'Choose the adjective that fits. Does it describe how someone FEELS (-ed) or what CAUSES the feeling (-ing)?',
+                gen(rng) {
+                    const e = rng.pick(EDING);
+                    const [sent, right, wrong] = e;
+                    return {
+                        q: blankIn(sent), ans: LA.mc(rng, right, [wrong], { inline: true }),
+                        hint: 'Is the word describing a person or animal who has the feeling, or the thing that gives people the feeling?',
+                        sol: /ed$/.test(right) ? `<b>${right}</b> — it tells how someone <b>feels</b>, so it ends in -ed.` : `<b>${right}</b> — it describes the thing that <b>causes</b> the feeling, so it ends in -ing.`,
+                    };
+                },
             },
             {
                 id: 'compare-write', name: 'Write the forms', level: 2,
@@ -599,6 +743,25 @@
                 },
             },
             {
+                id: 'order-write', name: 'Put the adjectives in order', level: 2,
+                directions: 'Write the adjectives in ( ) in the natural order. You may write only the adjectives or the whole phrase.',
+                gen(rng) {
+                    const e = rng.pick(ORDER.filter(x => x[1].length === 3).concat(rng.bool(0.4) ? ORDER : []));
+                    const [d, adjs, noun, cats] = e;
+                    const mixed = rng.shuffle(adjs);
+                    if (mixed.join() === adjs.join()) mixed.reverse();
+                    const det = detFor(d, adjs);
+                    const right = adjs.join(' ');
+                    return {
+                        topic: 'ord-' + ORDER.indexOf(e),
+                        q: `(${mixed.join(', ')}) → ${d === 'a' || d === 'an' ? 'a/an' : d} ${LA.blank} ${noun}`,
+                        ans: LA.text(`${det} ${right} ${noun}`, [right, `${det} ${right} ${noun}`, `${right} ${noun}`]),
+                        hint: 'Sort the words by kind: opinion? size? age? shape? color? where from? made of? Then line them up in that order.',
+                        sol: `<b>${det} ${right} ${noun}</b> — ${cats}.${d === 'a' || d === 'an' ? ` (The article fits the first adjective: <i>${det}</i> ${adjs[0]}.)` : ''}`,
+                    };
+                },
+            },
+            {
                 id: 'fix-adj', name: 'Fix the adjective', level: 3,
                 directions: 'Each sentence has one adjective or article mistake. Rewrite the sentence correctly.',
                 gen(rng) {
@@ -618,6 +781,19 @@
                         ans: LA.rewrite(fixd, a === 'far' ? [fixd, sent.replace('___', two ? 'further' : 'furthest')] : [fixd]),
                         hint: 'Is the sentence comparing two things or more? Is the comparing word spelled and formed correctly?',
                         sol: `${fixd} — ${two ? 'two things → comparative' : 'three or more → superlative'} <b>${right}</b>, not <i>${bad}</i>. ${RULE_WHY[r](a)}`,
+                    };
+                },
+            },
+            {
+                id: 'compare-more', name: 'Comparing: tricky cases', level: 3,
+                directions: 'Which sentence is correct? Circle the letter.',
+                gen(rng) {
+                    const e = rng.pick(XCMP);
+                    const [right, wrong, why] = e;
+                    return {
+                        q: 'Which sentence is correct?', ans: LA.mc(rng, right, [wrong]),
+                        hint: 'Check: Is something compared with itself? A thing with a person? less + -er? kind or kinds? Can this adjective be compared at all?',
+                        sol: `<b>${right}</b> ${why}`,
                     };
                 },
             },
@@ -674,9 +850,9 @@
             },
         ],
         assignment: [
-            ['find-adj', 4], ['adj-tells', 4], ['a-an', 6],
-            ['compare-write', 4], ['compare-choose', 6], ['compare-fill', 5], ['this-that', 4], ['proper-adj', 3],
-            ['fix-adj', 4], ['comma-adj', 3], ['combine', 3], ['correct-sentence', 3], ['write', 1],
+            ['find-adj', 3], ['adj-tells', 3], ['a-an', 4], ['order-choose', 3], ['ed-ing', 3],
+            ['compare-write', 4], ['compare-choose', 4], ['compare-fill', 4], ['this-that', 3], ['proper-adj', 2], ['order-write', 3],
+            ['fix-adj', 3], ['compare-more', 2], ['comma-adj', 3], ['combine', 2], ['correct-sentence', 3], ['write', 1],
         ],
     });
 

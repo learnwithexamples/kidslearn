@@ -523,6 +523,170 @@
         ['an imaginary story: you shrink to the size of an ant', 'One second Theo was tying his shoe in the backyard, and the next second the grass was taller than a house. He had shrunk to the size of an ant! "Help!" he squeaked, but his voice was tiny. A raindrop crashed down beside him like a water balloon. Theo had to get inside before the storm, but the porch steps looked like cliffs. First, he tried to climb the first step, but he slid right back down. Then he spotted a line of ants marching toward the door. "Excuse me," he said to the biggest ant. "Could I have a ride?" The ant waved its feelers and let him climb on. They marched up the steps and under the door. The moment Theo touched the kitchen floor, POP — he was his normal size again. From then on, he always stepped carefully around anthills.'],
     ];
 
+    // ── Three kinds of story idea ──
+    const KIND_LIST = ['Realistic fiction', 'Historical fiction', 'Fantasy'];
+    const KINDS = {
+        'Realistic fiction': ['A girl practices all summer to make the swim team at her town pool.', 'Two brothers argue about who gets the top bunk in their new apartment.',
+            'A boy loses his dog at a busy park and searches until dark.', 'A new student tries to make friends at a school where she is still learning the language.',
+            'A girl runs a lemonade stand to raise money for the animal shelter.', 'A boy is nervous about his first piano recital.',
+            'Best friends enter a science fair with a project that keeps failing.', 'A family\'s car breaks down on a road trip, and they must find help.',
+            'A girl breaks her arm the week before the big soccer tournament.', 'A boy finds a wallet on the bus and must decide what to do with it.',
+            'Twins compete against each other in the school spelling bee.', 'A girl and her grandmother plant a garden together after a hard year.'],
+        'Historical fiction': ['A boy helps his family cross the prairie in a covered wagon in 1850.', 'A girl carries secret messages for the colonists during the American Revolution.',
+            'A young bicycle-shop helper hopes to see the Wright brothers\' first flight in 1903.', 'A girl in ancient Egypt dreams of learning to write like a scribe.',
+            'During the California Gold Rush, a boy and his father search a stream for gold.', 'A family struggles to keep their farm going during the dust storms of the 1930s.',
+            'A girl rides one of the first trains across the country on the new railroad in 1869.', 'A boy in a castle long ago trains to become a knight\'s helper.',
+            'A young sailor crosses the Atlantic Ocean on a wooden ship in the 1600s.', 'A girl watches the first moon landing on her family\'s black-and-white TV in 1969.',
+            'A boy studies in a one-room schoolhouse in a frontier town in 1880.', 'A girl in ancient Rome watches the chariot races with her uncle.'],
+        Fantasy: ['A dragon who is afraid of fire must save its village.', 'A girl discovers that her backpack can carry her anywhere in the world.',
+            'A talking cat helps a boy find a lost crown.', 'A wizard\'s helper accidentally turns the whole school into jelly.',
+            'A boy shrinks to the size of an ant and must cross his own backyard.', 'A mermaid wishes to walk on land for just one day.',
+            'A giant who loves to bake lives on a cloud above a small town.', 'A girl\'s shadow runs away and starts a life of its own.',
+            'A knight guards a castle made entirely of candy.', 'Two friends find a door in a tree that leads to a kingdom of talking animals.',
+            'A boy gets a pencil that makes everything he draws come to life.', 'An owl who can see the future warns the forest about a flood.'],
+    };
+    const KIND_ITEMS = Object.entries(KINDS).flatMap(([k, list]) => list.map(s => [s, k]));
+    const KIND_WHY = {
+        'Realistic fiction': 'Made-up characters, but everything could really happen today.',
+        'Historical fiction': 'A made-up story set in a real time in the past, with details from that time.',
+        Fantasy: 'Something impossible happens: magic, talking animals or other made-up wonders.',
+    };
+
+    // ── Time words for narratives: [sentence with ___, right, two wrong] ──
+    const TIMEW = [
+        ['___ upon a time, a fox lived in a hollow log.', 'Once', ['Suddenly', 'Meanwhile']],
+        ['We hiked uphill for hours. ___, we reached the top of the mountain.', 'At last', ['At first', 'Ever since']],
+        ['The room was perfectly quiet. ___, the lights went out!', 'Suddenly', ['At last', 'Ever since']],
+        ['Ella waited at the bus stop. ___, across town, her friend was still eating breakfast.', 'Meanwhile', ['At last', 'Once upon a time']],
+        ['___, I did not like swimming. Now I swim every single day.', 'At first', ['At last', 'Meanwhile']],
+        ['I found a stray kitten last winter. ___ that day, she has slept on my bed.', 'Ever since', ['At last', 'Suddenly']],
+        ['___ that summer at the lake, I have loved the water.', 'Ever since', ['Meanwhile', 'Suddenly']],
+        ['The puppy was shy and hid under the couch. ___, he crept out and sniffed my hand.', 'After a while', ['Once upon a time', 'Ever since']],
+        ['___, the new kid sat alone. By Friday, he had five friends.', 'At first', ['At last', 'Ever since']],
+        ['We searched the whole house for the keys. ___, Dad found them in the refrigerator!', 'At last', ['At first', 'Once upon a time']],
+        ['Mom drove to the store. ___, at home, we decorated the cake for her surprise.', 'Meanwhile', ['Once upon a time', 'Ever since']],
+        ['I was reading in bed. ___, something tapped on my window!', 'Suddenly', ['Ever since', 'At first']],
+        ['___ upon a time, there lived a king who hated vegetables.', 'Once', ['At last', 'Meanwhile']],
+        ['The seeds sat in the dirt for days. ___, tiny green shoots poked up.', 'After a while', ['Once upon a time', 'Ever since']],
+        ['___, the hill looked easy to climb. Halfway up, my legs were burning.', 'At first', ['At last', 'Ever since']],
+        ['The knight battled the storm all night. ___, the castle walls came into view.', 'At last', ['At first', 'Ever since']],
+        ['Leo played the drums in the garage. ___, upstairs, the baby was trying to nap.', 'Meanwhile', ['Once upon a time', 'Ever since']],
+        ['___ I learned to ride a bike, I have ridden to school every day.', 'Ever since', ['Meanwhile', 'At first']],
+        ['We were eating our picnic lunch. ___, a gust of wind blew our napkins into the lake!', 'Suddenly', ['Ever since', 'At first']],
+        ['The cookies baked in the oven. ___, the whole kitchen smelled like cinnamon.', 'After a while', ['Once upon a time', 'Ever since']],
+        ['___, Grandpa\'s stories sounded too wild to be true. Then I saw his old photos.', 'At first', ['At last', 'Meanwhile']],
+        ['After three tries, the rocket ___ zoomed into the sky.', 'at last', ['at first', 'ever since']],
+        ['The hero searched the forest. ___, the dragon was sneaking into the village.', 'Meanwhile', ['At first', 'Ever since']],
+        ['___ the day we met, Rosa and I have been best friends.', 'Ever since', ['Meanwhile', 'Suddenly']],
+        ['The crowd was silent as the runner stretched. ___, the starting gun cracked!', 'Suddenly', ['Ever since', 'Once upon a time']],
+        ['___ upon a time, a tiny snail wanted to win a race.', 'Once', ['Ever since', 'Meanwhile']],
+    ];
+    const TIMEW_MEANS = {
+        once: 'begins a story set long ago', 'at last': 'means "finally, after a long time"', suddenly: 'shows that something happened all at once, by surprise',
+        meanwhile: 'means "at the same time, somewhere else"', 'at first': 'tells how things were in the beginning, before they changed',
+        'ever since': 'means "from that time until now"', 'after a while': 'shows that some time passed',
+    };
+
+    // ── Dialogue that does a job: [situation, speaker, strong line] ──
+    const CRAFT = [
+        ['Leo\'s kite is stuck in a tree right before the kite contest.', 'Leo', '"If I climb to that low branch, I can shake it loose," Leo said, already rolling up his sleeves.'],
+        ['Mia hears a strange noise in the attic late at night.', 'Mia', '"Did you hear that scratching?" Mia whispered, gripping her brother\'s arm.'],
+        ['Grandpa is teaching Kai to fish, and Kai keeps reeling in too fast.', 'Grandpa', '"Patience, Kai," Grandpa said. "The fish can tell when you\'re in a hurry."'],
+        ['Rosa and her friend find a map tucked inside an old library book.', 'Rosa', '"Look — there\'s an X drawn right behind our school gym!" Rosa said.'],
+        ['The coach talks to the team before the championship game.', 'Coach Lee', '"Pass the ball and trust each other," Coach Lee said. "That is how we beat them last time."'],
+        ['Sam freezes on stage because he has forgotten his line in the play.', 'Nora', '"Psst — your line is \'The castle is on fire!\'" Nora hissed from behind the curtain.'],
+        ['The family kitten is missing, and everyone is searching.', 'Mom', '"The back door was open all morning," Mom said. "She could be anywhere in the yard."'],
+        ['Dad has burned the Sunday pancakes.', 'Dad', '"Who likes their pancakes extra crispy?" Dad asked with a sheepish grin.'],
+        ['It is Ava\'s first day at a new school.', 'Ava', '"I just moved here from Texas, and I can\'t find the cafeteria," Ava admitted.'],
+        ['A storm knocks out the power during dinner.', 'Grandma', '"Everyone stay calm. There is a flashlight in the kitchen drawer," Grandma said.'],
+        ['Jada and her twin both reach for the last cookie.', 'Jada', '"You had the last one yesterday, so this one is mine," Jada said, folding her arms.'],
+        ['Two friends are lost on a hiking trail as the sun goes down.', 'Omar', '"The sun sets in the west, so our camp must be that way," Omar said, pointing past the creek.'],
+        ['A knight finally meets the dragon he was sent to fight.', 'The dragon', '"I don\'t want to fight," the dragon rumbled. "I just want my egg back."'],
+        ['Priya finds a hurt bird under a bush.', 'Priya', '"Its wing is bent. We need a shoebox and a soft towel," Priya said.'],
+        ['Ben\'s science fair volcano will not erupt.', 'Ben', '"We forgot the vinegar!" Ben groaned, smacking his forehead.'],
+        ['Eli has reached the final word of the spelling bee.', 'Eli', '"Could you please use it in a sentence?" Eli asked, his voice shaking.'],
+        ['A robot\'s battery is running out in the middle of a mission.', 'The robot', '"My battery is at two percent," the robot beeped. "Please find a plug — fast."'],
+        ['Lucia\'s family is moving out of the only house she has ever lived in.', 'Lucia', '"I\'ll miss this room," Lucia said quietly, touching the height marks on the doorframe.'],
+        ['A mysterious package arrives at Theo\'s door.', 'Theo', '"It\'s addressed to me, but there\'s no return address," Theo said, turning the box over.'],
+        ['Isla is choosing a puppy at the animal shelter.', 'Isla', '"That one keeps following my finger. I think he picked me," Isla laughed.'],
+        ['Malik and his friend missed the bus on the morning of a big test.', 'Malik', '"If we run, we can still make it before the bell," Malik panted.'],
+        ['School has just been canceled because of snow.', 'Max', '"No school today! Grab your sled!" Max shouted up the stairs.'],
+        ['The class hamster has escaped from its cage overnight.', 'Ms. Alvarez', '"Nobody move," Ms. Alvarez said. "I can see a tiny tail sticking out of the bookshelf."'],
+        ['A girl must convince her parents to let her join the drama club.', 'Hana', '"I\'ll finish my homework before every practice. I promise," Hana said.'],
+    ];
+    const FILLER = n => [`"Hi," said ${n}.`, `"Okay," said ${n}.`, `"Hello. How are you?" asked ${n}.`, `"Yes," said ${n}.`, `"Um, well, okay," said ${n}.`, `"Hmm," said ${n}.`];
+
+    // ── Endings that reflect (personal narratives): [what happened, reflecting ending] ──
+    const REFLECT = [
+        ['My friend Amy spent the whole afternoon helping me look for my lost kite.', 'A new kite is easy to find; a friend like Amy is not.'],
+        ['I was afraid to jump off the high dive, but finally I did it.', 'Now I know that the scariest part of anything is the moment before you start.'],
+        ['I forgot my lines in the class play, so I made up new ones on the spot.', 'I learned that a mistake is only a disaster if you stop.'],
+        ['My grandma taught me how to make her famous bread.', 'Every time I smell fresh bread, I think of her floury hands guiding mine.'],
+        ['I lost the big race after training for weeks.', 'I didn\'t win a medal, but I beat my own best time, and that felt like winning.'],
+        ['My little brother broke my model plane, and I yelled at him.', 'Seeing his tears, I realized a plane can be glued, but hurt feelings take longer to fix.'],
+        ['Our class spent a whole day picking up trash on the beach.', 'Looking at the clean sand, I felt proud that a few kids could make such a difference.'],
+        ['On my first day at a new school, I sat alone at lunch.', 'That lonely day taught me to always save a seat for the new kid.'],
+        ['I got lost at the county fair, and a police officer helped me find my family.', 'Ever since, I always pick a meeting spot before we go anywhere crowded.'],
+        ['Our old dog could not run anymore, so we took slow walks together.', 'I learned that sometimes love means slowing down.'],
+        ['I practiced my piano piece every day for a month before the recital.', 'When the last note rang out, I knew all those hours had been worth it.'],
+        ['I told my parents the truth about breaking the window.', 'My stomach still flips when I remember it, but telling the truth made me feel lighter.'],
+        ['I tried sushi even though I was sure I would hate it.', 'Now I try one new food every month, because you never know what you might love.'],
+        ['My team lost the championship game by one point.', 'We lost the game, but we never stopped cheering for each other, and that is what I remember most.'],
+        ['Every week, I helped my elderly neighbor carry her groceries.', 'I thought I was helping Mrs. Lee, but her stories helped me just as much.'],
+        ['When I was five, my dad and I planted a tiny tree in our yard.', 'Now the tree is taller than our house, and it reminds me how much I have grown too.'],
+        ['I saved my allowance for months to buy a new bike.', 'Riding it feels even better because I know exactly how hard I worked for it.'],
+        ['I spent a rainy weekend building a cardboard castle with my cousin.', 'We never needed a fancy toy; a big box and a good friend were plenty.'],
+        ['I finally finished the longest book I had ever read.', 'Closing that last page, I felt like I could read anything.'],
+        ['I tried out for the school choir and did not make it.', 'I was sad for a week, but now I practice every day so I am ready next year.'],
+        ['My best friend moved to another state last spring.', 'We live far apart now, but I learned that real friendship does not depend on distance.'],
+        ['I taught my little sister how to tie her shoes.', 'When she ran off with perfect bows, I felt as proud as if I had learned it myself.'],
+        ['Our family camped in the woods without phones for three days.', 'Without screens, I noticed things I had never noticed before, like how loud the frogs can sing.'],
+        ['I was nervous to read my poem in front of the whole school.', 'When everyone clapped, I realized my voice was stronger than my fear.'],
+    ];
+    const FLAT_ENDS = ['Then we went home and ate dinner.', 'The end.', 'The next day was a Tuesday.', 'And that is my story about it.', 'Then I went to bed.'];
+
+    // ── Switch the point of view: [from, to, name (for 1st → 3rd) or '' (3rd → 1st)] ──
+    const SWITCH = [
+        ['I hid the note in my shoe.', 'Dara hid the note in her shoe.', 'Dara'],
+        ['I grabbed my umbrella and ran outside.', 'Leo grabbed his umbrella and ran outside.', 'Leo'],
+        ['My heart pounded as I stepped onto the stage.', 'Maya\'s heart pounded as she stepped onto the stage.', 'Maya'],
+        ['I wondered where my cat had gone.', 'Omar wondered where his cat had gone.', 'Omar'],
+        ['I packed my lunch and waved to my mom.', 'Rosa packed her lunch and waved to her mom.', 'Rosa'],
+        ['I told myself not to look down.', 'Kai told himself not to look down.', 'Kai'],
+        ['I could not believe my eyes.', 'Nora could not believe her eyes.', 'Nora'],
+        ['I tied my shoes tightly before the race.', 'Malik tied his shoes tightly before the race.', 'Malik'],
+        ['My hands shook as I opened the letter.', 'Priya\'s hands shook as she opened the letter.', 'Priya'],
+        ['I raised my hand, but the teacher did not see me.', 'Theo raised his hand, but the teacher did not see him.', 'Theo'],
+        ['I hugged my puppy and buried my face in his fur.', 'Lily hugged her puppy and buried her face in his fur.', 'Lily'],
+        ['I promised myself that I would try again tomorrow.', 'Eli promised himself that he would try again tomorrow.', 'Eli'],
+        ['I wiped the mud off my face and laughed.', 'Zoe wiped the mud off her face and laughed.', 'Zoe'],
+        ['I counted my coins and smiled.', 'Diego counted his coins and smiled.', 'Diego'],
+        ['I dropped my tray, and everyone turned to look at me.', 'Ruby dropped her tray, and everyone turned to look at her.', 'Ruby'],
+        ['I knew I had to find my little sister.', 'Max knew he had to find his little sister.', 'Max'],
+        ['I set my alarm so that I would not be late.', 'Jamal set his alarm so that he would not be late.', 'Jamal'],
+        ['I buttoned my coat and stepped into the snow.', 'Hana buttoned her coat and stepped into the snow.', 'Hana'],
+        ['I waved goodbye to my friends from the bus window.', 'Aisha waved goodbye to her friends from the bus window.', 'Aisha'],
+        ['I carried my bucket down to the water.', 'Luis carried his bucket down to the water.', 'Luis'],
+        ['Mia put on her helmet and climbed onto her bike.', 'I put on my helmet and climbed onto my bike.', ''],
+        ['Sam ate his sandwich and finished his homework.', 'I ate my sandwich and finished my homework.', ''],
+        ['Jada looked at her watch and sighed.', 'I looked at my watch and sighed.', ''],
+        ['Carlos told his sister that he was sorry.', 'I told my sister that I was sorry.', ''],
+        ['Hannah could hear her heart pounding in her ears.', 'I could hear my heart pounding in my ears.', ''],
+        ['Owen pulled his blanket over his head.', 'I pulled my blanket over my head.', ''],
+        ['Ella wondered whether her friends would remember her birthday.', 'I wondered whether my friends would remember my birthday.', ''],
+        ['Noah grabbed his bat and walked to home plate.', 'I grabbed my bat and walked to home plate.', ''],
+        ['Isla packed her suitcase and zipped it shut.', 'I packed my suitcase and zipped it shut.', ''],
+        ['Amara found her missing sock under her bed.', 'I found my missing sock under my bed.', ''],
+        ['Leo pressed his face against the cold window.', 'I pressed my face against the cold window.', ''],
+        ['Sofia shared her umbrella with her best friend.', 'I shared my umbrella with my best friend.', ''],
+        ['Kenji took a deep breath and dove into the pool.', 'I took a deep breath and dove into the pool.', ''],
+        ['Felix kicked off his boots and warmed his feet by the fire.', 'I kicked off my boots and warmed my feet by the fire.', ''],
+        ['Tara stuffed her notebook into her backpack.', 'I stuffed my notebook into my backpack.', ''],
+        ['Grandpa finally found his glasses on top of his head.', 'I finally found my glasses on top of my head.', ''],
+        ['Lena ran her fingers over the smooth stone.', 'I ran my fingers over the smooth stone.', ''],
+        ['Ben wished that his team had won the game.', 'I wished that my team had won the game.', ''],
+    ];
+
     LA.register({
         course: 'writing',
         id: 9,
@@ -548,7 +712,12 @@
                     <tr><td><b>Setting</b></td><td>Where and when?</td><td>A hiking trail, near sunset</td></tr>
                     <tr><td><b>Problem</b> (conflict)</td><td>What goes wrong?</td><td>The wind blows their map away.</td></tr>
                     <tr><td><b>Events</b></td><td>What do they try?</td><td>They look around; Leo thinks back.</td></tr>
-                    <tr><td><b>Solution</b></td><td>How is it fixed?</td><td>They follow blue trail markers down.</td></tr></table>`,
+                    <tr><td><b>Solution</b></td><td>How is it fixed?</td><td>They follow blue trail markers down.</td></tr></table>
+                    <p>Made-up stories come in three popular kinds. Each needs its own kind of setting:</p>
+                    <table><tr><th>Kind</th><th>Character</th><th>Setting</th><th>Problem</th></tr>
+                    <tr><td><b>Realistic fiction</b> — could happen today</td><td>a girl who wants to make the swim team</td><td>the town pool, this summer</td><td>she is the slowest swimmer</td></tr>
+                    <tr><td><b>Historical fiction</b> — a real time in the past</td><td>a boy traveling west</td><td>a covered wagon, 1850</td><td>the river is too high to cross</td></tr>
+                    <tr><td><b>Fantasy</b> — something impossible</td><td>a dragon afraid of fire</td><td>a mountain village</td><td>the village needs a fire-breather</td></tr></table>`,
             },
             {
                 h: 'Plan with a story map — and zoom in',
@@ -586,7 +755,16 @@
                     <li>Start a <b>new paragraph</b> every time the speaker changes.</li>
                     <li>Use tag verbs that show <i>how</i> someone speaks: <i>whispered, shouted, mumbled, sobbed, giggled, begged</i>.</li></ul>
                     <div class="la-warn"><b>Common mistakes:</b> <s>"I'm hungry". said Leo</s> (punctuation outside) · <s>"I'm hungry." said Leo</s>
-                    (period instead of comma) · <s>Leo said "I'm hungry."</s> (missing comma before the quote).</div>`,
+                    (period instead of comma) · <s>Leo said "I'm hungry."</s> (missing comma before the quote).</div>
+                    <div class="la-tip">The first spoken word gets a capital even in the middle of a sentence: <i>Mom asked, "<b>W</b>here are the eggs?"</i></div>
+                    <p><b>Make every line earn its place.</b> Good dialogue does at least one job:</p>
+                    <ul><li><b>Shows character:</b> "<i>You had the last one yesterday, so this one is mine,</i>" Jada said. (She is bossy and keeps score!)</li>
+                    <li><b>Moves the story:</b> "<i>Look — there's an X right behind our school gym!</i>"</li>
+                    <li><b>Gives information:</b> "<i>The back door was open all morning.</i>"</li></ul>
+                    <p>Add an <b>action beat</b> — what the speaker does while talking — so readers can picture the scene:
+                    <i>"We forgot the vinegar!" Ben groaned, <b>smacking his forehead</b>.</i> And give each character their own way of talking:
+                    a grandpa might be slow and wise, a little sister fast and excited.</p>
+                    <div class="la-warn">Cut filler: <s>"Hi," said Sam. "Hi," said Mia. "How are you?" "Fine."</s> Real people say this, but readers skip it.</div>`,
             },
             {
                 h: 'Point of view: who is telling the story?',
@@ -595,7 +773,13 @@
                     <tr><td><i>I grabbed my backpack and raced to the bus stop.</i></td><td><i>Maya grabbed her backpack and raced to the bus stop.</i></td></tr></table>
                     <div class="la-tip">A personal narrative is almost always in <b>first person</b>. A made-up story can use either.</div>
                     <div class="la-warn"><b>Stay consistent.</b> Don't start with "I" and switch to "she" for the same narrator. And keep
-                    the story in one tense — usually the past tense (<i>ran, said, laughed</i>).</div>`,
+                    the story in one tense — usually the past tense (<i>ran, said, laughed</i>).</div>
+                    <p><b>Switching the point of view</b> means changing every pronoun for the narrator, not just the first one:</p>
+                    <table><tr><th>First person</th><th>Third person</th></tr>
+                    <tr><td>I hid the note in <b>my</b> shoe.</td><td>Dara hid the note in <b>her</b> shoe.</td></tr>
+                    <tr><td>I told <b>myself</b> not to look down.</td><td>Kai told <b>himself</b> not to look down.</td></tr>
+                    <tr><td>Everyone turned to look at <b>me</b>.</td><td>Everyone turned to look at <b>her</b>.</td></tr></table>
+                    <p>Thoughts change too: <i>What if I fall?</i> becomes <i>Ruby wondered if she would fall.</i></p>`,
             },
             {
                 h: 'Show feelings and slow down the big moment',
@@ -603,7 +787,15 @@
                     clues (you practiced this in Steps 4 and 8):</p>
                     <div class="la-chips"><span>My knees were shaking.</span><span>My face burned.</span><span>She grinned from ear to ear.</span><span>His stomach twisted.</span></div>
                     <p>At the most exciting moment, <b>slow down</b>: describe a few seconds in several sentences. Use time-order words
-                    (<i>first, next, then, suddenly, a few minutes later, finally</i>) to guide the reader through the events.</p>`,
+                    (<i>first, next, then, suddenly, a few minutes later, finally</i>) to guide the reader through the events.</p>
+                    <table><tr><th>Story time word</th><th>What it tells the reader</th></tr>
+                    <tr><td>once (upon a time)</td><td>the story starts long ago</td></tr>
+                    <tr><td>at first</td><td>how things were before they changed</td></tr>
+                    <tr><td>after a while</td><td>some time has passed</td></tr>
+                    <tr><td>suddenly</td><td>a surprise — all at once</td></tr>
+                    <tr><td>meanwhile</td><td>at the same time, somewhere else</td></tr>
+                    <tr><td>at last</td><td>finally, after a long wait</td></tr>
+                    <tr><td>ever since</td><td>from then until now</td></tr></table>`,
             },
             {
                 h: 'Write a satisfying ending',
@@ -613,7 +805,10 @@
                     he said, and Leo smiled.</p></div>
                     <div class="la-warn"><b>Endings to avoid:</b> "Then I woke up. It was all a dream." · "Suddenly, a fairy fixed everything." ·
                     "The End." · "Then I went home and went to bed." The problem just disappears, so the reader feels cheated.</div>
-                    <div class="la-tip">Strong endings can show a feeling, teach a lesson, make a joke, or circle back to the beginning.</div>`,
+                    <div class="la-tip">Strong endings can show a feeling, teach a lesson, make a joke, or circle back to the beginning.</div>
+                    <p>In a <b>personal narrative</b>, the last sentence often <b>reflects</b>: it looks back and tells what the event meant to you.</p>
+                    <div class="la-model">A new kite is easy to find; a friend like Amy is not.</div>
+                    <div class="la-model">I learned that a mistake is only a disaster if you stop.</div>`,
             },
             {
                 h: 'Putting it together',
@@ -628,8 +823,8 @@
         summary: [
             { topic: 'Story parts', points: ['Characters, setting, problem, events, solution', 'Personal narrative = true, first person', 'Zoom in on ONE event — no bed-to-bed'] },
             { topic: 'Beginning & end', points: ['Hook: sound, dialogue, question, action, surprise', 'Ending: the character solves it, then a feeling or lesson', 'No "it was all a dream" or magic fixes'] },
-            { topic: 'Dialogue', points: ['"Words," said Mia. / "Words?" asked Mia. / Mia said, "Words."', 'Punctuation inside the quotation marks', 'New speaker → new paragraph'] },
-            { topic: 'Point of view', points: ['First person: I, me, my', 'Third person: he, she, they, names', 'Pick one and stay with it'] },
+            { topic: 'Dialogue', points: ['Every line shows character, moves the story or gives information; add action beats', '"Words," said Mia. / "Words?" asked Mia. / Mia said, "Words."', 'Punctuation inside the quotation marks', 'New speaker → new paragraph'] },
+            { topic: 'Point of view & kinds', points: ['First person: I, me, my · Third person: he, she, they, names', 'Pick one and stay with it; to switch, change every pronoun', 'Realistic, historical or fantasy — the setting must fit'] },
         ],
         examples: [
             { title: 'Story element', q: 'Which story element is this? <i>On the day of the school play, Rosa woke up with no voice at all.</i>', steps: ['It mentions a character (Rosa) and a time (the day of the play), but what is the sentence mostly about?', 'Something has gone wrong right before the play.', 'Something going wrong is the problem.'], answer: '<b>Problem</b>' },
@@ -639,6 +834,8 @@
             { title: 'First or third person?', q: '<i>I grabbed my backpack and raced to the bus stop. My heart pounded when I saw the bus pulling away.</i>', steps: ['Look at the pronouns outside of any dialogue: <i>I, my</i>.', 'The narrator is a character in the story.', 'That is first-person point of view.'], answer: '<b>First person</b>' },
             { title: 'Focus on one event', q: 'Which topic is best for a personal narrative? (A) My whole summer vacation (B) The night our tent blew away (C) All the pets I have ever had', steps: ['(A) and (C) cover lots of events — they would turn into lists.', '(B) is one event with a clear problem.', 'Zoom in on one event.'], answer: '<b>(B)</b>' },
             { title: 'Satisfying ending', q: 'Leo\'s kite got stuck in a tall tree before the contest. Which ending is best? (A) Then Leo woke up. It was all a dream. (B) Leo tied a tennis ball to a rope, tossed it over the branch, and shook the kite free. (C) Suddenly, a magic fairy fixed everything.', steps: ['(A) erases the whole story — the reader feels cheated.', '(C) solves the problem by magic, not by the character.', '(B) Leo solves the problem himself in a way that makes sense.'], answer: '<b>(B)</b>' },
+            { title: 'Switch the point of view', q: 'Rewrite in third person. The character\'s name is Dara: <i>I hid the note in my shoe.</i>', steps: ['Replace the first <i>I</i> with the name: <i>Dara hid…</i>', 'Change <i>my</i> to <i>her</i>.', 'Keep everything else the same.'], answer: '<b>Dara hid the note in her shoe.</b>' },
+            { title: 'Dialogue that does a job', q: 'Ben\'s volcano will not erupt. Which line belongs in the story? (A) "Hi," said Ben. (B) "We forgot the vinegar!" Ben groaned, smacking his forehead.', steps: ['(A) tells us nothing new — it is filler.', '(B) gives information (why the volcano failed) and shows Ben\'s feeling.', 'The action beat, <i>smacking his forehead</i>, helps us picture him.'], answer: '<b>(B)</b>' },
         ],
         practice: [
             {
@@ -679,6 +876,32 @@
                         ans: LA.mc(rng, hook, rng.sample(weakHooks(topic), 2)),
                         hint: 'Which sentence makes you NEED to read the next one? Look for a sound, dialogue, a question, an action or a surprise.',
                         sol: 'The best hook pulls the reader into the action right away. "This story is about…", "Hi, my name is…" and "One day something happened" only announce.',
+                    };
+                },
+            },
+            {
+                id: 'story-kind', name: 'Realistic, historical or fantasy?', level: 1,
+                directions: 'What kind of story would each idea make? Circle the answer.',
+                gen(rng) {
+                    const [s, k] = rng.pick(KIND_ITEMS);
+                    return {
+                        q: s,
+                        ans: LA.mc(null, k, KIND_LIST, { keepOrder: true }),
+                        hint: 'Could it happen today? Is it set in a real time long ago? Or does something impossible happen?',
+                        sol: `<b>${k}:</b> ${KIND_WHY[k]}`,
+                    };
+                },
+            },
+            {
+                id: 'time-words', name: 'Time words for stories', level: 1,
+                directions: 'Choose the time word or phrase that fits the blank. Circle the letter.',
+                gen(rng) {
+                    const [s, right, wrong] = rng.pick(TIMEW);
+                    return {
+                        q: s.replace('___', LA.blank),
+                        ans: LA.mc(rng, right, wrong, { inline: true }),
+                        hint: 'Does the blank need a story beginning, a surprise, "finally," "at the same time," "in the beginning," "from then until now," or "some time later"?',
+                        sol: `<b>${right}</b> ${TIMEW_MEANS[right.toLowerCase()]}: <i>${s.replace('___', right)}</i>`,
                     };
                 },
             },
@@ -758,6 +981,33 @@
                 },
             },
             {
+                id: 'dialogue-craft', name: 'Dialogue that does a job', level: 2,
+                directions: 'Good dialogue shows what a character is like, moves the story forward, or gives the reader information. Circle the letter of the line that does a job.',
+                gen(rng) {
+                    const [sit, who, line] = rng.pick(CRAFT);
+                    const name = /^The /.test(who) ? who.toLowerCase() : who;
+                    return {
+                        q: `<i>${sit}</i> Which line of dialogue belongs in the story?`,
+                        ans: LA.mc(rng, line, rng.sample(FILLER(name), 2)),
+                        hint: 'Which line tells you something new about the character or the problem? Which lines could be cut without losing anything?',
+                        sol: 'The strong line moves the story or shows the character, and its action beat (what the speaker does) helps us picture the moment. Lines like "Hi" or "Okay" are filler — cut them.',
+                    };
+                },
+            },
+            {
+                id: 'reflect-ending', name: 'An ending that reflects', level: 2,
+                directions: 'Read what happened in each personal narrative. Circle the ending that tells what the writer learned or felt.',
+                gen(rng) {
+                    const [what, end] = rng.pick(REFLECT);
+                    return {
+                        q: `<i>${what}</i> Which is the best last sentence?`,
+                        ans: LA.mc(rng, end, rng.sample(FLAT_ENDS, 2)),
+                        hint: 'A strong last sentence looks back and tells why the event mattered to the writer.',
+                        sol: `"${end}" tells what the writer learned or felt. The other endings just stop the story.`,
+                    };
+                },
+            },
+            {
                 id: 'dialogue-punct', name: 'Punctuate the dialogue', level: 3,
                 directions: 'Rewrite each sentence. Add quotation marks, commas, end marks and capital letters.',
                 gen(rng) {
@@ -770,6 +1020,19 @@
                         ans: LA.rewrite(d.good[0], d.good),
                         hint: `Which words are spoken? ${e[0]} ${what}. Where does the tag (${d.tag}) go — before or after the spoken words?`,
                         sol: DLG_WHY[form](e[3]) + (e[3] === 'x' ? ` Also correct: <i>${d.good[1]}</i>` : ''),
+                    };
+                },
+            },
+            {
+                id: 'switch-pov', name: 'Switch the point of view', level: 3,
+                directions: 'Rewrite each sentence in the point of view the question asks for. Change the pronouns, and keep everything else the same.',
+                gen(rng) {
+                    const [from, to, name] = rng.pick(SWITCH);
+                    return {
+                        q: name ? `<i>${from}</i><br>Rewrite in <b>third person</b>. The character's name is <b>${name}</b>.` : `<i>${from}</i><br>Rewrite in <b>first person</b>, as if you were the character.`,
+                        ans: LA.rewrite(to),
+                        hint: name ? `Use the name for the first <i>I</i>, then he/she, his/her, him/her, himself/herself for the rest.` : 'Change the name to <i>I</i>, and his/her to <i>my</i>, he/she to <i>I</i>, him/her to <i>me</i>.',
+                        sol: `<i>${to}</i> — every pronoun for the character changes; the action stays the same.`,
                     };
                 },
             },
@@ -841,8 +1104,8 @@
                 },
             },
         ],
-        assignment: [['story-element', 5], ['pov', 5], ['hook', 3],
-            ['dialogue-check', 4], ['tag-verb', 3], ['focus', 3], ['ending', 3], ['order-events', 2],
-            ['dialogue-punct', 5], ['story', 1], ['write-hook', 2], ['fix-ending', 1], ['write-story', 1]],
+        assignment: [['story-element', 3], ['pov', 3], ['hook', 3], ['story-kind', 3], ['time-words', 2],
+            ['dialogue-check', 3], ['tag-verb', 3], ['focus', 3], ['ending', 3], ['order-events', 2], ['dialogue-craft', 2], ['reflect-ending', 2],
+            ['dialogue-punct', 4], ['switch-pov', 3], ['story', 1], ['write-hook', 2], ['fix-ending', 1], ['write-story', 1]],
     });
 })();

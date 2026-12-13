@@ -428,6 +428,179 @@
     const SWBST_ORG = `<table class="la-organizer"><tr><th>Somebody</th><th>Wanted</th><th>But</th><th>So</th><th>Then</th></tr><tr><td></td><td></td><td></td><td></td><td></td></tr></table>`;
     const NF_ORG = `<table class="la-organizer"><tr><th style="width:28%">Main idea</th><td></td></tr><tr><th>Key point 1</th><td></td></tr><tr><th>Key point 2</th><td></td></tr></table>`;
 
+    // ── Accepted typed forms for times, numbers and places ──
+    const timeAcc = t => {
+        const out = [t];
+        if (/:00$/.test(t)) out.push(t.replace(':00', ''));
+        const base = out.slice();
+        base.forEach(x => [' a.m.', ' am', ' p.m.', ' pm', ' o\'clock'].forEach(sfx => out.push(x + sfx)));
+        return out;
+    };
+    const numAcc = (n, units) => [String(n), ...units.map(u => `${n} ${u}`)];
+    const placeAcc = (core, preps) => [core, `the ${core}`, ...preps.map(p => `${p} the ${core}`)];
+
+    // ── Paragraph → table. Each row: [label, shown answer, accepted answers] ──
+    const TABLES = [
+        { title: 'The Swim Meet', head: ['Event', 'Start time'], p: `The Saturday swim meet is packed. Warm-ups begin at 7:30, and the first race, the 50-yard freestyle, starts at 8:15. After a short break, the backstroke races begin at 9:40. The relays, which everyone looks forward to, close the meet at 11:00.`,
+            rows: [['Warm-ups', '7:30', timeAcc('7:30')], ['Freestyle race', '8:15', timeAcc('8:15')], ['Backstroke races', '9:40', timeAcc('9:40')], ['Relays', '11:00', timeAcc('11:00')]] },
+        { title: 'The Bake Sale', head: ['Treat', 'Price'], p: `Our bake sale has something for everyone. Chocolate chip cookies cost 50 cents each, but you can get a giant brownie for $1. Banana muffins are 75 cents, and a whole loaf of pumpkin bread costs $4.`,
+            rows: [['Chocolate chip cookie', '50 cents', ['50 cents', '$0.50', '$.50', '50¢', '50 c', '50', '0.50']], ['Giant brownie', '$1', ['$1', '1', '$1.00', '1 dollar', 'one dollar']], ['Banana muffin', '75 cents', ['75 cents', '$0.75', '$.75', '75¢', '75', '0.75']], ['Loaf of pumpkin bread', '$4', ['$4', '4', '$4.00', '4 dollars', 'four dollars']]] },
+        { title: 'The Trip to Grandma\'s', head: ['Stop', 'Miles from home'], p: `On our trip to Grandma's farm, we made three stops. The first stop, a gas station, was 45 miles from home. We ate lunch at a diner 120 miles from home. Grandma's farm is 210 miles away, but just before we got there, we bought peaches at a fruit stand 180 miles from home.`,
+            rows: [['Gas station', '45', numAcc(45, ['miles', 'mi'])], ['Diner', '120', numAcc(120, ['miles', 'mi'])], ['Fruit stand', '180', numAcc(180, ['miles', 'mi'])], ['Grandma\'s farm', '210', numAcc(210, ['miles', 'mi'])]] },
+        { title: 'Dad\'s Pancakes', head: ['Ingredient', 'Amount'], p: `Dad's famous pancakes are easy to make. He starts with 3 cups of flour in a big bowl. Then he cracks in 2 eggs and pours in 2 cups of milk. Last, he melts 4 tablespoons of butter and stirs it into the batter.`,
+            rows: [['Flour', '3 cups', ['3 cups', '3', 'three cups', '3 c']], ['Eggs', '2', ['2', 'two', '2 eggs', 'two eggs']], ['Milk', '2 cups', ['2 cups', '2', 'two cups', '2 c']], ['Butter', '4 tablespoons', ['4 tablespoons', '4', 'four tablespoons', '4 tbsp', '4 T']]] },
+        { title: 'Library Hours', head: ['Day', 'Opens at'], p: `The Oak Street Library opens at 9:00 on most weekdays. On Wednesdays, though, it opens at noon so the staff can have a meeting. On Saturday, the doors open at 10:00. On Sunday, the library opens at 1:00 in the afternoon.`,
+            rows: [['Monday', '9:00', timeAcc('9:00')], ['Wednesday', 'noon', ['noon', 'noon 12:00', '12 noon', ...timeAcc('12:00')]], ['Saturday', '10:00', timeAcc('10:00')], ['Sunday', '1:00', timeAcc('1:00')]] },
+        { title: 'Tall Animals', head: ['Animal', 'About how tall'], p: `A sign at the zoo compares the heights of some big animals. An adult male giraffe can be about 18 feet tall. An African elephant stands about 11 feet tall at the shoulder. An ostrich can reach about 9 feet, and a grizzly bear standing on its back legs is about 8 feet tall.`,
+            rows: [['Giraffe', '18 feet', numAcc(18, ['feet', 'ft', 'foot'])], ['African elephant', '11 feet', numAcc(11, ['feet', 'ft', 'foot'])], ['Ostrich', '9 feet', numAcc(9, ['feet', 'ft', 'foot'])], ['Grizzly bear (standing)', '8 feet', numAcc(8, ['feet', 'ft', 'foot'])]] },
+        { title: 'Field Day', head: ['Event', 'Place'], p: `Field day happens all over the school grounds. The sack race is on the blacktop, and the water-balloon toss is on the soccer field. Tug-of-war takes place behind the gym. When everyone is hungry, lunch will be served in the cafeteria.`,
+            rows: [['Sack race', 'blacktop', placeAcc('blacktop', ['on'])], ['Water-balloon toss', 'soccer field', placeAcc('soccer field', ['on'])], ['Tug-of-war', 'behind the gym', ['behind the gym', 'behind gym']], ['Lunch', 'cafeteria', placeAcc('cafeteria', ['in'])]] },
+        { title: 'Rosa\'s Bean Plant', head: ['Day', 'Height of the plant'], p: `Every four days, Rosa measured her bean plant. On day 4, it was just 1 centimeter tall. By day 8, it had grown to 5 centimeters. On day 12 it measured 11 centimeters, and on day 16 it reached 18 centimeters.`,
+            rows: [['Day 4', '1 cm', numAcc(1, ['cm', 'centimeter', 'centimeters'])], ['Day 8', '5 cm', numAcc(5, ['cm', 'centimeters'])], ['Day 12', '11 cm', numAcc(11, ['cm', 'centimeters'])], ['Day 16', '18 cm', numAcc(18, ['cm', 'centimeters'])]] },
+        { title: 'The Science Museum', head: ['Exhibit', 'Floor'], p: `The science museum has four floors. The dinosaur hall is on the first floor, right by the entrance. Climb the stairs to the second floor to see the space exhibit. The giant ocean tank fills the third floor, and the butterfly garden is on the top floor, the fourth.`,
+            rows: [['Dinosaur hall', 'first', ['first', '1st', '1', 'first floor', '1st floor', 'the first floor', 'floor 1']], ['Space exhibit', 'second', ['second', '2nd', '2', 'second floor', '2nd floor', 'the second floor', 'floor 2']], ['Ocean tank', 'third', ['third', '3rd', '3', 'third floor', '3rd floor', 'the third floor', 'floor 3']], ['Butterfly garden', 'fourth', ['fourth', '4th', '4', 'fourth floor', '4th floor', 'the fourth floor', 'floor 4', 'top', 'top floor', 'the top floor']]] },
+        { title: 'Maya\'s Chores', head: ['Chore', 'Pay'], p: `Maya earns money by doing chores for her neighbors. Washing a car earns her $5. She gets $2 for feeding the cat next door and $3 for raking a yard. Weeding a garden is the hardest job, so it pays the most: $6.`,
+            rows: [['Washing a car', '$5', ['$5', '5', '5 dollars', 'five dollars', '$5.00']], ['Feeding the cat', '$2', ['$2', '2', '2 dollars', 'two dollars', '$2.00']], ['Raking a yard', '$3', ['$3', '3', '3 dollars', 'three dollars', '$3.00']], ['Weeding a garden', '$6', ['$6', '6', '6 dollars', 'six dollars', '$6.00']]] },
+        { title: 'The Morning Train', head: ['Station', 'Time'], p: `The morning train leaves Springfield at 6:45. It reaches Maple Grove at 7:20 and stops in Riverton at 8:05. After a long run along the river, it finally pulls into Lake City at 9:30.`,
+            rows: [['Springfield (leaves)', '6:45', timeAcc('6:45')], ['Maple Grove', '7:20', timeAcc('7:20')], ['Riverton', '8:05', timeAcc('8:05')], ['Lake City', '9:30', timeAcc('9:30')]] },
+        { title: 'The Class Pet Vote', head: ['Pet', 'Votes'], p: `Our class voted for a class pet. The hamster got 9 votes, and the goldfish got 4. Only 2 students chose the hermit crab. The guinea pig won with 11 votes, so now we have a furry new friend named Pip.`,
+            rows: [['Hamster', '9', numAcc(9, ['votes'])], ['Goldfish', '4', numAcc(4, ['votes'])], ['Hermit crab', '2', numAcc(2, ['votes'])], ['Guinea pig', '11', numAcc(11, ['votes'])]] },
+        { title: 'A Week of Weather', head: ['Day', 'High temperature'], p: `Monday was chilly, with a high of only 41 degrees. Tuesday warmed up to 55 degrees, and on Wednesday the high reached 62 degrees. Then a storm rolled in on Thursday and kept the high at 48 degrees.`,
+            rows: [['Monday', '41°', numAcc(41, ['degrees', '°', '°F'])], ['Tuesday', '55°', numAcc(55, ['degrees', '°', '°F'])], ['Wednesday', '62°', numAcc(62, ['degrees', '°', '°F'])], ['Thursday', '48°', numAcc(48, ['degrees', '°', '°F'])]] },
+        { title: 'Camp Day', head: ['Activity', 'Time'], p: `A day at Camp Pinecone is busy from start to finish. Campers raise the flag at 8:00. Canoeing starts at 9:30, right after breakfast. Arts and crafts begin at 1:15 in the lodge, and everyone gathers at the campfire at 7:45 for songs.`,
+            rows: [['Flag raising', '8:00', timeAcc('8:00')], ['Canoeing', '9:30', timeAcc('9:30')], ['Arts and crafts', '1:15', timeAcc('1:15')], ['Campfire', '7:45', timeAcc('7:45')]] },
+    ];
+
+    // ── Charts and time lines to read and turn into a paragraph ──
+    // look: [question, shown answer, accepted]; open: [best opening, announcing opening, too-narrow opening]; term: [special word, two ordinary words, meaning]
+    const CHARTS = [
+        { title: 'The Wright Brothers: A Time Line', head: ['Year', 'What happened'], rows: [['1892', 'Wilbur and Orville open a bicycle shop in Dayton, Ohio.'], ['1899', 'They test their ideas about wings with a large kite.'], ['1900', 'They fly their first glider at Kitty Hawk, North Carolina.'], ['1903', 'On December 17, Orville makes the first powered airplane flight.']],
+            look: ['In what year did the first powered airplane flight happen?', '1903', ['1903']],
+            open: ['It took the Wright brothers more than ten years to go from fixing bicycles to flying the first airplane.', 'This time line is about the Wright brothers.', 'The Wright brothers flew a kite in 1899.'],
+            term: ['glider', ['shop', 'kite'], 'an aircraft with no engine that rides on the wind'],
+            sample: 'It took the Wright brothers more than ten years to go from fixing bicycles to flying the first airplane. In 1892, Wilbur and Orville opened a bicycle shop in Dayton, Ohio. By 1899, they were testing ideas about wings with a large kite. The next year, they flew their first glider, an aircraft with no engine, at Kitty Hawk, North Carolina. Finally, on December 17, 1903, Orville made the first powered airplane flight. Their patience changed the way the world travels.' },
+        { title: 'Layers of the Earth', head: ['Layer', 'What it is like'], rows: [['Crust', 'the thin, rocky outer layer that we live on'], ['Mantle', 'the thickest layer, made of hot rock that flows very slowly'], ['Outer core', 'liquid iron and nickel'], ['Inner core', 'a solid ball of iron and nickel, the hottest layer']],
+            look: ['Which layer is liquid?', 'the outer core', ['outer core', 'the outer core']],
+            open: ['If you could dig to the center of the Earth, you would pass through four very different layers.', 'This chart shows the layers of the Earth.', 'The outer core is made of liquid iron and nickel.'],
+            term: ['mantle', ['rock', 'layer'], 'the thick layer of hot, slowly flowing rock under the crust'],
+            sample: 'If you could dig to the center of the Earth, you would pass through four very different layers. First comes the crust, the thin, rocky layer we live on. Below it is the mantle, the thickest layer, where hot rock flows very slowly. Next is the outer core, which is made of liquid iron and nickel. At the very center, the inner core is a solid ball of iron and nickel, and it is the hottest layer of all. Our planet is much more than the ground under our feet!' },
+        { title: 'A Monarch Butterfly Grows', head: ['Stage', 'About how long'], rows: [['Egg', '3 to 5 days'], ['Caterpillar (larva)', '2 weeks'], ['Chrysalis (pupa)', '10 to 14 days'], ['Adult butterfly', '2 to 6 weeks in summer']],
+            look: ['Which stage comes right after the caterpillar?', 'chrysalis', ['chrysalis', 'the chrysalis', 'pupa', 'the pupa', 'chrysalis pupa']],
+            open: ['In about a month, a tiny monarch egg turns into a butterfly.', 'This chart is about butterflies.', 'A monarch egg hatches in 3 to 5 days.'],
+            term: ['chrysalis', ['egg', 'adult'], 'the hard case in which a caterpillar changes into a butterfly'],
+            sample: 'In about a month, a tiny monarch egg turns into a butterfly. The egg hatches in three to five days. The caterpillar that comes out eats and grows for about two weeks. Then it forms a chrysalis, a hard case in which its body changes. After ten to fourteen days, an adult butterfly comes out. In summer, it lives for only two to six weeks, so it has no time to waste!' },
+        { title: 'Our Recycling Drive', head: ['Week', 'Pounds collected'], rows: [['Week 1', '40'], ['Week 2', '55'], ['Week 3', '70'], ['Week 4', '95']],
+            look: ['How many pounds were collected in Week 3?', '70', numAcc(70, ['pounds', 'lb', 'lbs'])],
+            open: ['Our class recycling drive grew bigger every single week.', 'This chart shows our recycling drive.', 'In Week 2, we collected 55 pounds.'],
+            term: null,
+            sample: 'Our class recycling drive grew bigger every single week. In the first week, we collected 40 pounds of paper, cans, and bottles. The total rose to 55 pounds in Week 2 and to 70 pounds in Week 3. By Week 4, we brought in 95 pounds! That is 260 pounds that did not end up in a landfill.' },
+        { title: 'The Four Closest Planets', head: ['Order from the sun', 'Planet and one fact'], rows: [['1st', 'Mercury — the smallest planet'], ['2nd', 'Venus — the hottest planet'], ['3rd', 'Earth — the only planet known to have life'], ['4th', 'Mars — called the Red Planet because of its rusty dust']],
+            look: ['Which planet is the hottest?', 'Venus', ['Venus']],
+            open: ['The four planets closest to the sun are neighbors, but each one is very different.', 'This chart is about planets.', 'Mars is called the Red Planet.'],
+            term: null,
+            sample: 'The four planets closest to the sun are neighbors, but each one is very different. Mercury, the closest, is also the smallest planet. Next comes Venus, the hottest planet of all. Earth, the third planet, is the only one known to have life. Fourth is Mars, which is called the Red Planet because of its rusty dust. Each of these rocky worlds has something special about it.' },
+        { title: 'The School Garden Harvest', head: ['Vegetable', 'Pounds picked'], rows: [['Tomatoes', '30'], ['Zucchini', '18'], ['Carrots', '12'], ['Green beans', '9']],
+            look: ['How many pounds of zucchini were picked?', '18', numAcc(18, ['pounds', 'lb', 'lbs'])],
+            open: ['Our school garden gave us a mountain of fresh vegetables this year.', 'This chart is about our garden.', 'We picked 12 pounds of carrots.'],
+            term: null,
+            sample: 'Our school garden gave us a mountain of fresh vegetables this year. Tomatoes were the biggest crop, with 30 pounds picked. We also harvested 18 pounds of zucchini and 12 pounds of carrots. Green beans came last, at 9 pounds. All together, that is 69 pounds of vegetables grown by students!' },
+        { title: 'Our Bean Seed Experiment', head: ['Day', 'What we saw'], rows: [['Day 1', 'We planted the bean seed in wet soil.'], ['Day 3', 'The seed coat split, and a root grew down.'], ['Day 6', 'A curved shoot pushed up through the soil.'], ['Day 10', 'The first leaves opened.']],
+            look: ['On what day did the shoot push up through the soil?', 'Day 6', ['6', 'day 6', 'day six', 'six']],
+            open: ['In just ten days, our dry bean seed turned into a leafy little plant.', 'This chart tells about our experiment.', 'On Day 3, a root grew down.'],
+            term: ['seed coat', ['soil', 'leaves'], 'the hard outer skin that protects a seed'],
+            sample: 'In just ten days, our dry bean seed turned into a leafy little plant. On Day 1, we planted the seed in wet soil. By Day 3, the seed coat, the hard skin that protects the seed, had split, and a root was growing down. On Day 6, a curved shoot pushed up through the soil. Finally, on Day 10, the first leaves opened. It was amazing to watch a plant start its life.' },
+        { title: 'Where Big Cats Live', head: ['Big cat', 'Home'], rows: [['Lion', 'grasslands (savannas) of Africa'], ['Tiger', 'forests of Asia'], ['Jaguar', 'rain forests of Central and South America'], ['Snow leopard', 'high, cold mountains of Central Asia']],
+            look: ['Which big cat lives in high, cold mountains?', 'snow leopard', ['snow leopard', 'the snow leopard', 'snow leopards']],
+            open: ['Big cats live in some of the hottest, wettest, and coldest places on Earth.', 'This chart is about big cats.', 'Tigers live in the forests of Asia.'],
+            term: ['savanna', ['forest', 'mountain'], 'a wide, grassy plain with only a few trees'],
+            sample: 'Big cats live in some of the hottest, wettest, and coldest places on Earth. Lions roam the savannas of Africa, wide grassy plains with only a few trees. Tigers hunt in the forests of Asia. Far away, jaguars prowl the rain forests of Central and South America. The snow leopard has the chilliest home of all: the high mountains of Central Asia. Each cat is suited to its own home.' },
+        { title: 'Water Changes State', head: ['State', 'When it happens'], rows: [['Solid (ice)', 'Water freezes into ice at 32°F.'], ['Liquid (water)', 'Ice melts into liquid water above 32°F.'], ['Gas (water vapor)', 'Water boils and turns into water vapor at 212°F.']],
+            look: ['At what temperature does water freeze?', '32°F', numAcc(32, ['°F', 'degrees', 'degrees F', 'degrees Fahrenheit', '°'])],
+            open: ['The same water can be a solid, a liquid, or a gas — it all depends on the temperature.', 'This chart is about water.', 'Water boils at 212°F.'],
+            term: ['water vapor', ['ice', 'liquid'], 'water in the form of an invisible gas'],
+            sample: 'The same water can be a solid, a liquid, or a gas — it all depends on the temperature. When water gets as cold as 32°F, it freezes into solid ice. Above 32°F, ice melts back into liquid water. At 212°F, water boils and turns into water vapor, an invisible gas. That is why a puddle can be ice in the morning and gone by evening.' },
+        { title: 'The Aquarium Field Trip', head: ['Time', 'Plan'], rows: [['8:30', 'Bus leaves school'], ['9:15', 'Arrive at the aquarium'], ['10:00', 'Dolphin show'], ['12:00', 'Lunch in the picnic area'], ['1:30', 'Bus returns to school']],
+            look: ['What time is the dolphin show?', '10:00', timeAcc('10:00')],
+            open: ['Our trip to the aquarium will be a full day of ocean fun.', 'This chart is the field trip schedule.', 'Lunch will be in the picnic area.'],
+            term: null,
+            sample: 'Our trip to the aquarium will be a full day of ocean fun. The bus leaves school at 8:30, and we arrive at the aquarium at 9:15. At 10:00, we will watch the dolphin show. After exploring the tanks, we will eat lunch in the picnic area at noon. The bus heads back to school at 1:30, so be ready to tell your family all about it!' },
+        { title: 'How Long Animals Sleep', head: ['Animal', 'Sleep in a day'], rows: [['Koala', 'about 20 hours'], ['House cat', '12 to 16 hours'], ['Child your age', '9 to 12 hours'], ['Giraffe', 'less than 5 hours']],
+            look: ['Which animal sleeps the least?', 'giraffe', ['giraffe', 'the giraffe', 'giraffes']],
+            open: ['Some animals sleep most of the day, while others hardly sleep at all.', 'This chart is about sleep.', 'A house cat sleeps 12 to 16 hours.'],
+            term: null,
+            sample: 'Some animals sleep most of the day, while others hardly sleep at all. A koala is the champion sleeper, snoozing about 20 hours a day. House cats nap for 12 to 16 hours. Children your age need 9 to 12 hours of sleep. Giraffes, on the other hand, sleep less than 5 hours a day. Maybe that is why they never miss a leaf!' },
+        { title: 'Seasons Where We Live', head: ['Months', 'Season (Northern Hemisphere)'], rows: [['December, January, February', 'Winter'], ['March, April, May', 'Spring'], ['June, July, August', 'Summer'], ['September, October, November', 'Fall']],
+            look: ['In which season is July?', 'summer', ['summer']],
+            open: ['Each year in the Northern Hemisphere is split into four seasons of about three months each.', 'This chart shows seasons.', 'Spring is in March, April, and May.'],
+            term: ['Northern Hemisphere', ['months', 'season'], 'the half of the Earth north of the equator'],
+            sample: 'Each year in the Northern Hemisphere, the half of the Earth north of the equator, is split into four seasons of about three months each. Winter covers December, January, and February. Spring follows in March, April, and May. June, July, and August are the summer months. Fall finishes the year in September, October, and November. Then the cycle starts all over again.' },
+    ];
+
+    const CELL = 'border:1px solid #555;padding:4px 8px;text-align:left;vertical-align:top';
+    const chartTable = C => `<table style="border-collapse:collapse;margin:6px 0"><tr>${C.head.map(h => `<th style="${CELL};background:#f0f0f0">${h}</th>`).join('')}</tr>${C.rows.map(r => `<tr><td style="${CELL}">${r[0]}</td><td style="${CELL}">${r[1]}</td></tr>`).join('')}</table>`;
+
+    // ── 5 Ws leads for reporting an event ──
+    const LEADS = [
+        ['on Saturday', 'fourth graders', 'planted 30 trees', 'in Elm Park', 'to shade the playground'],
+        ['last night', 'the Riverside Rockets', 'won the city soccer championship', 'at Lincoln Field', ''],
+        ['on Tuesday morning', 'firefighters', 'rescued a kitten from a tall oak tree', 'on Maple Street', ''],
+        ['this Friday', 'the school band', 'will play a free concert', 'in the gym', 'to raise money for new drums'],
+        ['yesterday', 'a family of ducks', 'stopped traffic', 'on Main Street', ''],
+        ['on Monday', 'Ms. Diaz\'s third graders', 'hatched twelve chicks', 'in their classroom', ''],
+        ['last weekend', 'volunteers', 'picked up 40 bags of trash', 'along Cedar Beach', ''],
+        ['on Wednesday', 'a children\'s book author', 'visited students', 'at Hillside Library', 'to talk about writing'],
+        ['early Sunday', 'a hot-air balloon', 'landed gently', 'in a cornfield near town', ''],
+        ['on Thursday', 'the science club', 'launched a homemade rocket', 'behind the school', ''],
+        ['last month', 'the town', 'opened a new skate park', 'next to the library', ''],
+        ['on Saturday', 'more than 200 runners', 'raced in the Fun Run', 'at Lakeside Park', 'to raise money for the animal shelter'],
+        ['on Friday', 'fifth graders', 'held a bake sale', 'in the school lobby', 'to help the food bank'],
+        ['last Tuesday', 'a black bear', 'wandered into a backyard', 'on Hill Road', ''],
+        ['yesterday afternoon', 'the Maple School chess team', 'won first place', 'at the state tournament', ''],
+        ['on Earth Day', 'second graders', 'painted a mural', 'on the library wall', ''],
+        ['last Saturday', 'the Green Street Garden Club', 'gave away 500 free seedlings', 'at the farmers market', ''],
+        ['on Monday night', 'hundreds of people', 'watched a meteor shower', 'from the top of Sky Hill', ''],
+        ['next Saturday', 'the fire station', 'will hold an open house', 'on Pine Street', 'so families can meet the firefighters'],
+        ['this week', 'the zoo', 'welcomed a baby giraffe', 'in its savanna exhibit', ''],
+        ['on Thursday', 'a snowstorm', 'dropped ten inches of snow', 'across the county', ''],
+        ['last weekend', 'the Clark family', 'found a dinosaur footprint', 'near Red Rock Creek', ''],
+        ['on Tuesday', 'the city council', 'voted to build a new bike path', 'along the river', ''],
+        ['yesterday', 'third graders', 'raised $300 with a car wash', 'in the school parking lot', 'for the animal shelter'],
+    ];
+    const leadFull = L => `${LA.cap(L[0])}, ${L[1]} ${L[2]} ${L[3]}${L[4] ? ' ' + L[4] : ''}.`;
+    const leadNoWhen = L => `${LA.cap(L[1])} ${L[2]} ${L[3]}${L[4] ? ' ' + L[4] : ''}.`;
+    const leadNoWhere = L => `${LA.cap(L[0])}, ${L[1]} ${L[2]}${L[4] ? ' ' + L[4] : ''}.`;
+    const leadNoWho = L => `${LA.cap(L[0])}, something exciting happened ${L[3]}.`;
+
+    // ── Directions to a place: [destination, start, clear directions, directions missing left/right and counts] ──
+    const PLACES = [
+        ['the library', 'the school\'s front door', 'Walk out the front door and turn left. Go two blocks to the stop sign, then turn right. The library is the brick building on your left, across from the fire station.', 'Walk down the street and turn at the stop sign. The library is near the fire station.'],
+        ['the nurse\'s office', 'Room 12', 'Turn right out of Room 12 and walk to the end of the hall. Go down the stairs. The nurse\'s office is the second door on your left, next to the water fountain.', 'Walk down the hall and take the stairs. The nurse\'s office is near a water fountain.'],
+        ['the playground', 'the cafeteria', 'Leave the cafeteria through the back doors. Follow the sidewalk past the flagpole. The playground is straight ahead, behind the tall green fence.', 'Go outside and walk for a while. You will find the playground eventually.'],
+        ['the bakery', 'the bus stop on Main Street', 'From the bus stop, walk one block north to the corner of Main and Pine. Turn left onto Pine. The bakery is the third shop on the right, with a red awning.', 'Walk up the street and turn onto Pine. The bakery has an awning.'],
+        ['the picnic tables', 'the park entrance', 'Walk through the park gate and follow the paved path to the pond. Turn left at the pond and walk past the swings. The picnic tables are under the big oak trees.', 'Follow a path to the pond and turn. The picnic tables are under some trees.'],
+        ['the art room', 'the gym', 'Leave the gym through the double doors and turn left. Walk past the library to the end of the hall. The art room is the last door on the right.', 'Go out of the gym and walk past the library. The art room is down there.'],
+        ['my house', 'the school', 'Walk out of the school parking lot and turn right onto Oak Street. Go three blocks to the corner with the mailbox. My house is the yellow one with a blue door, on the left.', 'Walk down Oak Street for a few blocks. My house has a blue door.'],
+        ['the soccer fields', 'the community center', 'From the community center, cross the parking lot to the walking trail. Follow the trail over the little wooden bridge. The soccer fields are on the right, just past the bridge.', 'Find the trail and cross the bridge. The soccer fields are somewhere after that.'],
+        ['the reptile house', 'the zoo entrance', 'From the entrance, walk straight to the elephant yard. Turn right at the elephants and follow the signs with a green lizard. The reptile house is the round building at the end of that path.', 'Walk to the elephants and turn. The reptile house is a round building.'],
+        ['the lost-and-found box', 'the front office', 'Stand facing the front office counter. Turn left and walk ten steps to the bench. The lost-and-found box is the blue bin under that bench.', 'It is near the front office, under something blue.'],
+        ['the post office', 'the library', 'Walk out of the library and turn right. Go one block to the traffic light at Elm Street. Cross Elm, and the post office is the white building on the corner with the flag.', 'Walk to the traffic light and cross. The post office has a flag.'],
+        ['the music room', 'the main stairs', 'Climb the main stairs to the second floor. Turn left at the top and walk past two classrooms. The music room is the third door on the left; you will hear the pianos.', 'Go upstairs and walk down the hall. You will hear pianos near the music room.'],
+        ['the campfire circle', 'the cabins', 'From the cabins, take the dirt path toward the lake. When you reach the big boulder, turn left. Walk about one hundred steps, and the campfire circle is in the clearing on your right.', 'Take the path to the boulder and keep going for a while. The campfire circle is in a clearing.'],
+        ['the restrooms', 'the movie theater lobby', 'From the ticket counter, walk past the popcorn stand. Turn right at the arcade games. The restrooms are at the end of that short hallway.', 'They are past the popcorn stand, around the corner.'],
+        ['the swimming pool', 'the hotel lobby', 'Walk past the front desk and take the elevator to the second floor. Turn left out of the elevator. The pool is through the glass doors at the end of the hall.', 'Go up in the elevator and look for glass doors.'],
+        ['the pumpkin patch', 'the farm parking lot', 'From the parking lot, walk past the red barn. Go through the white gate on the right. The pumpkin patch is the big field behind the hay bales.', 'Walk by the barn and go through a gate. The pumpkins are in a field.'],
+        ['the bus loop', 'the fourth-grade classrooms', 'Walk to the end of the fourth-grade hall and go out the side door. Turn right and follow the sidewalk around the building. The bus loop is the curved driveway in front of the school.', 'Go out a door and follow the sidewalk. The buses are out there.'],
+        ['the gift shop', 'the museum\'s front doors', 'Walk in the front doors and turn right. Go past the dinosaur skeleton and down the long hallway. The gift shop is the last room on the left, just before the exit.', 'Walk past the dinosaur and down a hallway. The gift shop is near the exit.'],
+        ['the tennis courts', 'the town pool', 'Leave the pool through the front gate and turn left onto the sidewalk. Walk two blocks to Park Road. The tennis courts are across the street, behind the green fence.', 'Walk down the sidewalk a couple of blocks. The tennis courts have a fence.'],
+        ['the science lab', 'the school library', 'Go out the library door and turn left. Take the stairs at the end of the hall up one floor. The science lab is the first door on your right, with a skeleton poster on it.', 'Go up some stairs. The science lab has a poster on the door.'],
+        ['the duck pond', 'the playground', 'From the playground, follow the gravel path that starts behind the slide. Walk past the two benches and over the small hill. The duck pond is at the bottom of the hill, on the left.', 'Take a path and walk over a hill. The pond is down there.'],
+        ['the drinking fountain', 'the gym doors', 'Stand with your back to the gym doors. Walk straight down the hall for about twenty steps. The drinking fountain is on the right wall, next to the trophy case.', 'Walk down the hall from the gym. It is by the trophy case.'],
+        ['the bike rack', 'the main office', 'Walk out the main office door and turn right. Go out the glass doors at the end of the hall. The bike rack is on the left side of the steps, under the maple tree.', 'Go outside through some doors. The bike rack is under a tree.'],
+        ['the corn maze', 'the farm stand', 'From the farm stand, walk past the tractor and follow the hay-bale path. Turn left at the scarecrow. The entrance to the corn maze is straight ahead, under the wooden arch.', 'Follow the hay bales to the scarecrow and turn. The maze has an arch.'],
+        ['the train platform', 'the station ticket booth', 'From the ticket booth, go down the escalator. At the bottom, turn left and walk past the newsstand. Platform 2 is straight ahead, under the big clock.', 'Go down the escalator and walk past the newsstand. The platform has a clock.'],
+        ['the snack bar', 'the pool gate', 'Walk through the pool gate and turn left. Go past the lifeguard chair and the shallow end. The snack bar is the small window under the striped umbrella.', 'Walk past the lifeguard chair. The snack bar has an umbrella.'],
+    ];
+
     LA.register({
         course: 'writing',
         id: 10,
@@ -475,7 +648,14 @@
                     <div class="la-tip"><b>Ask the 3 alien questions</b> about every step: <b>What</b> exactly? <b>How much</b> or how long? <b>Where</b>?</div>
                     <div class="la-warn"><b>Classic mistakes:</b> skipping a step because it seems "obvious," putting two steps in the
                     wrong order, forgetting the materials, and using words like <i>stuff</i>, <i>thing</i>, <i>it</i>, or <i>some</i>.
-                    Test your directions: read them aloud and act them out <i>exactly</i> as written.</div>`,
+                    Test your directions: read them aloud and act them out <i>exactly</i> as written.</div>
+                    <p><b>Directions to a place</b> follow the same rules. Give the reader four things:</p>
+                    <ul><li><b>Turns:</b> left or right — never just "turn."</li>
+                    <li><b>Counts and distances:</b> <i>two blocks</i>, <i>the third door</i>, <i>about twenty steps</i>.</li>
+                    <li><b>Landmarks:</b> things the visitor will see — <i>the stop sign, the red barn, the water fountain</i>.</li>
+                    <li><b>The finish:</b> how to know you have arrived — <i>the yellow house with the blue door, on the left</i>.</li></ul>
+                    <div class="la-model">Walk out the front door and turn <b>left</b>. Go <b>two blocks</b> to the <b>stop sign</b>, then turn <b>right</b>.
+                    The library is the <b>brick building on your left</b>, across from the fire station.</div>`,
             },
             {
                 h: 'The informative paragraph (a mini report)',
@@ -522,6 +702,25 @@
                     telling only one small part.</div>`,
             },
             {
+                h: 'Charts, tables and news leads',
+                html: `<p>Facts do not always come in sentences. Sometimes they come in a <b>chart</b>, a <b>table</b> or a <b>time line</b> — and
+                    sometimes you need to turn sentences <i>into</i> a table. Good informers can go both ways.</p>
+                    <div class="la-cols"><div><h4>Chart → paragraph</h4><ol><li>Open with a sentence that <b>hooks</b> the reader and covers the <b>whole</b> chart — not
+                    <i>"This chart is about…"</i></li><li>Turn each row into a <b>full sentence</b>, in a sensible order (time order for a time line).</li>
+                    <li>Explain any <b>special term</b> the first time you use it: <i>a glider, an aircraft with no engine</i>.</li><li>End with a <b>closing comment</b>.</li></ol></div>
+                    <div><h4>Paragraph → table</h4><ol><li>Decide what goes in each column (event and time, item and price…).</li>
+                    <li>Hunt for each fact in the paragraph.</li><li>Write <b>only the key fact</b> in the cell: <i>8:15</i>, not
+                    <i>the first race starts at 8:15</i>.</li></ol></div></div>
+                    <p><b>Taking notes</b> works the same way: write <b>key words only</b>, in your own words — <i>bats: wings = skin over finger bones</i> —
+                    never whole copied sentences.</p>
+                    <p><b>Reporting an event?</b> Reporters start with a <b>lead</b>: one sentence that answers the <b>5 Ws</b> —
+                    <b>Who? What? When? Where?</b> and, if you can, <b>Why?</b></p>
+                    <table><tr><th>Reporter's notes</th><th>Lead</th></tr>
+                    <tr><td>Saturday / Elm Park / fourth graders / planted 30 trees / to shade the playground</td>
+                    <td><span class="hl1">On Saturday</span>, <span class="hl2">fourth graders</span> <span class="hl3">planted 30 trees</span> <span class="hl4">in Elm Park</span> to shade the playground.</td></tr></table>
+                    <div class="la-tip">Check a lead with your fingers: one finger each for who, what, when and where. Any finger left over? Add the missing W.</div>`,
+            },
+            {
                 h: 'Putting it together: an informing checklist',
                 html: `<ol><li><b>Plan</b> with an organizer: steps and materials for a how-to, topic sentence and facts for a report, the big
                     ideas for a summary.</li>
@@ -535,7 +734,7 @@
         ],
         summary: [
             { topic: 'How-to', points: ['Title, materials, steps in order', 'One action per step; exact words (what, how much, where)', 'First, Next, Then, Finally; a closing'] },
-            { topic: 'Report paragraph', points: ['Topic sentence: not too broad or too narrow', 'Three or more facts; no opinions', 'Closing says the main idea in a new way'] },
+            { topic: 'Report paragraph', points: ['Topic sentence: not too broad or too narrow', 'Three or more facts; no opinions', 'Closing says the main idea in a new way', 'From a chart: hook, each row as a sentence, explain special terms', 'News lead: who, what, when, where (and why)'] },
             { topic: 'Sources', points: ['Trust books, encyclopedias, museums, experts', 'Quote = exact words in " "; paraphrase = one idea, new words', 'Never copy and call it yours'] },
             { topic: 'Summary', points: ['Main idea + key points, short, in order', 'Stories: Somebody–Wanted–But–So–Then', 'No tiny details, no opinions, no copying'] },
         ],
@@ -574,6 +773,16 @@
                 title: 'Summarize a story', q: 'Summarize "The Missing Library Book": Jada can’t find her library book, which is due tomorrow. She thinks like a detective and finds it holding up her little brother’s blanket fort. She returns it on time.',
                 steps: ['<b>Somebody:</b> Jada. <b>Wanted:</b> to return her book on time.', '<b>But:</b> she couldn’t find it. <b>So:</b> she thought like a detective.', '<b>Then:</b> she found it in her brother’s fort and returned it.', 'Leave out tiny details, like the encyclopedias next to it.'],
                 answer: 'Jada needed to return a library book but couldn’t find it. She thought like a detective, found it holding up her brother’s fort, and returned it on time.',
+            },
+            {
+                title: 'Write a 5 Ws lead', q: 'Notes: <b>Where:</b> at Lincoln Field / <b>Who:</b> the Riverside Rockets / <b>When:</b> last night / <b>What:</b> won the city soccer championship. Write the lead.',
+                steps: ['Start with the when-part and a comma: <i>Last night,</i>', 'Add who and what: <i>the Riverside Rockets won the city soccer championship</i>', 'Finish with where: <i>at Lincoln Field</i>. Count the Ws: who, what, when, where — all four!'],
+                answer: '<b>Last night, the Riverside Rockets won the city soccer championship at Lincoln Field.</b>',
+            },
+            {
+                title: 'Paragraph to table', q: 'Fill in the table (Stop | Miles from home): <i>The first stop, a gas station, was 45 miles from home. We ate lunch at a diner 120 miles from home.</i>',
+                steps: ['Find the first stop: the gas station. The number beside it is 45.', 'Find the second stop: the diner, at 120.', 'Write only the key facts in the cells.'],
+                answer: '<b>Gas station | 45</b> and <b>Diner | 120</b>',
             },
         ],
         practice: [
@@ -724,6 +933,102 @@
                 },
             },
             {
+                id: 'lead-5w', name: 'Choose the 5 Ws lead', level: 2,
+                directions: 'A news report begins with a lead that answers Who? What? When? and Where? Circle the letter of the best lead.',
+                gen(rng) {
+                    const k = rng.int(0, LEADS.length - 1), L = LEADS[k];
+                    if (rng.bool()) {
+                        const noWhen = rng.bool();
+                        const miss = noWhen ? 'When?' : 'Where?';
+                        return {
+                            topic: 'lead-' + k,
+                            q: `This lead is missing one of the Ws. Which one? <i>${noWhen ? leadNoWhen(L) : leadNoWhere(L)}</i>`,
+                            ans: LA.mc(null, miss, ['Who?', 'What?', 'When?', 'Where?'], { keepOrder: true, inline: true }),
+                            hint: 'Find the who, the what, the day or time, and the place. Which one can you not find?',
+                            sol: noWhen ? `It never says when it happened. A full lead: <i>${leadFull(L)}</i>` : `It never says where it happened. A full lead: <i>${leadFull(L)}</i>`,
+                        };
+                    }
+                    return {
+                        topic: 'lead-' + k,
+                        q: `Which lead answers <b>who, what, when</b> and <b>where</b>?`,
+                        ans: LA.mc(rng, leadFull(L), [leadNoWhen(L), leadNoWhere(L), leadNoWho(L)]),
+                        hint: 'Check each choice for all four: a who, a what, a when (a day or time) and a where (a place).',
+                        sol: `<i>${leadFull(L)}</i> Who: ${L[1]}. What: ${L[2]}. When: ${L[0]}. Where: ${L[3]}.${L[4] ? ` It even tells why: ${L[4]}.` : ''} Each other choice leaves out the when, the where or the who.`,
+                    };
+                },
+            },
+            {
+                id: 'place-directions', name: 'Directions to a place', level: 2,
+                directions: 'Which directions would get a visitor to the right place? Circle the letter.',
+                gen(rng) {
+                    const [dest, start, clear, half] = rng.pick(PLACES);
+                    const vague = `Just head over that way. You can't miss ${dest}.`;
+                    return {
+                        topic: 'place-' + dest,
+                        q: `A visitor at <b>${start}</b> wants to find <b>${dest}</b>. Which directions are clearest?`,
+                        ans: LA.mc(rng, clear, [half, vague]),
+                        hint: 'Good directions say which way to turn (left or right), how far (blocks, doors, steps) and what landmarks to look for.',
+                        sol: 'The clearest directions give left and right, counts (blocks, doors, floors) and landmarks to watch for. The others leave the visitor guessing which way to turn or how far to go.',
+                    };
+                },
+            },
+            {
+                id: 'para-table', name: 'Paragraph to table', level: 2, passage: true,
+                directions: 'Read the paragraph. Pull out the facts and fill in the table.',
+                gen(rng) {
+                    const T = rng.pick(TABLES);
+                    return {
+                        title: T.title,
+                        passage: `<p>${T.p}</p><p><i>Table columns: <b>${T.head[0]}</b> | <b>${T.head[1]}</b>. Write only the key fact for each row.</i></p>`,
+                        items: T.rows.map(r => ({
+                            q: `<b>${r[0]}</b> — ${T.head[1].toLowerCase()}:`,
+                            ans: LA.text(r[1], r[2]),
+                            hint: `Find <i>${r[0].replace(/ \(.*\)$/, '').toLowerCase()}</i> in the paragraph and look at the words right around it.`,
+                            sol: `The paragraph gives ${r[1]} for ${r[0].toLowerCase()}. A table keeps just the key fact; the extra words are left behind.`,
+                        })),
+                    };
+                },
+            },
+            {
+                id: 'chart-read', name: 'Read a chart, plan a paragraph', level: 3, passage: true,
+                directions: 'Read the chart. Answer the questions you would ask before turning it into a paragraph.',
+                gen(rng) {
+                    const C = rng.pick(CHARTS);
+                    const table = chartTable(C);
+                    const items = [
+                        { q: C.look[0], ans: LA.text(C.look[1], C.look[2]), hint: 'Find the right row in the chart.', sol: `The chart shows <b>${C.look[1]}</b>.` },
+                        {
+                            q: 'Which is the best opening sentence for a paragraph about this chart?',
+                            ans: LA.mc(rng, C.open[0], C.open.slice(1)),
+                            hint: 'A good opening hooks the reader and covers the WHOLE chart. It does not just announce the topic or give one detail.',
+                            sol: `"${C.open[0]}" sums up the whole chart in an interesting way. "${C.open[1]}" only announces the topic, and "${C.open[2]}" is just one detail.`,
+                        },
+                    ];
+                    if (C.term) items.push({
+                        q: 'Which word from the chart is a special term that you should explain the first time you use it?',
+                        ans: LA.mc(rng, C.term[0], C.term[1], { inline: true }),
+                        hint: 'Which word might a younger reader not know?',
+                        sol: `<b>${C.term[0]}</b> is a special word. Explain it right away: "${C.term[0]}, ${C.term[2]}."`,
+                    });
+                    return { title: C.title, passage: table, items };
+                },
+            },
+            {
+                id: 'write-lead', name: 'Write a 5 Ws lead', level: 3,
+                directions: 'Use the reporter\'s notes to write ONE lead sentence that answers who, what, when and where.',
+                gen(rng) {
+                    const k = rng.int(0, LEADS.length - 1), L = LEADS[k];
+                    const notes = rng.shuffle([['When', L[0]], ['Who', L[1]], ['What', L[2]], ['Where', L[3]], ...(L[4] ? [['Why', L[4]]] : [])]);
+                    return {
+                        topic: 'lead-' + k,
+                        q: `Notes: ${notes.map(([w, x]) => `<b>${w}:</b> ${x}`).join(' / ')}`,
+                        ans: LA.open(leadFull(L), ['One sentence', 'It tells who, what, when and where' + (L[4] ? ' (and why)' : ''), 'It starts with a capital letter and ends with a period'], { lines: 2 }),
+                        hint: 'Try this order: When, who, what, where. Put a comma after the when-part if it comes first.',
+                        sol: 'Any order works if all the Ws are there and the sentence reads smoothly. Compare with the sample.',
+                    };
+                },
+            },
+            {
                 id: 'paraphrase', name: 'Choose the best paraphrase', level: 3,
                 directions: 'Choose the best paraphrase: same meaning, truly new words.',
                 gen(rng) {
@@ -796,6 +1101,17 @@
                 id: 'write-report', name: 'Write a report paragraph', level: 3,
                 directions: 'Use the facts to write an informative paragraph. Plan it in the organizer first.',
                 gen(rng) {
+                    if (rng.int(1, 3) === 1) {
+                        const C = rng.pick(CHARTS);
+                        const table = chartTable(C);
+                        return {
+                            topic: 'chart-' + C.title,
+                            q: `Turn this chart into a report paragraph. <b>${C.title}</b>${table}`,
+                            ans: LA.open(C.sample, ['An opening sentence that hooks the reader and covers the whole chart', 'Every row of the chart, as full sentences, in a sensible order', C.term ? `The special term <i>${C.term[0]}</i> explained the first time it is used` : 'Linking words (next, also, by, finally)', 'A closing comment'], { lines: 7, organizer: REPORT_ORG }),
+                            hint: 'Start with what the whole chart shows. Then turn each row into a sentence. End with a comment about what it all means.',
+                            sol: 'Compare with the sample: a hooking opening, the facts from the chart as full sentences, and a closing comment.',
+                        };
+                    }
                     const s = rng.pick(SETS);
                     return {
                         topic: 'set-' + s.t,
@@ -821,9 +1137,10 @@
             },
         ],
         assignment: [
-            ['order-steps', 2], ['fact-opinion', 6], ['time-word', 4],
-            ['missing-step', 4], ['clear-step', 4], ['topic-sentence', 3], ['cut-sentence', 3], ['reliable', 2], ['qps', 4],
-            ['paraphrase', 3], ['fix-order', 3], ['summary-passage', 1], ['write-report', 1], ['write-howto', 1],
+            ['order-steps', 2], ['fact-opinion', 4], ['time-word', 3],
+            ['missing-step', 3], ['clear-step', 3], ['topic-sentence', 3], ['cut-sentence', 2], ['reliable', 2], ['qps', 3],
+            ['lead-5w', 3], ['place-directions', 2], ['para-table', 1],
+            ['paraphrase', 2], ['fix-order', 2], ['chart-read', 1], ['summary-passage', 1], ['write-lead', 1], ['write-report', 1], ['write-howto', 1],
         ],
     });
 })();

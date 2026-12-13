@@ -53,6 +53,89 @@
     }
     const KINDS = ['sg', 'sg', 'pl', 'pl', 'pl', 'irr', 'irr', 'name', 'sname'];
 
+    // ── Joint or separate ownership: [sentence with ___, name 1, name 2, shared?, context] ──
+    const JOINT = [
+        ['___ mother is a vet.', 'Ana', 'Rosa', 1, 'Ana and Rosa are sisters.'], ['___ treehouse is in the backyard.', 'Leo', 'Max', 1, 'Leo and Max built one treehouse together.'],
+        ['___ science project won first prize.', 'Kim', 'Omar', 1, 'Kim and Omar did one project together.'], ['___ puppy chewed my shoe.', 'Sam', 'Ella', 1, 'Sam and Ella share one puppy.'],
+        ['___ band played at the fair.', 'Jada', 'Eli', 1, 'Jada and Eli are in the same band.'], ['___ apartment is on the third floor.', 'Grandma', 'Grandpa', 1, 'Grandma and Grandpa live together.'],
+        ['___ lemonade stand made twenty dollars.', 'Priya', 'Noah', 1, 'Priya and Noah ran one stand together.'], ['___ garden is full of tomatoes.', 'Mom', 'Dad', 1, 'Mom and Dad planted one garden together.'],
+        ['___ fort is made of blankets.', 'Zoe', 'Kai', 1, 'Zoe and Kai built one fort together.'], ['___ car is in the shop.', 'Aunt Mei', 'Uncle Raj', 1, 'They share one car.'],
+        ['___ comic book has twenty pages.', 'Ava', 'Ben', 1, 'Ava and Ben wrote one comic book together.'], ['___ hamster escaped again!', 'Lily', 'Ivan', 1, 'Lily and Ivan share a hamster.'],
+        ['___ video got lots of views.', 'Mia', 'Theo', 1, 'Mia and Theo made one video together.'], ['___ farm has six goats.', 'Uncle Joe', 'Aunt Pam', 1, 'They own one farm together.'],
+        ['___ team won the relay.', 'Nora', 'Malik', 1, 'Nora and Malik ran on the same team.'],
+        ['___ backpacks are both blue.', 'Mia', 'Leo', 0, 'Mia and Leo each have a backpack.'], ['___ birthdays are both in May.', 'Sam', 'Ella', 0, 'Each of them has a birthday.'],
+        ['___ bikes were parked by the gate.', 'Jada', 'Eli', 0, 'Jada and Eli each rode a bike.'], ['___ drawings were hung on the wall.', 'Kim', 'Omar', 0, 'Kim and Omar each made a drawing.'],
+        ['___ test scores were the same.', 'Ava', 'Ben', 0, 'Ava and Ben each took the test.'], ['___ lunches were in the fridge.', 'Priya', 'Noah', 0, 'Priya and Noah each packed a lunch.'],
+        ['___ jackets were left on the bus.', 'Zoe', 'Kai', 0, 'Zoe and Kai each forgot a jacket.'], ['___ dogs barked at each other.', 'Mia', 'Theo', 0, 'Mia and Theo each own a dog.'],
+        ['___ answers were different.', 'Ana', 'Rosa', 0, 'Ana and Rosa each gave an answer.'], ['___ voices sound very different.', 'Mom', 'Dad', 0, 'Mom and Dad each sang a song.'],
+        ['___ slippers are by the door.', 'Grandma', 'Grandpa', 0, 'Grandma and Grandpa each have a pair.'], ['___ phones rang at the same time.', 'Lily', 'Ivan', 0, 'Lily and Ivan each have a phone.'],
+        ['___ scooters are both red.', 'Leo', 'Max', 0, 'Leo and Max each have a scooter.'], ['___ lockers are next to each other.', 'Nora', 'Malik', 0, 'Nora and Malik each have a locker.'],
+    ];
+    const jointForms = ([, a, b]) => ({ joint: `${a} and ${b}${A}s`, sep: `${a}${A}s and ${b}${A}s`, half: `${a}${A}s and ${b}`, none: `${a} and ${b}` });
+
+    // ── Special possessives: [phrase with ___, answer, other accepted answers, why] ──
+    const TIMEWHY = 'Time and amounts can "own" things too. One (a day) → <b>’s</b>; a plural ending in s (two weeks) → just <b>’</b>.';
+    const SPECIAL = [
+        ['the work of one day → a ___ work', 'day’s', [], TIMEWHY], ['a vacation of one week → a ___ vacation', 'week’s', [], TIMEWHY],
+        ['notice of two weeks → two ___ notice', 'weeks’', [], TIMEWHY], ['the worth of one dollar → a ___ worth', 'dollar’s', [], TIMEWHY],
+        ['a rest of one moment → a ___ rest', 'moment’s', [], TIMEWHY], ['the pay of three hours → three ___ pay', 'hours’', [], TIMEWHY],
+        ['the worth of five dollars → five ___ worth', 'dollars’', [], TIMEWHY], ['the news of today → ___ news', 'today’s', [], TIMEWHY],
+        ['the weather for tomorrow → ___ weather', 'tomorrow’s', [], TIMEWHY], ['the sleep of one night → a good ___ sleep', 'night’s', [], TIMEWHY],
+        ['a delay of two days → two ___ delay', 'days’', [], TIMEWHY], ['the practice of a year → a ___ practice', 'year’s', [], TIMEWHY],
+        ['the car of my sister-in-law → my ___ car', 'sister-in-law’s', [], 'In a compound word, the ’s goes at the very <b>end</b> of the whole word.'],
+        ['the bike of my brother-in-law → my ___ bike', 'brother-in-law’s', [], 'In a compound word, the ’s goes at the very <b>end</b> of the whole word.'],
+        ['the trophy of the runner-up → the ___ trophy', 'runner-up’s', [], 'In a compound word, the ’s goes at the very <b>end</b> of the whole word.'],
+        ['the coat of someone else → ___ coat', 'someone else’s', [], 'The ’s goes at the end of the whole phrase: someone else’s.'],
+        ['the idea of somebody else → ___ idea', 'somebody else’s', [], 'The ’s goes at the end of the whole phrase: somebody else’s.'],
+        ['the turn of everyone → ___ turn', 'everyone’s', [], 'Words like everyone, someone and nobody DO take ’s (unlike its, hers and theirs).'],
+        ['the fault of nobody → ___ fault', 'nobody’s', [], 'Words like everyone, someone and nobody DO take ’s (unlike its, hers and theirs).'],
+        ['the backpack of someone → ___ backpack', 'someone’s', [], 'Words like everyone, someone and nobody DO take ’s (unlike its, hers and theirs).'],
+        ['the favorite of everybody → ___ favorite', 'everybody’s', [], 'Words like everyone, someone and nobody DO take ’s (unlike its, hers and theirs).'],
+        ['the guess of anyone → ___ guess', 'anyone’s', [], 'Words like everyone, someone and nobody DO take ’s (unlike its, hers and theirs).'],
+        ['the house of the Joneses (the Jones family) → the ___ house', 'Joneses’', [], 'The plural of the name <i>Jones</i> is <i>Joneses</i>. It ends in s, so add just <b>’</b>.'],
+        ['the boat of the Garcias (the Garcia family) → the ___ boat', 'Garcias’', [], 'The plural family name <i>Garcias</i> ends in s, so add just <b>’</b>.'],
+        ['the farm of the Smiths (the Smith family) → the ___ farm', 'Smiths’', [], 'The plural family name <i>Smiths</i> ends in s, so add just <b>’</b>.'],
+        ['the dog of the Foxes (the Fox family) → the ___ dog', 'Foxes’', [], 'The plural of the name <i>Fox</i> is <i>Foxes</i>. It ends in s, so add just <b>’</b>.'],
+        ['the car of Mr. Jones (one man) → Mr. ___ car', 'Jones’s', ['Jones’'], 'Mr. Jones is ONE person: add ’s (Jones’s). Jones’ is also accepted.'],
+        ['the desk of the boss → the ___ desk', 'boss’s', [], '<i>boss</i> is one person: add <b>’s</b> even though it ends in s.'],
+        ['the toys of the babies → the ___ toys', 'babies’', [], 'The plural <i>babies</i> ends in s, so add just <b>’</b>.'],
+        ['the hats of the men → the ___ hats', 'men’s', [], 'The plural <i>men</i> does not end in s, so add <b>’s</b>.'],
+        ['the car of Chris → ___ car', 'Chris’s', ['Chris’'], 'Chris is one person: add ’s (Chris’s). Chris’ is also accepted.'],
+        ['the den of the foxes → the ___ den', 'foxes’', [], 'The plural <i>foxes</i> ends in s, so add just <b>’</b>.'],
+        ['one DVD, three ___ (just the plural — no owner)', 'DVDs', [], 'A plain plural never takes an apostrophe — not even for letters and numbers: DVDs, the 1990s.'],
+        ['the years from 1990 to 1999 → the ___ (a plural, not an owner)', '1990s', [], 'A plain plural never takes an apostrophe: the 1990s.'],
+        ['one TV, two ___ (just the plural — no owner)', 'TVs', [], 'A plain plural never takes an apostrophe: TVs.'],
+        ['the years from 1980 to 1989 → the ___ (a plural, not an owner)', '1980s', [], 'A plain plural never takes an apostrophe: the 1980s.'],
+    ];
+
+    // ── Which word is hidden? [sentence, contraction, right, other choice, why] ──
+    const HAS = 'When ’s is followed by a past form like <i>been, left, seen, gone</i>, it stands for <b>has</b>.';
+    const IS = 'When ’s is followed by a noun, an adjective or an -ing word, it stands for <b>is</b>.';
+    const HAD = 'When ’d is followed by a past form like <i>seen, eaten, forgotten</i> (or by <i>better</i>), it stands for <b>had</b>.';
+    const WOULD = 'When ’d is followed by a plain verb like <i>like, love, help, be</i>, it stands for <b>would</b>.';
+    const HIDDEN = [
+        ['She’s late for school.', 'She’s', 'she is', 'she has', IS], ['She’s already left.', 'She’s', 'she has', 'she is', HAS],
+        ['He’s been to Mexico twice.', 'He’s', 'he has', 'he is', HAS], ['He’s my cousin.', 'He’s', 'he is', 'he has', IS],
+        ['It’s been raining all day.', 'It’s', 'it has', 'it is', HAS], ['It’s snowing again!', 'It’s', 'it is', 'it has', IS],
+        ['Who’s seen my pencil?', 'Who’s', 'who has', 'who is', HAS], ['Who’s coming to lunch?', 'Who’s', 'who is', 'who has', IS],
+        ['That’s been my favorite song for years.', 'That’s', 'that has', 'that is', HAS], ['That’s a great idea.', 'That’s', 'that is', 'that has', IS],
+        ['Where’s the remote?', 'Where’s', 'where is', 'where has', IS], ['Where’s Dad gone?', 'Where’s', 'where has', 'where is', HAS],
+        ['What’s happened to the lights?', 'What’s', 'what has', 'what is', HAS], ['What’s your name?', 'What’s', 'what is', 'what has', IS],
+        ['There’s been a mistake.', 'There’s', 'there has', 'there is', HAS], ['There’s a bug on your sleeve.', 'There’s', 'there is', 'there has', IS],
+        ['I’d like some water, please.', 'I’d', 'I would', 'I had', WOULD], ['I’d already eaten lunch.', 'I’d', 'I had', 'I would', HAD],
+        ['She’d never seen snow before.', 'She’d', 'she had', 'she would', HAD], ['She’d love a puppy.', 'She’d', 'she would', 'she had', WOULD],
+        ['We’d better hurry.', 'We’d', 'we had', 'we would', HAD], ['They’d finished before noon.', 'They’d', 'they had', 'they would', HAD],
+        ['They’d help if you asked.', 'They’d', 'they would', 'they had', WOULD], ['He’d forgotten his lunch.', 'He’d', 'he had', 'he would', HAD],
+        ['He’d be happy to help.', 'He’d', 'he would', 'he had', WOULD], ['You’d like this book.', 'You’d', 'you would', 'you had', WOULD],
+        ['You’d left the door open.', 'You’d', 'you had', 'you would', HAD], ['We’d love to come to your party.', 'We’d', 'we would', 'we had', WOULD],
+    ];
+    const LETS = [
+        ['___ go to the park!', 'Let’s', 'Lets'], ['Mom ___ us stay up late on Fridays.', 'lets', 'let’s'], ['___ share the cookies.', 'Let’s', 'Lets'],
+        ['The teacher ___ us pick our seats.', 'lets', 'let’s'], ['My dad ___ me help him cook.', 'lets', 'let’s'], ['___ play a game of tag.', 'Let’s', 'Lets'],
+        ['The gate ___ the cows into the field.', 'lets', 'let’s'], ['___ ask Grandma for her recipe.', 'Let’s', 'Lets'], ['Our coach ___ everyone have a turn.', 'lets', 'let’s'],
+        ['It’s sunny, so ___ eat outside.', 'let’s', 'lets'],
+    ];
+
     // ── Contractions ──
     // [two words, contraction, other accepted meaning(s) for the reverse question]
     const CON = [
@@ -220,7 +303,11 @@
                     <td>I am → I’m<br>she is → she’s<br>we are → we’re<br>that is → that’s</td>
                     <td>I will → I’ll<br>they will → they’ll<br>it will → it’ll</td>
                     <td>I have → I’ve<br>we have → we’ve<br>I would → I’d<br>could have → could’ve</td></tr></table>
-                    <div class="la-warn"><b>Odd ones:</b> <i>will not → won’t</i> (the spelling changes), <i>cannot → can’t</i>, <i>let us → let’s</i>.</div>
+                    <div class="la-warn"><b>Odd ones:</b> <i>will not → won’t</i> (the spelling changes), <i>cannot → can’t</i>, <i>let us → let’s</i>, <i>of the clock → o’clock</i>.</div>
+                    <div class="la-key"><b>Double-duty contractions.</b> ’s can mean <b>is</b> or <b>has</b>; ’d can mean <b>would</b> or <b>had</b>. Look at the next word:
+                    <ul><li>She’s <b>late</b> (she <b>is</b>) · She’s <b>left</b> (she <b>has</b> left)</li>
+                    <li>I’d <b>like</b> it (I <b>would</b>) · I’d <b>seen</b> it (I <b>had</b> seen)</li></ul>
+                    And watch <b>let’s</b> (let us: <i>Let’s go!</i>) versus <b>lets</b> (allows: <i>Mom lets us swim.</i>).</div>
                     <div class="la-warn"><b>Common mistake:</b> ❌ does’nt, ❌ did’nt. The missing letter is the <b>o</b> in <i>not</i>, so the apostrophe goes
                     between <b>n</b> and <b>t</b>: ✅ doesn’t, ✅ didn’t.</div>`,
             },
@@ -237,6 +324,20 @@
                     <p>Owner words like <i>his, hers, its, ours, yours, theirs</i> <b>never</b> take an apostrophe.</p>`,
             },
             {
+                h: 'Special owners: pairs, time and long names',
+                html: `<p><b>Two owners — shared or separate?</b></p>
+                    <table><tr><th>Meaning</th><th>Rule</th><th>Example</th></tr>
+                    <tr><td>They <b>share one</b> thing</td><td>only the <b>last</b> name gets ’s</td><td><b>Mia and Leo’s</b> dog (one dog, both own it)</td></tr>
+                    <tr><td>Each has <b>their own</b></td><td><b>each</b> name gets ’s</td><td><b>Mia’s and Leo’s</b> backpacks (two backpacks)</td></tr></table>
+                    <p><b>Time and money can "own" things:</b> a day<b>’s</b> work, a week<b>’s</b> vacation, a dollar<b>’s</b> worth, two weeks<b>’</b> notice, five dollars<b>’</b> worth.
+                    Use the same rules: one → ’s; plural ending in s → ’.</p>
+                    <p><b>Long names and phrases:</b> the ’s goes at the very end — my sister-in-law<b>’s</b> car, someone else<b>’s</b> coat.</p>
+                    <p><b>everyone, someone, nobody</b> DO take ’s: everyone<b>’s</b> turn, nobody<b>’s</b> fault. (Only the pronouns <i>its, hers, ours, yours, theirs</i> never do.)</p>
+                    <p><b>Names ending in s:</b> one person → ’s (James<b>’s</b> bike, the boss<b>’s</b> desk, Mr. Jones<b>’s</b> car). A whole family → make the plural first, then add ’:
+                    the Joneses<b>’</b> house, the Garcias<b>’</b> boat.</p>
+                    <div class="la-warn"><b>No apostrophe for plain plurals</b> — not even with numbers and capital letters: the 1990<b>s</b>, two DVD<b>s</b>, three TV<b>s</b>.</div>`,
+            },
+            {
                 h: 'Putting it together: apostrophe check',
                 html: `<p>Every time you write an apostrophe, ask:</p>
                     <ol><li><b>Is it showing an owner?</b> → One owner: <b>’s</b>. Plural with s: <b>’</b>. Plural without s: <b>’s</b>.</li>
@@ -250,7 +351,8 @@
             { topic: 'One owner', points: ['Add ’s: the dog’s bowl, Maya’s kite', 'Names ending in s: James’s (or James’)'] },
             { topic: 'More than one owner', points: ['Plural ends in s → add ’: the girls’ team', 'No s → add ’s: the children’s toys'] },
             { topic: 'Contractions', points: ['Apostrophe = missing letters: don’t, I’m, we’ll', 'won’t = will not; can’t = cannot', 'Not does’nt!'] },
-            { topic: 'No apostrophe', points: ['Plain plurals: apples, dogs', 'its, your, their, whose (owner words)'] },
+            { topic: 'No apostrophe', points: ['Plain plurals: apples, dogs, the 1990s, DVDs', 'its, your, their, whose (owner words)'] },
+            { topic: 'Special owners', points: ['Shared: Mia and Leo’s dog · Separate: Mia’s and Leo’s bikes', 'a day’s work, two weeks’ notice, everyone’s turn, the Joneses’ house', '’s = is or has; ’d = would or had; let’s = let us'] },
         ],
         examples: [
             {
@@ -283,6 +385,8 @@
                 steps: ['Say it long: "The turtle pulled <i>it is</i> head inside." That sounds silly.', 'So it is not the contraction.', 'The head belongs to the turtle → owner word <b>its</b>, no apostrophe.'],
                 answer: '<b>its</b>',
             },
+            { title: 'Shared or separate?', q: 'Choose: "(Ana and Rosa’s / Ana’s and Rosa’s) mother is a vet." (They are sisters.)', steps: ['Sisters have the same mother — they share ONE owner relationship.', 'When two people share one thing, only the last name gets ’s.', 'Separate things would need ’s on each name.'], answer: '<b>Ana and Rosa’s</b> mother' },
+            { title: 'is or has?', q: 'What does <b>She’s</b> stand for in "She’s already left"?', steps: ['Look at the word after the contraction: <i>left</i>.', '<i>left</i> is a past form (like <i>been, seen, gone</i>).', '"She is left" makes no sense; "she has left" does.'], answer: '<b>she has</b>' },
             {
                 title: 'Correct the sentence', q: 'Fix all 5 mistakes: <i>the dogs bone isnt in it’s bowl</i>',
                 steps: ['First word needs a capital: <b>The</b>.', '<i>dogs bone</i>: the bone belongs to the dog, and <i>its bowl</i> tells us there is one dog → <b>dog’s</b>.', '<i>isnt</i> = is not → <b>isn’t</b>.', '<i>it’s bowl</i>: "it is bowl" is silly → <b>its</b>.', 'It is a statement, so it ends with a period.'],
@@ -321,6 +425,42 @@
                     return {
                         topic: 'con-' + x.w, q: `<b>${x.c}</b> =`, ans: LA.text(x.w, [x.w, ...x.alt]),
                         hint: 'Which letters does the apostrophe stand for? Put them back.', sol: conWhy(x),
+                    };
+                },
+            },
+            {
+                id: 'hidden-word', name: 'Which word is hiding?', level: 1,
+                directions: 'Circle the letter of the correct answer.',
+                gen(rng) {
+                    const r = rng.next();
+                    if (r < 0.62) {
+                        const e = rng.pick(HIDDEN);
+                        const [sent, c, right, other, why] = e;
+                        const opts = right < other ? [right, other] : [other, right];
+                        return {
+                            q: `<i>${sent}</i> — What does <b>${c}</b> stand for here?`, ans: LA.mc(null, right, opts, { keepOrder: true, inline: true }),
+                            hint: 'Look at the word right after the contraction. Is it a past form like been, seen or eaten? Or a plain verb, a noun or an adjective?',
+                            sol: `<b>${right}</b>. ${why}`,
+                        };
+                    }
+                    if (r < 0.9) {
+                        const [sent, right, wrong] = rng.pick(LETS);
+                        return {
+                            q: `<i>${sent.replace('___', LA.blank)}</i>`, ans: LA.mc(rng, right, [wrong], { inline: true }),
+                            hint: 'Can you say "let us" in the blank? Then use the contraction. If it means "allows," use the word without an apostrophe.',
+                            sol: /’/.test(right) ? `<b>${right}</b> = let us.` : `<b>${right}</b> means "allows" — no letters are missing, so no apostrophe.`,
+                        };
+                    }
+                    const [c, right, wrong, why] = rng.pick([
+                        ['won’t', 'will not', ['would not', 'want not'], 'An odd one: the spelling changes, but <b>won’t</b> means <b>will not</b>.'],
+                        ['can’t', 'cannot', ['can it', 'could not'], '<b>can’t</b> = <b>cannot</b>; the apostrophe replaces the missing <i>no</i>.'],
+                        ['o’clock', 'of the clock', ['on the clock', 'out of clock'], '<b>o’clock</b> is short for <b>of the clock</b>.'],
+                        ['shan’t', 'shall not', ['should not', 'shan not'], '<b>shan’t</b> is an old-fashioned contraction of <b>shall not</b>.'],
+                    ]);
+                    return {
+                        q: `What does <b>${c}</b> stand for?`, ans: LA.mc(rng, right, wrong, { inline: true }),
+                        hint: 'This is one of the odd contractions. Which words would make sense in a sentence?',
+                        sol: why,
                     };
                 },
             },
@@ -435,6 +575,35 @@
                 },
             },
             {
+                id: 'joint-separate', name: 'Shared or separate?', level: 2,
+                directions: 'Read the clue in ( ). Then choose the possessive that fits.',
+                gen(rng) {
+                    const e = rng.pick(JOINT);
+                    const [sent, a, b, shared, ctx] = e;
+                    const f = jointForms(e);
+                    const right = shared ? f.joint : f.sep;
+                    const wrong = [shared ? f.sep : f.joint, rng.pick([f.half, f.none])];
+                    return {
+                        q: `<i>${sent.replace('___', LA.blank)}</i> (${ctx})`, ans: LA.mc(rng, right, wrong),
+                        hint: 'Do the two people share ONE thing, or does each have his or her OWN?',
+                        sol: shared ? `They share one thing, so only the last name gets ’s: <b>${right}</b>.` : `Each one has a separate thing, so each name gets ’s: <b>${right}</b>.`,
+                    };
+                },
+            },
+            {
+                id: 'special-poss', name: 'Special possessives', level: 2,
+                directions: 'Write the word that goes in the blank. Watch the apostrophe!',
+                gen(rng) {
+                    const e = rng.pick(SPECIAL);
+                    const [ph, right, alt, why] = e;
+                    return {
+                        q: ph.replace('___', LA.blank), ans: LA.text(right, [right, ...alt]),
+                        hint: 'Who or what is the owner? Is it one or more than one? Does the plural end in s? (Plain plurals get no apostrophe at all.)',
+                        sol: `<b>${right}</b>. ${why}`,
+                    };
+                },
+            },
+            {
                 id: 'fix-apostrophe', name: 'Fix the apostrophe', level: 3,
                 directions: 'One word in each sentence has an apostrophe mistake. Write that word correctly.',
                 gen(rng) {
@@ -514,8 +683,8 @@
             },
         ],
         assignment: [
-            ['how-many-owners', 4], ['make-contraction', 4], ['contraction-words', 3], ['plural-or-possessive', 3],
-            ['write-possessive', 6], ['choose-possessive', 5], ['contraction-in-sentence', 4], ['its-its', 4], ['where-apostrophe', 3],
+            ['how-many-owners', 3], ['make-contraction', 3], ['contraction-words', 3], ['hidden-word', 3], ['plural-or-possessive', 3],
+            ['write-possessive', 4], ['choose-possessive', 4], ['contraction-in-sentence', 3], ['its-its', 4], ['where-apostrophe', 3], ['joint-separate', 3], ['special-poss', 3],
             ['fix-apostrophe', 4], ['combine-possessive', 3], ['correct-sentence', 4],
         ],
     });
