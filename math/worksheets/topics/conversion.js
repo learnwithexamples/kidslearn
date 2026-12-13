@@ -17,7 +17,8 @@
         [11, 20], [13, 20], [17, 20], [19, 20], [6, 25], [12, 25], [16, 25], [21, 25]];
     const POOL_RECUR = [[1, 3], [2, 3], [1, 6], [5, 6], [1, 9], [2, 9], [4, 9], [5, 9], [7, 9], [8, 9],
         [1, 12], [5, 12], [7, 12], [11, 12], [1, 7], [2, 7], [3, 7], [4, 7], [5, 7], [6, 7],
-        [1, 11], [2, 11], [3, 11], [1, 15], [2, 15], [4, 15], [7, 15]];
+        [1, 11], [2, 11], [3, 11], [4, 11], [5, 11], [6, 11], [7, 11], [8, 11], [9, 11], [10, 11],
+        [1, 15], [2, 15], [4, 15], [7, 15], [8, 15], [11, 15], [13, 15], [14, 15]];
     const POOL_HARD = [];
     for (let d = 11; d <= 20; d++) for (let n = 1; n < d; n++) if (gcd(n, d) === 1) POOL_HARD.push([n, d]);
     /** Does n/d have a terminating decimal? */
@@ -130,11 +131,12 @@
             {
                 id: 'recur-to-pct', name: 'Fraction to percent (rounding)', level: 2,
                 gen(rng) {
-                    const [n, d] = rng.pick(POOL_RECUR), v = CA.round(100 * n / d, 2);
+                    const [n, d] = rng.pick(POOL_RECUR), dp = rng.pick([0, 1, 2, 2]), v = CA.round(100 * n / d, dp);
+                    const how = dp === 0 ? 'to the nearest whole percent' : `rounded to ${dp} decimal place${dp > 1 ? 's' : ''}`;
                     return {
-                        q: R`Write \(${fr(n, d)}\) as a percentage, rounded to 2 decimal places.`,
+                        q: R`Write \(${fr(n, d)}\) as a percentage, ${how}.`,
                         ans: CA.num(v, '%'),
-                        sol: R`\(${n} \div ${d} = ${(n / d).toFixed(6)}\ldots\), times 100 is \(${(100 * n / d).toFixed(4)}\ldots\), so ${v.toFixed(2)}%.`,
+                        sol: R`\(${n} \div ${d} = ${(n / d).toFixed(6)}\ldots\), times 100 is \(${(100 * n / d).toFixed(4)}\ldots\), so ${v.toFixed(dp)}%.`,
                     };
                 },
             },
@@ -178,7 +180,10 @@
                 gen(rng) {
                     const [n, d] = rng.pick(POOL_EASY.filter(([n, d]) => n * 100 % d === 0 && d > 2));
                     const k = rng.int(2, 5), v = n / d, p = n * 100 / d;
-                    const equal = [m(fr(n * k, d * k)), `${p}%`, num(v)];
+                    // The value is given in one form; the three equal choices are the other forms (plus an equivalent fraction).
+                    const given = rng.pick(['f', 'p', 'd']);
+                    const shown = given === 'f' ? R`\(${fr(n, d)}\)` : given === 'p' ? `${p}%` : num(v);
+                    const equal = [m(fr(n * k, d * k)), `${p}%`, num(v), m(fr(n, d))].filter(s => s !== (given === 'f' ? m(fr(n, d)) : given === 'p' ? `${p}%` : num(v)));
                     const mistakes = [...(n < 10 && d < 10 ? [`0.${n}${d}`] : []), `${num(p / 10)}%`, `${num(v)}%`, m(fr(d, n)), m(fr(n + 1, d + 1))]
                         .filter(s => !equal.includes(s));
                     const wrong = rng.pick(mistakes);
@@ -187,7 +192,7 @@
                     const wv = valueOf(wrong);
                     if (wv !== null && Math.abs(wv - v) < 1e-9) return this.gen(rng);
                     return {
-                        q: R`Which of these is <b>not</b> equal to \(${fr(n, d)}\)?`,
+                        q: R`Which of these is <b>not</b> equal to ${shown}?`,
                         ans: CA.mc(rng, wrong, equal),
                         sol: R`\(${fr(n, d)} = ${num(v)} = ${p}\%\), and \(${fr(n * k, d * k)}\) is the same fraction (×${k}). So ${wrong} is the odd one out.`,
                     };

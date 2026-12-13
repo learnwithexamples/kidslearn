@@ -30,8 +30,12 @@
         return total;
     }
 
-    const DISTINCT = ['MATH', 'CODE', 'STAR', 'PLANET', 'FRIEND', 'NUMBER', 'BRICK', 'CHAIR', 'GHOST', 'TIGER', 'JUMP', 'WORLD', 'TRIANGLE', 'DOLPHIN'];
-    const REPEATED = ['BANANA', 'APPLE', 'LETTER', 'COFFEE', 'PEPPER', 'BALLOON', 'TOOTH', 'LEVEL', 'PUZZLE', 'GOOGLE', 'STATS', 'BUBBLE', 'ACADEMY', 'MISSISSIPPI', 'COOKBOOK', 'TATTOO'];
+    const DISTINCT = ['MATH', 'CODE', 'STAR', 'PLANET', 'FRIEND', 'NUMBER', 'BRICK', 'CHAIR', 'GHOST', 'TIGER', 'JUMP', 'WORLD', 'TRIANGLE', 'DOLPHIN',
+        'LUCKY', 'BRAIN', 'CLOUD', 'FLOWER', 'MONKEY', 'SPRING', 'ORANGE', 'PENCIL', 'SQUARE', 'GARDEN', 'ZEBRA', 'MUSIC', 'WATER', 'HOUSE', 'LIGHT', 'CAMEL', 'DRAGON', 'FACTOR', 'POWER', 'CUBE', 'FROG'];
+    const REPEATED = ['BANANA', 'APPLE', 'LETTER', 'COFFEE', 'PEPPER', 'BALLOON', 'TOOTH', 'LEVEL', 'PUZZLE', 'GOOGLE', 'STATS', 'BUBBLE', 'ACADEMY', 'MISSISSIPPI', 'COOKBOOK', 'TATTOO',
+        'SUCCESS', 'CANADA', 'HAPPY', 'CHEESE', 'ALGEBRA', 'PARALLEL', 'ARRANGE', 'ASSESS', 'SCHOOL', 'MOON', 'LITTLE', 'BUTTER', 'SUMMER', 'MIRROR', 'KITTEN',
+        'TENNESSEE', 'ALABAMA', 'COMMITTEE', 'PIZZA', 'HELLO', 'GREEN', 'NOON', 'MAMMAL', 'DIVIDED', 'SEVEN', 'ELEVEN', 'BOBBY', 'FOOTBALL', 'SOCCER', 'ADDRESS', 'TOMATO', 'HAWAII'];
+    const FLAGS = [['flags', 'a flagpole', 'red', 'blue'], ['beads', 'a string', 'black', 'white'], ['tiles', 'a row on the floor', 'grey', 'green'], ['cards', 'a row on the table', 'face-up', 'face-down'], ['lights', 'a string of lights', 'yellow', 'orange']];
 
     CA.register({
         id: 'combinations-permutations',
@@ -63,12 +67,21 @@
             {
                 id: 'factorial', name: 'Factorials', level: 1, group: 'factorial',
                 gen(rng) {
-                    if (rng.bool(0.45)) {
+                    const kind = rng.int(0, 3);
+                    if (kind === 0) {
                         const n = rng.int(0, 8);
                         return { q: R`Evaluate \(${n}!\).`, ans: CA.num(fact(n)), sol: n === 0 ? R`By definition \(0! = 1\).` : n === 1 ? R`\(1! = 1\).` : R`\(${n}! = ${fall(n, n)} = ${fact(n)}\).` };
                     }
-                    const n = rng.int(5, 12), k = rng.int(2, Math.min(4, n - 1)), r = n - k;
-                    return { q: R`Evaluate \(\dfrac{${n}!}{${r}!}\) without a calculator.`, ans: CA.num(fact(n) / fact(r)), sol: R`Everything from \(${r}\) down cancels: \(${fall(n, k)} = ${fact(n) / fact(r)}\).` };
+                    if (kind === 1) {
+                        const n = rng.int(5, 14), k = rng.int(1, Math.min(4, n - 1)), r = n - k;
+                        return { q: R`Evaluate \(\dfrac{${n}!}{${r}!}\) without a calculator.`, ans: CA.num(fact(n) / fact(r)), sol: R`Everything from \(${r}\) down cancels: \(${fall(n, k)} = ${fact(n) / fact(r)}\).` };
+                    }
+                    if (kind === 2) {
+                        const a = rng.int(2, 5), b = rng.int(2, 4);
+                        return { q: R`Evaluate \(${a}! \times ${b}!\).`, ans: CA.num(fact(a) * fact(b)), sol: R`\(${a}! = ${fact(a)}\) and \(${b}! = ${fact(b)}\), so the product is \(${fact(a)}\times${fact(b)} = ${fact(a) * fact(b)}\).` };
+                    }
+                    const n = rng.int(3, 8);
+                    return { q: R`\(n! = ${fact(n)}\). What is \(n\)?`, ans: CA.num(n), sol: R`Multiply up: \(${fall(n, n).split(R` \times `).reverse().join(R` \times `)} = ${fact(n)}\), so \(n = ${n}\).` };
                 },
             },
             {
@@ -111,8 +124,10 @@
             {
                 id: 'arrange-all', name: 'Arranging everything', level: 2, group: 'perm',
                 gen(rng) {
-                    const n = rng.int(3, 8);
-                    const what = rng.pick([`${word(n)} friends stand in a line for a photo`, `${word(n)} different books are put in a row on a shelf`, `${word(n)} runners finish a race (no ties)`, `${word(n)} children sit on a row of ${word(n)} chairs`]);
+                    const n = rng.int(3, 9);
+                    const what = rng.pick([`${word(n)} friends stand in a line for a photo`, `${word(n)} different books are put in a row on a shelf`, `${word(n)} runners finish a race (no ties)`, `${word(n)} children sit on a row of ${word(n)} chairs`,
+                        `${word(n)} different cars park in a row of ${word(n)} spaces`, `${word(n)} songs be played one after another on a playlist`, `${word(n)} students give their speeches one after another`, `${word(n)} different paintings hang in a row along a wall`,
+                        `${word(n)} different flags fly on a row of ${word(n)} poles`, `${word(n)} different dishes be brought to the table one at a time`]);
                     return { q: `In how many different orders can ${what}?`, ans: CA.num(fact(n)), sol: R`${n} choices for the first place, ${n - 1} for the next, and so on: \(${n}! = ${fall(n, n)} = ${fact(n)}\).` };
                 },
             },
@@ -155,9 +170,12 @@
             {
                 id: 'codes', name: 'Codes with and without repeats', level: 2, group: 'perm',
                 gen(rng) {
-                    const len = rng.int(3, 4), letters = rng.bool();
-                    const k = letters ? rng.pick([5, 6, 8, 26]) : 10;
-                    const pool = letters ? (k === 26 ? 'the 26 letters of the alphabet' : `the letters ${'ABCDEFGH'.slice(0, k).split('').join(', ')}`) : 'the digits 0 to 9';
+                    if (rng.bool(0.2)) {                                       // licence plates: letters then digits, repeats allowed
+                        const L = rng.int(1, 3), D = rng.int(2, 3), n = 26 ** L * 10 ** D;
+                        return { q: `A licence plate has ${word(L)} letter${L > 1 ? 's' : ''} followed by ${word(D)} digits. Letters and digits may repeat. How many different plates are possible?`, ans: CA.num(n), sol: R`Each letter has 26 choices and each digit 10: \(26^{${L}}\times10^{${D}} = ${26 ** L}\times${10 ** D} = ${n}\).` };
+                    }
+                    const len = rng.int(3, 5);
+                    const [k, pool] = rng.pick([[10, 'the digits 0 to 9'], [9, 'the digits 1 to 9'], [6, 'the digits 1 to 6'], [5, 'the letters A, B, C, D, E'], [6, 'the letters A, B, C, D, E, F'], [8, 'the letters A to H'], [26, 'the 26 letters of the alphabet'], [5, 'the vowels A, E, I, O, U']]);
                     if (rng.bool()) return { q: `A ${len}-character code uses ${pool}. Characters may be repeated. How many codes are possible?`, ans: CA.num(k ** len), sol: R`Each place has ${k} choices: \(${k}^{${len}} = ${k ** len}\).` };
                     return { q: `A ${len}-character code uses ${pool}, and no character may be used twice. How many codes are possible?`, ans: CA.num(P(k, len)), sol: R`Order matters, no repeats: \({}_{${k}}P_{${len}} = ${fall(k, len)} = ${P(k, len)}\).` };
                 },
@@ -165,10 +183,14 @@
             {
                 id: 'words-distinct', name: 'Arranging letters', level: 2, group: 'perm',
                 gen(rng) {
-                    const w = rng.pick(DISTINCT);
-                    if (rng.bool(0.6) || w.length < 5) return { q: `How many different arrangements of all the letters of the word ${w} are there?`, ans: CA.num(fact(w.length)), sol: R`${w.length} different letters: \(${w.length}! = ${fact(w.length)}\).` };
-                    const r = 3;
-                    return { q: `How many 3-letter "words" (any order of letters, real words or not) can be made from the letters of ${w}, using each letter at most once?`, ans: CA.num(P(w.length, r)), sol: R`\({}_{${w.length}}P_{3} = ${fall(w.length, 3)} = ${P(w.length, 3)}\).` };
+                    const w = rng.pick(DISTINCT), kind = rng.int(0, 2);
+                    if (kind === 0 || w.length < 5) return { q: `How many different arrangements of all the letters of the word ${w} are there?`, ans: CA.num(fact(w.length)), sol: R`${w.length} different letters: \(${w.length}! = ${fact(w.length)}\).` };
+                    if (kind === 1) {
+                        const r = rng.int(2, Math.min(4, w.length - 1));
+                        return { q: `How many ${r}-letter "words" (any order of letters, real words or not) can be made from the letters of ${w}, using each letter at most once?`, ans: CA.num(P(w.length, r)), sol: R`\({}_{${w.length}}P_{${r}} = ${fall(w.length, r)} = ${P(w.length, r)}\).` };
+                    }
+                    const first = rng.pick([...w]);
+                    return { q: `How many arrangements of all the letters of the word ${w} begin with the letter ${first}?`, ans: CA.num(fact(w.length - 1)), sol: R`The first letter is fixed; the other ${w.length - 1} letters can be arranged in \(${w.length - 1}! = ${fact(w.length - 1)}\) ways.` };
                 },
             },
             {
@@ -190,6 +212,14 @@
             {
                 id: 'repeated-letters', name: 'Letters that repeat', level: 3, group: 'perm',
                 gen(rng) {
+                    if (rng.bool(0.25)) {                                      // identical objects in a row
+                        const [things, where, c1, c2] = rng.pick(FLAGS), a = rng.int(2, 5), b = rng.int(1, 4), n = a + b;
+                        return {
+                            q: `${word(a)[0].toUpperCase() + word(a).slice(1)} identical ${c1} ${things} and ${word(b)} identical ${c2} ${things} are placed in a row on ${where}. How many different patterns are possible?`,
+                            ans: CA.num(C(n, a)),
+                            sol: R`${n} objects with ${a} alike and ${b} alike: \(\dfrac{${n}!}{${a}!\,${b}!} = ${C(n, a)}\). (Equivalently, choose which ${a} of the ${n} places are ${c1}.)`,
+                        };
+                    }
                     const w = rng.pick(REPEATED), a = wordArrangements(w);
                     return {
                         q: `How many different arrangements of all the letters of the word ${w} are there?`,

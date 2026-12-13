@@ -143,6 +143,15 @@ for (const id of ids) {
             if (p && p.q) distinct.add(p.q + '|' + (p.fig || ''));
         }
         if (distinct.size < 8) warn(where, `only ${distinct.size} different problems in ${RUNS} runs — add variety`);
+        // Variety for CA.ASSIGNMENT_SETS sheets: at least twice the slots this generator fills.
+        {
+            const vr = CA.rng(4242 + idn), seenV = new Set();
+            for (let i = 0; i < 1500; i++) { try { const p = g.gen(vr); seenV.add(p.q + '|' + (p.fig || '')); } catch (e) { break; } }
+            const per = (L.assignment || []).filter(([gid]) => gid === g.id).reduce((s, [, k]) => s + k, 0);
+            const need = per * CA.ASSIGNMENT_SETS;
+            if (need && seenV.size < need) warn(where, `${seenV.size} different problems for ${need} slots across ${CA.ASSIGNMENT_SETS} sheets — repeats across sheets`);
+            else if (need && seenV.size < 2 * need) warn(where, `thin: ${seenV.size} different problems for ${need} slots — aim for ${2 * need}+`);
+        }
     }
     for (const lv of [1, 2, 3]) if (!levels.has(lv)) err('practice', `no level ${lv} generator`);
 
@@ -154,7 +163,7 @@ for (const id of ids) {
         const again = CA.buildAssignment(L);
         if (JSON.stringify(sheet) !== JSON.stringify(again)) err('assignment', 'is not deterministic — a generator uses Math.random() instead of rng');
         console.log(`  assignment: ${sheet.length} problems (A ${perLevel[0]}, B ${perLevel[1]}, C ${perLevel[2]}); ${gens.length} generators` + (isTopic ? '' : `, ${L.tutorial.length} tutorial sections, ${L.examples.length} examples`));
-        if (!isTopic) {
+        {
             // The other assignment sheets: right size, deterministic, and how much they overlap set 1…
             const seenQ = new Set(sheet.map(p => p.q + '|' + (p.fig || '')));
             let repeats = 0;

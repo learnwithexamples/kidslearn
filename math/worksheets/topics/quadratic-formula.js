@@ -106,7 +106,15 @@
             {
                 id: 'factor-easy', name: 'Factor (positive numbers)', level: 1,
                 gen(rng) {
-                    const p = rng.int(1, 7), q = rng.int(1, 7);
+                    const p = rng.int(1, 9), q = rng.int(1, 9);
+                    if (rng.bool(0.35) && p !== q) {                                          // fill in the missing number
+                        const [shown, hidden] = rng.bool() ? [p, q] : [q, p];
+                        return {
+                            q: R`Fill in the blank: \(${quad(1, p + q, p * q)} = ${br(1, shown)}(x + \;?\;)\).`,
+                            ans: CA.num(hidden),
+                            sol: R`The two numbers multiply to \(${p * q}\) and add to \(${p + q}\): \(${shown}\) and \(${hidden}\). Check: \(${shown}\times${hidden} = ${p * q}\) and \(${shown} + ${hidden} = ${p + q}\).`,
+                        };
+                    }
                     return {
                         q: R`Factor \(${quad(1, p + q, p * q)}\).`,
                         ans: factorMC(rng, p, q),

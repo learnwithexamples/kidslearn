@@ -1,0 +1,66 @@
+/* KidsLearn Homework — the printable sheet (assignment.html and the PDFs built from it). */
+:root { --hw: #5a67d8; }
+
+.hw-btn { display: inline-block; padding: 9px 16px; border-radius: 22px; font: inherit; font-weight: bold; font-size: 0.95em; text-decoration: none; cursor: pointer; border: 2px solid var(--hw); background: var(--hw); color: white; }
+.hw-btn.ghost { background: white; color: var(--hw); }
+
+body.hw-sheet-page { background: #edf2f7; padding: 20px; font-family: Georgia, 'Times New Roman', serif; color: #111; margin: 0; }
+.hw-sheet-bar { max-width: 8.5in; margin: 0 auto 14px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-family: Helvetica, Arial, sans-serif; }
+.hw-sheet { max-width: 8.5in; margin: 0 auto; background: white; padding: 0.6in; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15); font-size: 11.5pt; line-height: 1.45; }
+.hw-sheet-head { border-bottom: 3px solid var(--hw); padding-bottom: 8px; margin-bottom: 10px; }
+.hw-sheet-head .series { font-family: Helvetica, Arial, sans-serif; font-size: 9pt; letter-spacing: 0.1em; text-transform: uppercase; color: #555; }
+.hw-sheet-head h1 { font-size: 19pt; color: #111; margin: 2px 0 0; font-weight: bold; }
+.hw-sheet-meta { display: flex; gap: 24px; margin: 12px 0 6px; font-family: Helvetica, Arial, sans-serif; font-size: 10pt; }
+.hw-sheet-meta span { flex: 1; border-bottom: 1px solid #555; padding-bottom: 2px; }
+.hw-sheet-meta span.narrow { flex: 0 0 1.5in; }
+.hw-reminder { font-size: 10pt; background: #f4f4f4; border-left: 4px solid var(--hw); padding: 6px 10px; margin: 10px 0 4px; font-family: Helvetica, Arial, sans-serif; line-height: 1.45; }
+.hw-sheet-note { font-size: 9.5pt; color: #333; margin: 8px 0 4px; font-style: italic; }
+.hw-part { font-family: Helvetica, Arial, sans-serif; font-size: 11.5pt; margin: 18px 0 6px; padding: 4px 10px; background: #e8e8e8; border-left: 5px solid #333; color: #111; break-after: avoid; page-break-after: avoid; }
+.hw-directions { font-family: Helvetica, Arial, sans-serif; font-weight: bold; font-size: 10.5pt; margin: 12px 0 2px; break-after: avoid; page-break-after: avoid; }
+.hw-p { display: flex; gap: 6px; break-inside: avoid; page-break-inside: avoid; padding: 7px 0 4px; }
+.hw-p .n { font-family: Helvetica, Arial, sans-serif; font-weight: bold; flex: 0 0 2em; }
+.hw-p .body { flex: 1; min-width: 0; }
+.hw-p.short .body { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px 12px; }
+.hw-p.short .q { flex: 1 1 auto; }
+.hw-ansline { display: inline-block; flex: 0 0 2.2in; border-bottom: 1px solid #333; height: 1.2em; margin-left: auto; }
+.hw-lines { margin-top: 4px; }
+.hw-lines .ln { border-bottom: 1px solid #888; height: 0.36in; }
+.hw-codebox { margin-top: 6px; border: 1px solid #888; border-radius: 4px; background: repeating-linear-gradient(to bottom, transparent 0, transparent calc(0.3in - 1px), #ddd calc(0.3in - 1px), #ddd 0.3in); }
+.hw-p ol.opts { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.hw-p ol.opts.inline { flex-direction: row; flex-wrap: wrap; gap: 2px 26px; }
+.hw-p ol.opts.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 24px; }
+.hw-p ol.opts li { display: flex; align-items: baseline; gap: 6px; }
+.hw-p ol.opts .ch { min-width: 0; }
+.hw-p ol.opts .L { font-family: Helvetica, Arial, sans-serif; font-weight: bold; font-size: 9.5pt; border: 1px solid #555; border-radius: 50%; width: 1.5em; height: 1.5em; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 1.5em; }
+.hw-pblock { margin: 10px 0; }
+.hw-passage { font-size: 11pt; line-height: 1.55; background: white; border: 1.5px solid #555; border-radius: 6px; padding: 10px 16px; margin: 12px 0; break-inside: avoid; page-break-inside: avoid; }
+.hw-passage h3 { font-size: 12.5pt; text-align: center; margin: 0 0 8px; }
+.hw-passage p { margin: 6px 0; }
+.hw-sheet table { border-collapse: collapse; margin: 6px 0; font-size: 10.5pt; }
+.hw-sheet th, .hw-sheet td { border: 1px solid #555; padding: 3px 8px; text-align: left; vertical-align: top; }
+.hw-sheet th { background: #f0f0f0; font-family: Helvetica, Arial, sans-serif; font-size: 9.5pt; }
+.hw-organizer { width: 100%; font-family: Helvetica, Arial, sans-serif; }
+.hw-organizer td { height: 0.45in; }
+.hw-blank { letter-spacing: 1px; }
+.hw-sheet mark { background: #fff3bf; padding: 0 2px; border-radius: 3px; }
+.hw-sheet code { font-family: Menlo, Consolas, 'Courier New', monospace; font-size: 0.92em; background: #f1f3f5; padding: 0 4px; border-radius: 3px; }
+.hw-sheet pre.hw-code { font-family: Menlo, Consolas, 'Courier New', monospace; font-size: 9.5pt; line-height: 1.35; background: #f6f8fa; border: 1px solid #d0d7de; border-radius: 5px; padding: 6px 10px; margin: 5px 0; white-space: pre; overflow: hidden; tab-size: 4; }
+.hw-sheet pre.hw-code code { background: none; padding: 0; font-size: inherit; }
+.hw-key-page { break-before: page; page-break-before: always; margin-top: 30px; }
+.hw-key-page h2 { font-family: Helvetica, Arial, sans-serif; font-size: 14pt; border-bottom: 3px solid #333; padding-bottom: 6px; margin-bottom: 10px; color: #111; }
+.hw-key-list { columns: 2; column-gap: 0.35in; font-size: 9.5pt; line-height: 1.4; }
+.hw-key-list .k { break-inside: avoid; margin: 0 0 7px; display: flex; gap: 6px; }
+.hw-key-list .k > div { min-width: 0; }
+.hw-key-list .k .n { font-family: Helvetica, Arial, sans-serif; font-weight: bold; flex: 0 0 2em; }
+.hw-key-list .k .a { font-weight: bold; }
+.hw-key-list .k .sample { font-style: italic; display: block; }
+.hw-key-list .k .s { color: #333; display: block; }
+.hw-key-list pre.hw-code { font-size: 8.5pt; font-weight: normal; }
+
+@page { size: letter; margin: 0.6in 0.6in 0.7in; @bottom-center { content: counter(page) " / " counter(pages); font-family: Helvetica, Arial, sans-serif; font-size: 8.5pt; color: #555; } }
+@media print {
+    body.hw-sheet-page { background: white; padding: 0; }
+    .hw-sheet-bar { display: none; }
+    .hw-sheet { box-shadow: none; padding: 0; max-width: none; }
+    .hw-key-page { margin-top: 0; }
+}

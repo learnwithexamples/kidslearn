@@ -109,8 +109,7 @@
                 <div class="lc-progress"><div style="width:${Math.round(100 * solved / c.problems)}%"></div></div>
                 <div class="lc-progress-text">${solved} / ${c.problems} problems solved</div>
             </a>`;
-        }).join('') + `<div class="lc-class-card lc-soon"><div class="lc-class-num">Coming next</div>
-            <h3>Functions · A game project</h3><p>More classes are on the way.</p></div>`;
+        }).join('');
     }
 
     // ═════════════════════════════════════════════════════════════════════

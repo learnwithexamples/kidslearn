@@ -69,6 +69,21 @@
         ['an even-numbered card (2, 4, 6, 8 or 10)', c => ['2', '4', '6', '8', '10'].includes(c.rank), 'even-numbered cards'], ['a red picture card', c => c.red && face(c), 'red picture cards'],
         ['not a heart', c => c.suit !== 'hearts', 'not hearts'], ['a black ace', c => !c.red && c.rank === 'A', 'black aces'], ['a 7 or an 8', c => c.rank === '7' || c.rank === '8', '7s or 8s'],
         ['a heart or a king', c => c.suit === 'hearts' || c.rank === 'K', 'hearts or kings (13 hearts plus the 3 other kings — don\'t count the king of hearts twice)'], ['a spade picture card', c => c.suit === 'spades' && face(c), 'spade picture cards'],
+        ['a diamond', c => c.suit === 'diamonds', 'diamonds'], ['a spade', c => c.suit === 'spades', 'spades'], ['a club', c => c.suit === 'clubs', 'clubs'],
+        ['an ace', c => c.rank === 'A', 'aces'], ['a queen', c => c.rank === 'Q', 'queens'], ['a jack', c => c.rank === 'J', 'jacks'], ['a 10', c => c.rank === '10', '10s'], ['a 5', c => c.rank === '5', '5s'],
+        ['a black queen', c => !c.red && c.rank === 'Q', 'black queens'], ['a red ace', c => c.red && c.rank === 'A', 'red aces'], ['a black 7', c => !c.red && c.rank === '7', 'black 7s'],
+        ['the ace of hearts', c => c.rank === 'A' && c.suit === 'hearts', 'the ace of hearts'], ['the king of clubs', c => c.rank === 'K' && c.suit === 'clubs', 'the king of clubs'],
+        ['a black picture card', c => !c.red && face(c), 'black picture cards'], ['a heart picture card', c => c.suit === 'hearts' && face(c), 'heart picture cards'],
+        ['a diamond or a spade', c => c.suit === 'diamonds' || c.suit === 'spades', 'diamonds or spades'], ['a picture card or an ace', c => face(c) || c.rank === 'A', 'picture cards or aces'],
+        ['a red numbered card (2 to 10)', c => c.red && numCard(c), 'red numbered cards'], ['a black even-numbered card (2, 4, 6, 8 or 10)', c => !c.red && ['2', '4', '6', '8', '10'].includes(c.rank), 'black even-numbered cards'],
+        ['not a picture card', c => !face(c), 'not picture cards'], ['not a king', c => c.rank !== 'K', 'not kings'], ['not a club', c => c.suit !== 'clubs', 'not clubs'], ['not an ace', c => c.rank !== 'A', 'not aces'],
+        ['a card numbered 2, 3 or 4', c => ['2', '3', '4'].includes(c.rank), '2s, 3s or 4s'], ['a card numbered higher than 7 (8, 9 or 10)', c => ['8', '9', '10'].includes(c.rank), '8s, 9s or 10s'],
+        ['a spade or an ace', c => c.suit === 'spades' || c.rank === 'A', 'spades or aces (13 spades plus the 3 other aces — don\'t count the ace of spades twice)'],
+        ['a diamond or a queen', c => c.suit === 'diamonds' || c.rank === 'Q', 'diamonds or queens (13 diamonds plus the 3 other queens — don\'t count the queen of diamonds twice)'],
+        ['a red card or a king', c => c.red || c.rank === 'K', 'red or kings (26 red cards plus the 2 black kings)'],
+        ['a black card or a picture card', c => !c.red || face(c), 'black or picture cards (26 black cards plus the 6 red picture cards)'],
+        ['a 2 or a 3', c => c.rank === '2' || c.rank === '3', '2s or 3s'], ['a jack or a queen', c => c.rank === 'J' || c.rank === 'Q', 'jacks or queens'],
+        ['a red jack', c => c.red && c.rank === 'J', 'red jacks'], ['an odd-numbered card (3, 5, 7 or 9)', c => ['3', '5', '7', '9'].includes(c.rank), 'odd-numbered cards'],
     ];
 
     const COLOURS = ['red', 'blue', 'green', 'yellow', 'purple', 'white', 'black', 'orange'];
@@ -301,23 +316,39 @@
             {
                 id: 'at-least-one', name: 'At least one', level: 3,
                 gen(rng) {
-                    const kind = rng.int(0, 3);
+                    const kind = rng.int(0, 4);
                     if (kind === 0) {
                         const n = rng.int(2, 5), side = rng.pick(['head', 'tail']);
                         return { q: `A coin is flipped ${n} times. What is the probability of getting at least one ${side}?`, ans: CA.frac(2 ** n - 1, 2 ** n), sol: R`The only way to get no ${side}s is ${n} ${side === 'head' ? 'tails' : 'heads'} in a row: \(\left(\tfrac12\right)^{${n}} = ${fr(1, 2 ** n)}\). So \(P = 1 - ${fr(1, 2 ** n)} = ${fr(2 ** n - 1, 2 ** n)}\).` };
                     }
                     if (kind === 1) {
-                        const n = rng.int(2, 3), k = rng.int(1, 6);
-                        return { q: `A die is rolled ${n === 2 ? 'twice' : 'three times'}. What is the probability of getting at least one ${k}?`, ans: CA.frac(6 ** n - 5 ** n, 6 ** n), sol: R`\(P(\text{no ${k}}) = \left(\tfrac56\right)^{${n}} = ${fr(5 ** n, 6 ** n)}\), so \(P(\text{at least one}) = 1 - ${fr(5 ** n, 6 ** n)} = ${fr(6 ** n - 5 ** n, 6 ** n)}\).` };
+                        const n = rng.int(2, 4), k = rng.int(1, 6), times = ['', '', 'twice', 'three times', 'four times'][n];
+                        return { q: `A die is rolled ${times}. What is the probability of getting at least one ${k}?`, ans: CA.frac(6 ** n - 5 ** n, 6 ** n), sol: R`\(P(\text{no ${k}}) = \left(\tfrac56\right)^{${n}} = ${fr(5 ** n, 6 ** n)}\), so \(P(\text{at least one}) = 1 - ${fr(5 ** n, 6 ** n)} = ${fr(6 ** n - 5 ** n, 6 ** n)}\).` };
                     }
                     if (kind === 2) {
-                        const n = rng.int(3, 4), k = rng.int(1, n - 1);
+                        const n = rng.int(3, 5), k = rng.int(1, n - 1);
                         const ways = CA.nCr(n, k);
                         return { q: `A coin is flipped ${n} times. What is the probability of getting exactly ${k} head${k === 1 ? '' : 's'}?`, ans: CA.frac(ways, 2 ** n), sol: R`There are \(2^{${n}} = ${2 ** n}\) equally likely results, and ${ways} of them have exactly ${k} head${k === 1 ? '' : 's'}: \(P = ${frWork(ways, 2 ** n)}\).` };
                     }
-                    const [p, q] = rng.pick([[1, 3], [1, 4], [2, 5], [1, 5], [3, 4], [2, 3], [3, 8], [1, 6]]);
-                    const n = 2, miss = (q - p) ** n;
-                    return { q: R`The probability that a basketball player scores a free throw is \(${fr(p, q)}\). She takes two shots (they are independent). What is the probability that she scores at least once?`, ans: CA.frac(q ** n - miss, q ** n), sol: R`\(P(\text{miss both}) = \left(${fr(q - p, q)}\right)^2 = ${fr(miss, q * q)}\), so \(P(\text{at least one}) = 1 - ${fr(miss, q * q)} = ${fr(q * q - miss, q * q)}\).` };
+                    if (kind === 3) {
+                        // A spinner with k equal sections, one (or more) of a colour, spun twice: at least one of that colour.
+                        const k = rng.int(3, 6), hit = rng.int(1, k - 2), col = rng.pick(['red', 'blue', 'green', 'yellow']);
+                        const miss = (k - hit) ** 2;
+                        return { q: R`A spinner has ${numWord(k)} equal sections and ${hit === 1 ? 'one of them is' : `${numWord(hit)} of them are`} ${col}. It is spun twice. What is the probability of landing on ${col} at least once?`, ans: CA.frac(k * k - miss, k * k), sol: R`\(P(\text{not ${col}}) = ${fr(k - hit, k)}\) on each spin, so \(P(\text{no ${col}}) = \left(${fr(k - hit, k)}\right)^2 = ${fr(miss, k * k)}\) and \(P(\text{at least one}) = 1 - ${fr(miss, k * k)} = ${fr(k * k - miss, k * k)}\).` };
+                    }
+                    const [p, q] = rng.pick([[1, 3], [1, 4], [2, 5], [1, 5], [3, 4], [2, 3], [3, 8], [1, 6], [1, 2], [4, 5], [3, 5], [5, 6], [2, 7], [5, 8]]);
+                    const n = rng.bool(0.7) ? 2 : 3, miss = (q - p) ** n;
+                    const [who, tries, hit, missed] = rng.pick([
+                        ['a basketball player scores a free throw', 'She takes {n} shots (they are independent)', 'she scores at least once', 'miss all'],
+                        ['an archer hits the target with an arrow', 'He shoots {n} arrows (they are independent)', 'he hits the target at least once', 'miss all'],
+                        ['it rains on any given day', 'Consider {n} days (treat them as independent)', 'it rains on at least one of the days', 'no rain'],
+                        ['a seed sprouts', '{N} seeds are planted (they are independent)', 'at least one seed sprouts', 'none sprout'],
+                        ['a goalkeeper saves a penalty', 'She faces {n} penalties (they are independent)', 'she saves at least one', 'save none'],
+                        ['a darts player hits the bullseye', 'He throws {n} darts (they are independent)', 'he hits the bullseye at least once', 'miss all'],
+                        ['a light bulb from a box is faulty', '{N} bulbs are taken (treat them as independent)', 'at least one is faulty', 'none faulty'],
+                    ]);
+                    const tryText = tries.replace('{n}', numWord(n)).replace('{N}', numWord(n)[0].toUpperCase() + numWord(n).slice(1));
+                    return { q: R`The probability that ${who} is \(${fr(p, q)}\). ${tryText}. What is the probability that ${hit}?`, ans: CA.frac(q ** n - miss, q ** n), sol: R`\(P(\text{${missed}}) = \left(${fr(q - p, q)}\right)^${n} = ${fr(miss, q ** n)}\), so \(P(\text{at least one}) = 1 - ${fr(miss, q ** n)} = ${fr(q ** n - miss, q ** n)}\).` };
                 },
             },
             {

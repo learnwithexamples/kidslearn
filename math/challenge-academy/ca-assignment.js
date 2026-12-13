@@ -19,8 +19,8 @@
             if (!T) { sheet.textContent = 'That worksheet does not exist.'; return; }
             document.title = `${T.title} Assignment - KidsLearn`;
             document.getElementById('ca-back').href = `../${T.page}`;
-            document.getElementById('ca-pdf').href = `pdf/${topic}-assignment.pdf`;
-            render(T, { title: T.title, series: `KidsLearn ${T.subject || 'Math'} · Practice Assignment`, keyTitle: T.title });
+            document.getElementById('ca-pdf').href = `pdf/${topic}-assignment${set > 1 ? '-' + set : ''}.pdf`;
+            render(T, { set, title: T.title, series: `KidsLearn ${T.subject || 'Math'} · Assignment ${set} of ${CA.ASSIGNMENT_SETS}`, keyTitle: `${T.title} (Assignment ${set})` });
         };
         s.onerror = () => { sheet.textContent = 'That worksheet does not exist.'; };
         document.head.appendChild(s);

@@ -105,14 +105,17 @@ for (const id of ids) {
         console.log(`Worksheet ${id}`);
         const [subj, slug] = id.includes('/') ? id.split('/') : ['math', id];
         const wsDir = path.join(repo, subj, 'worksheets');
-        const url = `${pathToFileURL(path.join(wsDir, 'worksheet.html')).href}?t=${slug}`;
-        failures += checkDom('worksheet page', url);
         mkdirSync(path.join(wsDir, 'pdf'), { recursive: true });
-        const out = noPdf ? path.join(previewDir || os.tmpdir(), `${slug}-assignment.pdf`) : path.join(wsDir, 'pdf', `${slug}-assignment.pdf`);
-        chrome(['--no-pdf-header-footer', `--print-to-pdf=${out}`], url);
-        if (!existsSync(out) || statSync(out).size < 20000) { console.log('  ✗ the PDF was not written'); failures++; continue; }
-        console.log(`  ✓ ${path.relative(repo, out)} (${Math.round(statSync(out).size / 1024)} KB)`);
-        if (previewDir) toPng(out, path.join(previewDir, `${slug}-assignment`));
+        for (const set of sets) {
+            const url = `${pathToFileURL(path.join(wsDir, 'worksheet.html')).href}?t=${slug}&s=${set}`;
+            failures += checkDom(`worksheet sheet ${set}`, url);
+            const name = `${slug}-assignment${set > 1 ? '-' + set : ''}.pdf`;
+            const out = noPdf ? path.join(previewDir || os.tmpdir(), name) : path.join(wsDir, 'pdf', name);
+            chrome(['--no-pdf-header-footer', `--print-to-pdf=${out}`], url);
+            if (!existsSync(out) || statSync(out).size < 20000) { console.log(`  ✗ sheet ${set}: the PDF was not written`); failures++; continue; }
+            console.log(`  ✓ ${path.relative(repo, out)} (${Math.round(statSync(out).size / 1024)} KB)`);
+            if (previewDir) toPng(out, path.join(previewDir, name.replace(/\.pdf$/, '')));
+        }
         continue;
     }
     const info = CA.info(id);

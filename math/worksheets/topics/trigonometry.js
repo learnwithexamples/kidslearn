@@ -88,6 +88,17 @@
     };
     const ALLV = ['0', R`\frac{1}{2}`, R`\frac{\sqrt{2}}{2}`, R`\frac{\sqrt{3}}{2}`, '1', R`\sqrt{3}`, R`\frac{\sqrt{3}}{3}`];
     const mm = s => CA.m(s);
+    /** Numeric value of each special-value TeX string, for building sums and products of two of them. */
+    const VAL = { 0: 0, [R`\frac{1}{2}`]: 1 / 2, [R`\frac{\sqrt{2}}{2}`]: Math.SQRT2 / 2, [R`\frac{\sqrt{3}}{2}`]: Math.sqrt(3) / 2, 1: 1, [R`\sqrt{3}`]: Math.sqrt(3), [R`\frac{\sqrt{3}}{3}`]: Math.sqrt(3) / 3 };
+    /** Exact forms of the "nice" results a sum or product of two special values can have: [value, TeX]. */
+    const NICE = [[0, '0'], [1 / 4, R`\frac{1}{4}`], [1 / 2, R`\frac{1}{2}`], [3 / 4, R`\frac{3}{4}`], [1, '1'], [3 / 2, R`\frac{3}{2}`], [2, '2'], [3, '3'],
+        [Math.SQRT2 / 2, R`\frac{\sqrt{2}}{2}`], [Math.SQRT2, R`\sqrt{2}`], [Math.sqrt(3) / 2, R`\frac{\sqrt{3}}{2}`], [Math.sqrt(3), R`\sqrt{3}`], [Math.sqrt(3) / 3, R`\frac{\sqrt{3}}{3}`],
+        [Math.sqrt(3) / 4, R`\frac{\sqrt{3}}{4}`], [Math.sqrt(6) / 4, R`\frac{\sqrt{6}}{4}`], [Math.SQRT2 / 4, R`\frac{\sqrt{2}}{4}`], [Math.sqrt(6) / 2, R`\frac{\sqrt{6}}{2}`], [Math.sqrt(6) / 6, R`\frac{\sqrt{6}}{6}`],
+        [(1 + Math.sqrt(3)) / 2, R`\frac{1 + \sqrt{3}}{2}`], [(Math.sqrt(3) - 1) / 2, R`\frac{\sqrt{3} - 1}{2}`], [(1 + Math.SQRT2) / 2, R`\frac{1 + \sqrt{2}}{2}`], [(Math.SQRT2 + Math.sqrt(3)) / 2, R`\frac{\sqrt{2} + \sqrt{3}}{2}`], [(Math.sqrt(3) - Math.SQRT2) / 2, R`\frac{\sqrt{3} - \sqrt{2}}{2}`],
+        [1 + Math.sqrt(3), R`1 + \sqrt{3}`], [Math.sqrt(3) - 1, R`\sqrt{3} - 1`], [1 + Math.sqrt(3) / 2, R`1 + \frac{\sqrt{3}}{2}`], [1 + Math.SQRT2 / 2, R`1 + \frac{\sqrt{2}}{2}`], [1 - Math.SQRT2 / 2, R`1 - \frac{\sqrt{2}}{2}`], [1 - Math.sqrt(3) / 2, R`1 - \frac{\sqrt{3}}{2}`],
+        [Math.sqrt(3) + 1 / 2, R`\sqrt{3} + \frac{1}{2}`], [Math.sqrt(3) - 1 / 2, R`\sqrt{3} - \frac{1}{2}`], [(Math.sqrt(3) + 1) / 3, R`\frac{\sqrt{3} + 1}{3}`], [(3 - Math.sqrt(3)) / 3, R`\frac{3 - \sqrt{3}}{3}`], [(Math.sqrt(3) + 3) / 3, R`\frac{\sqrt{3} + 3}{3}`], [(2 + Math.sqrt(3)) / 3, R`\frac{2 + \sqrt{3}}{3}`],
+        [(3 + 2 * Math.sqrt(3)) / 6, R`\frac{3 + 2\sqrt{3}}{6}`], [(2 * Math.sqrt(3) - 3) / 6, R`\frac{2\sqrt{3} - 3}{6}`], [(3 * Math.SQRT2 + 2 * Math.sqrt(3)) / 6, R`\frac{3\sqrt{2} + 2\sqrt{3}}{6}`], [(3 * Math.SQRT2 - 2 * Math.sqrt(3)) / 6, R`\frac{3\sqrt{2} - 2\sqrt{3}}{6}`], [(Math.sqrt(3) + Math.SQRT2) / 2 - 0, R`\frac{\sqrt{3} + \sqrt{2}}{2}`]];
+    const nice = v => { const hit = NICE.find(([x]) => Math.abs(x - v) < 1e-9); return hit ? hit[1] : null; };
 
     /** Which side is opposite / adjacent / the hypotenuse — or (ratioOnly) which fraction is sin, cos or tan. */
     function labelSides(rng, ratioOnly) {
@@ -142,9 +153,28 @@
             {
                 id: 'special-values', name: 'Special angles', level: 1,
                 gen(rng) {
-                    if (rng.bool(0.3)) {                                          // reverse: which angle?
-                        const f = rng.pick(['sin', 'cos', 'tan']), ang = rng.pick(f === 'tan' ? [30, 45, 60] : [30, 45, 60]);
+                    const kind = rng.int(0, 3);
+                    if (kind === 0) {                                             // reverse: which angle?
+                        const f = rng.pick(['sin', 'cos', 'tan']), ang = rng.pick([30, 45, 60]);
                         return { q: R`\(\theta\) is an acute angle and \(${fn(f)}\theta = ${EXACT[f][ang]}\). Find \(\theta\).`, ans: CA.num(ang, '°'), sol: R`From the special-angle table, \(${fn(f)} ${ang}^\circ = ${EXACT[f][ang]}\), so \(\theta = ${ang}^\circ\).` };
+                    }
+                    if (kind === 1) {                                             // two special values added or multiplied
+                        for (;;) {
+                            const f1 = rng.pick(['sin', 'cos', 'tan']), f2 = rng.pick(['sin', 'cos', 'tan']);
+                            const a1 = rng.pick([30, 45, 60]), a2 = rng.pick([30, 45, 60]), mult = rng.bool();
+                            if (f1 === f2 && a1 === a2) continue;
+                            const t1 = EXACT[f1][a1], t2 = EXACT[f2][a2], v = mult ? VAL[t1] * VAL[t2] : VAL[t1] + VAL[t2];
+                            const right = nice(v);
+                            if (!right) continue;
+                            const expr = mult ? R`${fn(f1)} ${a1}^\circ \cdot ${fn(f2)} ${a2}^\circ` : R`${fn(f1)} ${a1}^\circ + ${fn(f2)} ${a2}^\circ`;
+                            const wrongs = [nice(mult ? VAL[t1] + VAL[t2] : VAL[t1] * VAL[t2]), nice(mult ? Math.abs(VAL[t1] - VAL[t2]) : 2 * v), nice(v / 2), nice(2 * v), nice(v * v), t1, t2]
+                                .filter((w, i, arr) => w && w !== right && arr.indexOf(w) === i);
+                            if (wrongs.length < 2) continue;
+                            return { q: R`Find the exact value of \(${expr}\).`, ans: CA.mc(rng, mm(right), wrongs.slice(0, 3).map(mm)), sol: R`\(${fn(f1)} ${a1}^\circ = ${t1}\) and \(${fn(f2)} ${a2}^\circ = ${t2}\), so \(${expr} = ${t1} ${mult ? R`\cdot` : '+'} ${t2} = ${right}\).` };
+                        }
+                    }
+                    if (kind === 2 && rng.bool(0.3)) {                            // tan 90° is undefined
+                        return { q: R`What is the exact value of \(\tan 90^\circ\)?`, ans: CA.mc(rng, 'Not defined (division by zero)', [mm('1'), mm('0'), mm(R`\sqrt{3}`)]), sol: R`\(\tan 90^\circ = \dfrac{\sin 90^\circ}{\cos 90^\circ} = \dfrac{1}{0}\), and you cannot divide by zero, so \(\tan 90^\circ\) is not defined.` };
                     }
                     const f = rng.pick(['sin', 'cos', 'tan']), ang = rng.pick(f === 'tan' ? [0, 30, 45, 60] : [0, 30, 45, 60, 90]);
                     const right = EXACT[f][ang], wrong = rng.shuffle(ALLV.filter(v => v !== right));
@@ -311,6 +341,44 @@
             {
                 id: 'sum-difference', name: 'Angle sum and difference', level: 3,
                 gen(rng) {
+                    const sA = { 30: R`\tfrac12`, 45: R`\tfrac{\sqrt2}{2}`, 60: R`\tfrac{\sqrt3}{2}` }, cA = { 30: R`\tfrac{\sqrt3}{2}`, 45: R`\tfrac{\sqrt2}{2}`, 60: R`\tfrac12` }, tA = { 30: R`\tfrac{\sqrt3}{3}`, 45: '1', 60: R`\sqrt3` };
+                    const kind = rng.int(0, 3);
+                    if (kind === 0) {                                             // which expansion is right?
+                        const f = rng.pick(['sin', 'cos', 'tan']), plus = rng.bool(), op = plus ? '+' : '-', ops = plus ? '-' : '+';
+                        if (f === 'tan') {
+                            const right = R`\dfrac{\tan A ${op} \tan B}{1 ${ops} \tan A\tan B}`;
+                            return { q: R`Which expression equals \(\tan(A ${op} B)\)?`, ans: CA.mc(rng, mm(right), [R`\dfrac{\tan A ${op} \tan B}{1 ${op} \tan A\tan B}`, R`\dfrac{\tan A ${ops} \tan B}{1 ${ops} \tan A\tan B}`, R`\tan A ${op} \tan B`, R`\dfrac{\tan A\tan B}{1 ${ops} \tan A ${op} \tan B}`].map(mm)), sol: R`The ${plus ? 'sum' : 'difference'} formula: \(\tan(A ${op} B) = ${right}\). The sign in the denominator is the opposite of the sign in the numerator.` };
+                        }
+                        const S = R`\sin A\cos B ${op} \cos A\sin B`, Sw = R`\sin A\cos B ${ops} \cos A\sin B`, Cc = R`\cos A\cos B ${ops} \sin A\sin B`, Cw = R`\cos A\cos B ${op} \sin A\sin B`;
+                        const right = f === 'sin' ? S : Cc;
+                        return { q: R`Which expression equals \(${fn(f)}(A ${op} B)\)?`, ans: CA.mc(rng, mm(right), [f === 'sin' ? Sw : Cw, f === 'sin' ? Cc : S, f === 'sin' ? Cw : Sw, R`${fn(f)} A ${op} ${fn(f)} B`].map(mm)), sol: R`The ${plus ? 'sum' : 'difference'} formula: \(${fn(f)}(A ${op} B) = ${right}\). (Note that \(${fn(f)}(A ${op} B) \ne ${fn(f)} A ${op} ${fn(f)} B\).)` };
+                    }
+                    if (kind === 1) {                                             // tan(A ± B) with 45° and 30° or 60°: 2 ± √3
+                        const other = rng.pick([30, 60]), plus = rng.bool();
+                        let A = 45, B = other;
+                        if (rng.bool()) [A, B] = [B, A];
+                        if (!plus && A < B) [A, B] = [B, A];
+                        const ang = plus ? A + B : A - B, op = plus ? '+' : '-';
+                        const v = tan(ang), forms = [[2 + Math.sqrt(3), R`2 + \sqrt{3}`], [2 - Math.sqrt(3), R`2 - \sqrt{3}`], [-2 - Math.sqrt(3), R`-2 - \sqrt{3}`], [-2 + Math.sqrt(3), R`-2 + \sqrt{3}`]];
+                        const right = forms.find(([x]) => Math.abs(x - v) < 1e-9)[1];
+                        const wrongs = forms.map(([, t]) => t).filter(t => t !== right).concat([R`\dfrac{\sqrt{3} + 1}{2}`, R`1 + \sqrt{3}`]);
+                        const expand = R`\dfrac{\tan ${A}^\circ ${op} \tan ${B}^\circ}{1 ${plus ? '-' : '+'} \tan ${A}^\circ\tan ${B}^\circ} = \dfrac{${tA[A]} ${op} ${tA[B]}}{1 ${plus ? '-' : '+'} ${tA[A]}\cdot${tA[B]}}`;
+                        return { q: R`Use the formula for \(\tan(A ${op} B)\) to find the exact value of \(\tan(${A}^\circ ${op} ${B}^\circ) = \tan ${ang}^\circ\).`, ans: CA.mc(rng, mm(right), wrongs.slice(0, 4).map(mm)), sol: R`\(${expand}\); multiply top and bottom by the conjugate of the denominator and simplify to \(${right}\).` };
+                    }
+                    if (kind === 2) {                                             // 60° ± 30°: the formula must agree with the table
+                        const f = rng.pick(['sin', 'cos', 'tan']), plus = f === 'tan' ? false : rng.bool(), [A, B] = plus ? rng.pick([[60, 30], [30, 60], [45, 45]]) : [60, 30];
+                        const op = plus ? '+' : '-', ang = plus ? 90 : 30, sgn = plus ? 1 : -1;
+                        if (f === 'tan') {
+                            const right = R`\frac{\sqrt{3}}{3}`;
+                            return { q: R`Use the formula for \(\tan(A - B)\) to find the exact value of \(\tan(60^\circ - 30^\circ)\). Check that it agrees with \(\tan 30^\circ\) from the table.`, ans: CA.mc(rng, mm(right), [R`\sqrt{3}`, '1', R`\frac{\sqrt{3}}{2}`].map(mm)), sol: R`\(\dfrac{\tan 60^\circ - \tan 30^\circ}{1 + \tan 60^\circ\tan 30^\circ} = \dfrac{\sqrt3 - \tfrac{\sqrt3}{3}}{1 + 1} = \dfrac{2\sqrt3/3}{2} = ${right}\), which is indeed \(\tan 30^\circ\).` };
+                        }
+                        const v = f === 'sin' ? sin(A) * cos(B) + sgn * cos(A) * sin(B) : cos(A) * cos(B) - sgn * sin(A) * sin(B);
+                        const right = nice(v);
+                        const expand = f === 'sin' ? R`\sin ${A}^\circ\cos ${B}^\circ ${op} \cos ${A}^\circ\sin ${B}^\circ = ${sA[A]}\cdot${cA[B]} ${op} ${cA[A]}\cdot${sA[B]}`
+                            : R`\cos ${A}^\circ\cos ${B}^\circ ${plus ? '-' : '+'} \sin ${A}^\circ\sin ${B}^\circ = ${cA[A]}\cdot${cA[B]} ${plus ? '-' : '+'} ${sA[A]}\cdot${sA[B]}`;
+                        const wrongs = ['0', R`\frac{1}{2}`, R`\frac{\sqrt{3}}{2}`, '1', R`\frac{\sqrt{3}}{4}`, R`\frac{3}{4}`].filter(w => w !== right);
+                        return { q: R`Use an angle ${plus ? 'sum' : 'difference'} formula to find the exact value of \(${fn(f)}(${A}^\circ ${op} ${B}^\circ)\). Check that it agrees with \(${fn(f)} ${ang}^\circ\) from the table.`, ans: CA.mc(rng, mm(right), rng.shuffle(wrongs).slice(0, 3).map(mm)), sol: R`\(${expand} = ${right}\), which is indeed \(${fn(f)} ${ang}^\circ\).` };
+                    }
                     // sin / cos of A ± B where one angle is 45° and the other is 30° or 60°: the answer is (p√6 + q√2)/4.
                     const other = rng.pick([30, 60]), plus = rng.bool();
                     let A = 45, B = other;
@@ -322,7 +390,6 @@
                     for (const pp of [1, -1]) for (const qq of [1, -1]) if (Math.abs((pp * Math.sqrt(6) + qq * Math.sqrt(2)) / 4 - v) < 1e-9) { p = pp; q = qq; }
                     const form = (pp, qq) => mm(pp > 0 ? R`\dfrac{\sqrt{6} ${qq > 0 ? '+' : '-'} \sqrt{2}}{4}` : R`\dfrac{${qq > 0 ? '' : '-'}\sqrt{2} - \sqrt{6}}{4}`);
                     const right = form(p, q), wrongs = [form(p, -q), form(-p, -q), form(-p, q), mm(R`\dfrac{\sqrt{3} + 1}{2}`), mm(R`\dfrac{\sqrt{6} + \sqrt{2}}{2}`)];
-                    const sA = { 30: R`\tfrac12`, 45: R`\tfrac{\sqrt2}{2}`, 60: R`\tfrac{\sqrt3}{2}` }, cA = { 30: R`\tfrac{\sqrt3}{2}`, 45: R`\tfrac{\sqrt2}{2}`, 60: R`\tfrac12` };
                     const op = plus ? '+' : '-';
                     const expand = f === 'sin' ? R`\sin ${A}^\circ\cos ${B}^\circ ${op} \cos ${A}^\circ\sin ${B}^\circ = ${sA[A]}\cdot${cA[B]} ${op} ${cA[A]}\cdot${sA[B]}`
                         : R`\cos ${A}^\circ\cos ${B}^\circ ${plus ? '-' : '+'} \sin ${A}^\circ\sin ${B}^\circ = ${cA[A]}\cdot${cA[B]} ${plus ? '-' : '+'} ${sA[A]}\cdot${sA[B]}`;

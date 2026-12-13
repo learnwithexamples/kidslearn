@@ -35,5 +35,17 @@ LC.setCatalog([
   "title": "Matrices",
   "blurb": "Lists inside a list make a grid: read it, walk its rows and columns, turn it, flip it and look at a cell's neighbours.",
   "problems": 50
+ },
+ {
+  "id": 7,
+  "title": "Functions and Scope",
+  "blurb": "Split a program into small named functions, pass values in and get answers back, and learn where each variable lives.",
+  "problems": 50
+ },
+ {
+  "id": 8,
+  "title": "Debugging & A Board-Game Project",
+  "blurb": "Plan a program, read error messages, hunt bugs and test edge cases, then build a complete Four in a Row game, one function at a time.",
+  "problems": 50
  }
 ]);
