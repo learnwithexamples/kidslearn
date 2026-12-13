@@ -47,5 +47,11 @@ LC.setCatalog([
   "title": "Debugging & A Board-Game Project",
   "blurb": "Plan a program, read error messages, hunt bugs and test edge cases, then build a complete Four in a Row game, one function at a time.",
   "problems": 50
+ },
+ {
+  "id": 9,
+  "title": "Function Introduction",
+  "blurb": "Function syntax, arguments and return values, practised step by step: answer many queries with one function, pass lists and matrices in, and search with a checker.",
+  "problems": 50
  }
 ]);

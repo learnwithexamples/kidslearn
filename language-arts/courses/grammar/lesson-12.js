@@ -88,6 +88,92 @@
         return { right: build(m1, end), accept, bare: lowerKeepNames(`${p1} ${tag} ${p2}`) };
     }
 
+    // ── Direct → reported speech: [direct, reported (main form), other accepted forms, two wrong reports]
+    // "that" may be left out and "if" may be "whether": those variants are added automatically.
+    const REPORT = [
+        ['Sam said, "I am hungry."', 'Sam said that he was hungry.', [], ['Sam said that I was hungry.', 'Sam said that he is hungry?']],
+        ['Mia asked me, "Can you help me?"', 'Mia asked me if I could help her.', ['Mia asked if I could help her.'], ['Mia asked me if she could help me.', 'Mia asked me if could I help her?']],
+        ['The coach said, "We will practice tomorrow."', 'The coach said that we would practice the next day.', ['The coach said that we would practice the following day.'], ['The coach said that would we practice the next day?', 'The coach said that "we will practice tomorrow."']],
+        ['Ana said, "I like my new school."', 'Ana said that she liked her new school.', [], ['Ana said that I liked my new school.', 'Ana said that she liked my new school.']],
+        ['Leo asked, "Is the library open?"', 'Leo asked if the library was open.', [], ['Leo asked if was the library open?', 'Leo asked that the library is open?']],
+        ['Dad said, "I can fix the bike."', 'Dad said that he could fix the bike.', [], ['Dad said that I could fix the bike.', 'Dad said that he can fix the bike?']],
+        ['Grandma said, "I am baking bread today."', 'Grandma said that she was baking bread that day.', [], ['Grandma said that I was baking bread that day.', 'Grandma said that she was baking bread today?']],
+        ['Kim asked me, "Where is your coat?"', 'Kim asked me where my coat was.', ['Kim asked where my coat was.'], ['Kim asked me where was your coat?', 'Kim asked me where her coat was.']],
+        ['Omar said, "My dog is sick."', 'Omar said that his dog was sick.', [], ['Omar said that my dog was sick.', 'Omar said that "my dog is sick."']],
+        ['The teacher said, "The test will be easy."', 'The teacher said that the test would be easy.', [], ['The teacher said that "the test will be easy."', 'The teacher said that would the test be easy?']],
+        ['Raj asked me, "Do you have a pencil?"', 'Raj asked me if I had a pencil.', ['Raj asked if I had a pencil.'], ['Raj asked me if he had a pencil.', 'Raj asked me do you have a pencil.']],
+        ['Nina said, "I won the race."', 'Nina said that she had won the race.', ['Nina said that she won the race.'], ['Nina said that I had won the race.', 'Nina said that "I won the race."']],
+        ['Mom asked, "Who wants pancakes?"', 'Mom asked who wanted pancakes.', [], ['Mom asked who wanted pancakes?', 'Mom asked that who wants pancakes.']],
+        ['Ben said, "I can’t find my shoes."', 'Ben said that he couldn’t find his shoes.', ['Ben said that he could not find his shoes.'], ['Ben said that I couldn’t find my shoes.', 'Ben said that he couldn’t find my shoes.']],
+        ['The guide said, "We are going to see the whales."', 'The guide said that we were going to see the whales.', [], ['The guide said that "we are going to see the whales."', 'The guide said that I was going to see the whales.']],
+        ['Ms. Lee asked, "What time is it?"', 'Ms. Lee asked what time it was.', [], ['Ms. Lee asked what time is it?', 'Ms. Lee asked what time was it?']],
+        ['Theo said to me, "I will call you tomorrow."', 'Theo said that he would call me the next day.', ['Theo said that he would call me the following day.'], ['Theo said that I would call you the next day.', 'Theo said that he would call you tomorrow?']],
+        ['Lily asked, "Are we there yet?"', 'Lily asked if we were there yet.', [], ['Lily asked are we there yet?', 'Lily asked if were we there yet?']],
+        ['Coach Diaz told us, "You played well."', 'Coach Diaz told us that we had played well.', ['Coach Diaz told us that we played well.'], ['Coach Diaz told us that you played well.', 'Coach Diaz told us that "you played well."']],
+        ['Sofia said, "I have a new puppy."', 'Sofia said that she had a new puppy.', [], ['Sofia said that I had a new puppy.', 'Sofia said that "I have a new puppy."']],
+        ['Grandpa asked me, "Do you want to go fishing?"', 'Grandpa asked me if I wanted to go fishing.', ['Grandpa asked if I wanted to go fishing.'], ['Grandpa asked me if he wanted to go fishing.', 'Grandpa asked me do you want to go fishing.']],
+        ['Max said, "I am going to the park today."', 'Max said that he was going to the park that day.', [], ['Max said that I was going to the park that day.', 'Max said that "I am going to the park today."']],
+        ['Ava asked, "Where did I leave my hat?"', 'Ava asked where she had left her hat.', ['Ava asked where she left her hat.'], ['Ava asked where did she leave her hat?', 'Ava asked where I had left my hat.']],
+        ['The pilot said, "We will land soon."', 'The pilot said that we would land soon.', [], ['The pilot said that "we will land soon."', 'The pilot said that would we land soon?']],
+        ['Jamal said, "I don’t like spinach."', 'Jamal said that he didn’t like spinach.', ['Jamal said that he did not like spinach.'], ['Jamal said that I didn’t like spinach.', 'Jamal said that "I don’t like spinach."']],
+        ['Zoe asked me, "Can I borrow your ruler?"', 'Zoe asked me if she could borrow my ruler.', ['Zoe asked if she could borrow my ruler.'], ['Zoe asked me if I could borrow your ruler.', 'Zoe asked me can I borrow your ruler?']],
+        ['The doctor told me, "You need to rest."', 'The doctor told me that I needed to rest.', [], ['The doctor told me that you needed to rest.', 'The doctor told me that "you need to rest."']],
+        ['Dad asked, "Why is the door open?"', 'Dad asked why the door was open.', [], ['Dad asked why is the door open?', 'Dad asked why was the door open?']],
+    ];
+    const reportForms = e => {
+        const out = [];
+        for (const f of [e[1], ...e[2]]) {
+            out.push(f);
+            if (/ that /.test(f)) out.push(f.replace(/ that (?=(he|she|we|I|they|his|her|my|our|the)\b)/, ' '));
+            if (/ if /.test(f)) out.push(f.replace(' if ', ' whether '));
+        }
+        return [...new Set(out)];
+    };
+    const tagOf = d => d.split(', "')[0];
+    const quoteOf = d => d.slice(d.indexOf('"') + 1, d.lastIndexOf('"'));
+
+    // ── Speaker verbs: [line with ___, best verb, wrong verbs]
+    const TAGV = [
+        ['"Shh, the baby is sleeping," ___ Dad.', 'whispered', ['shouted', 'cheered']], ['"Fire! Everyone get out!" ___ the guard.', 'shouted', ['whispered', 'giggled']],
+        ['"What time is the game?" ___ Leo.', 'asked', ['answered', 'announced']], ['"It starts at four," Mia ___.', 'answered', ['asked', 'wondered']],
+        ['"Oh no, not more homework," ___ Max.', 'groaned', ['cheered', 'giggled']], ['"That tickles!" ___ the little girl.', 'giggled', ['groaned', 'warned']],
+        ['"Don’t touch the stove — it’s hot," Mom ___.', 'warned', ['giggled', 'wondered']], ['"Plants need sunlight to make food," the teacher ___.', 'explained', ['groaned', 'giggled']],
+        ['"I will clean my room, I promise," Kai ___.', 'promised', ['complained', 'asked']], ['"Where could my other sock be?" Ava ___.', 'wondered', ['announced', 'promised']],
+        ['"We won the championship!" ___ the team captain.', 'cheered', ['sighed', 'whispered']], ['"And bring a flashlight, too," Grandpa ___.', 'added', ['asked', 'giggled']],
+        ['"I really did eat the last cookie," Omar ___.', 'admitted', ['cheered', 'asked']], ['"The library will close early today," ___ the librarian.', 'announced', ['giggled', 'groaned']],
+        ['"I guess we have to wait another hour," Nina ___.', 'sighed', ['cheered', 'giggled']], ['"Leave me alone!" ___ my big brother.', 'snapped', ['whispered', 'promised']],
+        ['"Dinner’s ready, everyone!" Dad ___ from the kitchen.', 'called', ['whispered', 'admitted']], ['"You have to try it — it’s the best!" Sofia ___.', 'insisted', ['whispered', 'sighed']],
+        ['"Help! I’m stuck in the tree!" ___ the boy.', 'cried', ['whispered', 'explained']], ['"I don’t want to go," Raj ___ under his breath.', 'muttered', ['shouted', 'announced']],
+        ['"Did anyone see my keys?" Mom ___.', 'asked', ['replied', 'admitted']], ['"Yes, they are on the table," Ben ___.', 'replied', ['asked', 'wondered']],
+        ['"Be careful — the ice is thin!" the ranger ___.', 'warned', ['giggled', 'sighed']], ['"Our class trip is next Friday," Ms. Ortiz ___.', 'announced', ['muttered', 'giggled']],
+        ['"I’m sorry I broke your crayon," Theo ___.', 'apologized', ['cheered', 'snapped']], ['"Goal!" ___ the crowd.', 'roared', ['whispered', 'sighed']],
+        ['"First you fold the paper in half," Kim ___.', 'explained', ['groaned', 'cheered']], ['"Secret meeting in the tree house," Lily ___ to her friend.', 'whispered', ['announced', 'shouted']],
+        ['"Hooray, it’s a snow day!" ___ the twins.', 'cheered', ['sighed', 'muttered']],
+        ['"Quiet, please — the test has started," Mr. Ruiz ___.', 'whispered', ['shouted', 'cheered']], ['"Which way is the beach?" Eli ___.', 'asked', ['replied', 'admitted']],
+        ['"Turn left at the big rock," the guide ___.', 'replied', ['wondered', 'giggled']], ['"The puppy did it, not me," Leo ___ with a grin.', 'giggled', ['groaned', 'warned']],
+        ['"Stay away from the edge of the cliff!" Dad ___.', 'warned', ['giggled', 'sighed']], ['"Ugh, this backpack is so heavy," ___ Ana.', 'groaned', ['cheered', 'giggled']],
+        ['"I forgot my lunch again," Mia ___, shaking her head.', 'sighed', ['cheered', 'announced']], ['"I wonder what is inside the box," Omar ___.', 'wondered', ['shouted', 'replied']],
+        ['"Recess is over — line up!" ___ the teacher across the playground.', 'called', ['whispered', 'muttered']], ['"Okay, I took your pen," Kai ___.', 'admitted', ['cheered', 'asked']], ['"My legs are so tired," Jamal ___ as we climbed the last hill.', 'complained', ['cheered', 'giggled']],
+    ];
+
+    // ── New speaker, new paragraph: numbered sentences; which numbers start a new paragraph (after 1)?
+    const CONVO = [
+        [['"Are you ready to go?" asked Mom.', '"Almost," said Jo.', '"I just need my shoes."', '"Hurry, or we will be late," Mom said.'], [2, 4]],
+        [['"Look at that bird!" said Kai.', '"It’s a blue jay," Grandpa answered.', '"How can you tell?" asked Kai.', '"See the blue crest on its head?" said Grandpa.', '"Blue jays have one."'], [2, 3, 4]],
+        [['"Can I borrow a pencil?" asked Ava.', '"Sure," said Ben.', '"Here you go."', '"Thanks!" Ava said.', '"I’ll give it back after class."'], [2, 4]],
+        [['"What should we name the puppy?" asked Leo.', '"How about Biscuit?" said his sister.', '"He is the color of a biscuit."', '"I love it!" Leo said.'], [2, 4]],
+        [['"Look at all this rain," said Omar.', '"We can’t play outside," sighed Nina.', '"Let’s build a fort instead," said Omar.', '"Great idea!" Nina said.', '"I’ll get the blankets."'], [2, 3, 4]],
+        [['"Who finished the puzzle?" asked Dad.', '"I did," said Mia.', '"It took me all afternoon."', '"Nice work," Dad said.', '"Want to start a harder one?"'], [2, 4]],
+        [['"Is this seat taken?" asked the new girl.', '"No, you can sit here," said Raj.', '"My name is Raj."', '"I’m Lena," she said.', '"Thanks for letting me sit with you."'], [2, 4]],
+        [['"The bus is late," said Theo.', '"Maybe it’s stuck in traffic," Sofia answered.', '"Look, here it comes now!"', '"Finally!" Theo said.'], [2, 4]],
+        [['"Did you feed the fish?" Mom asked.', '"Yes," said Max.', '"I gave them a tiny pinch of food."', '"Good," Mom said.', '"Too much food can make them sick."'], [2, 4]],
+        [['"I can’t find my library book," said Jada.', '"Did you check under your bed?" asked her brother.', '"Not yet."', '"Then look there first," he said.'], [2, 3, 4]],
+        [['"Watch me do a cartwheel!" said Zoe.', '"Wow, that was perfect," said Coach Kim.', '"Now try one on the other side."', '"Okay!" said Zoe.'], [2, 4]],
+        [['"What’s for dinner?" asked Sam.', '"Tacos," Dad said.', '"Can you set the table?"', '"Sure," said Sam.', '"I’ll get the plates."'], [2, 4]],
+        [['"Let’s race to the oak tree," said Eli.', '"You’re on!" shouted Maya.', '"Ready, set, go!" Eli yelled.', '"Wait for me!" called Maya.'], [2, 3, 4]],
+        [['"Excuse me, where is the science museum?" asked the tourist.', '"Go two blocks north," said the police officer.', '"It’s the big building with the dinosaur out front."', '"Thank you so much!" said the tourist.'], [2, 4]],
+    ];
+
     // ── Colon, semicolon or comma? [sentence with ___, mark, why]
     const MARKS = ['colon ( : )', 'semicolon ( ; )', 'comma ( , )'];
     const CSC = [
@@ -141,6 +227,13 @@
         ['Love___ <i>(the closing of a letter)</i>', 2, 'A letter closing ends with a comma.'],
         ['Because it was raining___ we stayed inside.', 2, 'A comma follows an introductory clause.'],
         ['The lights went out___ so we lit candles.', 2, 'A comma goes before <i>so</i> when it joins two sentences.'],
+        ['We visited Austin, Texas___ Tulsa, Oklahoma; and Denver, Colorado.', 1, 'The items in this list already have commas inside them, so semicolons separate the items.'],
+        ['The winners came from Reno, Nevada; Boise, Idaho___ and Salem, Oregon.', 1, 'The items already contain commas (city, state), so semicolons separate the items.'],
+        ['The club has three leaders: Ana, the president___ Leo, the treasurer; and Kim, the secretary.', 1, 'Each item already has a comma inside it, so semicolons separate the items.'],
+        ['Our book report was titled <i>Volcanoes___ Mountains of Fire</i>.', 0, 'A colon separates a title from its subtitle.'],
+        ['Mix the paint in a ratio of 2___1, two cups of blue to one cup of white.', 0, 'A colon separates the numbers in a ratio.'],
+        ['There was only one thing left to do___ run!', 0, 'A colon after a complete sentence can introduce an explanation or a single item.'],
+        ['I finally knew why the dog was barking___ a squirrel was on the porch.', 0, 'A colon after a complete sentence can introduce an explanation.'],
     ];
 
     // ── Colons to add: times, lists, business greetings ──
@@ -239,6 +332,10 @@
         ['Last week we ___ a name for our puppy.', 'chose', ['choose']], ['Which game will you ___ today?', 'choose', ['chose']],
         ['You ___ seen the look on his face!', 'should have', ['should of']], ['I ___ helped if you had asked.', 'would have', ['would of']],
         ['We have ___ apples than oranges.', 'fewer', ['less']], ['There is ___ snow this winter than last winter.', 'less', ['fewer']],
+        ['Can you give me some ___ about my science project?', 'advice', ['advise']], ['I ___ you to wear a helmet.', 'advise', ['advice']],
+        ['Grandma always gives good ___.', 'advice', ['advise']], ['The coach will ___ us on how to practice.', 'advise', ['advice']],
+        ['Put your dirty ___ in the laundry basket.', 'clothes', ['cloth']], ['Wipe the table with a damp ___.', 'cloth', ['clothes']],
+        ['We packed warm ___ for the camping trip.', 'clothes', ['cloth']], ['The flag is made of red and white ___.', 'cloth', ['clothes']],
     ];
     const WHYW = {
         to: '<i>to</i> shows direction or goes with a verb (to go)', too: '<i>too</i> means "also" or "more than enough"', two: '<i>two</i> is the number 2',
@@ -265,6 +362,8 @@
         sun: 'the <i>sun</i> is the star that lights the sky', son: 'a <i>son</i> is someone’s boy child',
         piece: 'a <i>piece</i> is a part of something (a <b>pie</b>ce of <b>pie</b>)', peace: '<i>peace</i> means calm, with no fighting',
         pair: 'a <i>pair</i> is a set of two', pear: 'a <i>pear</i> is a fruit (you <b>ea</b>t a p<b>ea</b>r)',
+        advice: '<i>advice</i> (ends with an s sound) is a noun: a helpful suggestion', advise: '<i>advise</i> (ends with a z sound) is the verb: to give advice',
+        cloth: '<i>cloth</i> is fabric, or a piece of it', clothes: '<i>clothes</i> are the things you wear',
         principal: 'the <i>principal</i> is your pal who runs the school', principle: 'a <i>principle</i> is a rule or belief',
     };
     const whyOf = w => WHYW[w.toLowerCase()] || WHYW[w];
@@ -350,6 +449,7 @@
             'Punctuate dialogue: quotation marks around exact words, a capital to start the quote, and commas, periods, ? and ! <b>inside</b> the closing marks.',
             'Punctuate interrupted quotations and tell direct quotations from indirect ones.',
             'Use a <b>colon</b> for times, lists and business greetings, and a <b>semicolon</b> to join two related sentences (also before <i>however</i> and <i>therefore</i>).',
+            'Turn a direct quotation into reported speech (and back), and start a new paragraph for each new speaker.',
             'Choose correctly between look-alike words: <i>its/it’s, their/there/they’re, who’s/whose, than/then, affect/effect, accept/except, lose/loose</i> and more.',
         ],
         reminder: '"Exact words," said Mom. Mom said, "Exact words." "Are you ready?" asked Kim. Colon: 7:30, a list after a full sentence, Dear Sir: · Semicolon: It rained; however, we played. its = belonging to it; it’s = it is.',
@@ -387,7 +487,22 @@
                     someone said — often with <i>that, if</i> or <i>whether</i> — and gets <b>no</b> quotation marks.</p>
                     <div class="la-cols"><div><h4>Direct ✔ "  "</h4><p>Mom said, "Dinner is ready."<br>Zoe asked, "Are you coming?"</p></div>
                     <div><h4>Indirect — no marks</h4><p>Mom said <b>that</b> dinner was ready.<br>Zoe asked <b>if</b> we were coming.</p></div></div>
-                    <div class="la-tip"><b>Use strong speaker verbs</b> instead of <i>said</i> every time: asked, whispered, shouted, explained, answered, called, groaned.</div>`,
+                    <div class="la-tip"><b>Use strong speaker verbs</b> instead of <i>said</i> every time. Each one tells HOW the words were said:</div>
+                    <div class="la-chips"><span>whispered</span><span>shouted</span><span>replied</span><span>asked</span><span>answered</span><span>muttered</span><span>called</span><span>groaned</span><span>giggled</span><span>warned</span><span>explained</span><span>promised</span><span>wondered</span><span>cried</span><span>added</span><span>insisted</span><span>admitted</span><span>announced</span><span>sighed</span><span>snapped</span></div>
+                    <p><b>A quotation inside a quotation</b> uses <b>single</b> marks: "Did she say <b>'</b>wait here<b>'</b> or <b>'</b>come along<b>'</b>?" asked Ben.</p>`,
+            },
+            {
+                h: 'Reporting speech: from direct to indirect',
+                html: `<p>To turn a <b>direct</b> quotation into <b>reported</b> (indirect) speech, you retell it in your own words. Follow the steps:</p>
+                    <table><tr><th>Step</th><th>Direct</th><th>Reported</th></tr>
+                    <tr><td>1. Drop the quotation marks; add <b>that</b> (or <b>if/whether</b> for a yes/no question, or keep the question word).</td><td>Leo asked, "Is the library open?"</td><td>Leo asked <b>if</b> the library was open.</td></tr>
+                    <tr><td>2. Change the <b>pronouns</b> to fit who is telling.</td><td>Sam said, "<b>I</b> am hungry."</td><td>Sam said that <b>he</b> was hungry.</td></tr>
+                    <tr><td>3. Move the verb <b>back one step</b> in time: is/am → was, are → were, will → would, can → could, like → liked.</td><td>The coach said, "We <b>will</b> practice."</td><td>The coach said that we <b>would</b> practice.</td></tr>
+                    <tr><td>4. Change <b>time words</b>: today → that day, tomorrow → the next day.</td><td>"…practice <b>tomorrow</b>."</td><td>…practice <b>the next day</b>.</td></tr>
+                    <tr><td>5. A reported question uses <b>statement order</b> and ends with a <b>period</b>.</td><td>Ms. Lee asked, "What time <b>is it</b>?"</td><td>Ms. Lee asked what time <b>it was</b>.</td></tr></table>
+                    <div class="la-warn"><b>Common mistakes:</b> keeping the question mark (<s>Mia asked if I could help her?</s>), keeping question order (<s>Leo asked if was the library open</s>),
+                    or keeping quotation marks with <i>that</i> (<s>Sam said that "I am hungry."</s>).</div>
+                    <div class="la-tip"><b>Going the other way?</b> To turn a report into dialogue, give the speaker back their own words: <i>Sam said that he was hungry</i> → Sam said, "I am hungry."</div>`,
             },
             {
                 h: 'Colons',
@@ -395,7 +510,9 @@
                     <table><tr><th>Use</th><th>Example</th></tr>
                     <tr><td>Between hours and minutes</td><td>The movie starts at 7<b>:</b>30.</td></tr>
                     <tr><td>After a <b>complete sentence</b> that introduces a list</td><td>Bring three things<b>:</b> a towel, sunscreen, and a hat.</td></tr>
-                    <tr><td>After the greeting of a <b>business</b> letter</td><td>Dear Mayor Brooks<b>:</b> (a friendly letter uses a comma: Dear Grandma,)</td></tr></table>
+                    <tr><td>After the greeting of a <b>business</b> letter</td><td>Dear Mayor Brooks<b>:</b> (a friendly letter uses a comma: Dear Grandma,)</td></tr>
+                    <tr><td>After a complete sentence, before an <b>explanation</b></td><td>There was only one thing to do<b>:</b> run!</td></tr>
+                    <tr><td>Between a <b>title and subtitle</b>, and in <b>ratios</b></td><td><i>Volcanoes<b>:</b> Mountains of Fire</i> · mix 2<b>:</b>1</td></tr></table>
                     <div class="la-warn"><b>No colon after a verb or a preposition.</b> "My favorite colors are<s>:</s> red, blue, and green." ✘ — "My favorite colors are" is not a complete
                     sentence, so no colon. Write: "My favorite colors are red, blue, and green." Or: "I have three favorite colors<b>:</b> red, blue, and green."</div>
                     <div class="la-tip"><b>Colon test:</b> cover everything after the colon. Is what is left a complete sentence? Then the colon may stay.</div>`,
@@ -408,6 +525,8 @@
                     <p>Use a semicolon before connecting words like <i>however, therefore, instead, otherwise, meanwhile</i> — and put a <b>comma after</b> them:</p>
                     <div class="la-rule">sentence <b>;</b> however <b>,</b> sentence</div>
                     <ul><li>The rain stopped<b>; however,</b> the field was still muddy. (contrast)</li><li>I studied hard<b>; therefore,</b> I passed. (result)</li></ul>
+                    <p><b>Semicolons in a big list.</b> When the items in a list already have commas inside them, use semicolons between the items so the reader can tell them apart:
+                    "We visited Austin, Texas<b>;</b> Tulsa, Oklahoma<b>;</b> and Denver, Colorado."</p>
                     <div class="la-warn"><b>A comma is not enough!</b> "The rain stopped, however the field was muddy." is a comma splice (Step 10). Use the semicolon.
                     And after a semicolon, keep going in <b>lowercase</b> (unless the word is <i>I</i> or a name).</div>`,
             },
@@ -434,7 +553,11 @@
                     <tr><td>quiet / quite</td><td>quiet = silent; quite = very</td><td>Be <b>quiet</b>. <b>Quite</b> easy.</td></tr>
                     <tr><td>desert / dessert</td><td>de<b>ss</b>ert has two s’s — you want seconds!</td><td>ice cream for <b>dessert</b>; a dry <b>desert</b></td></tr>
                     <tr><td>past / passed</td><td>passed is a verb (past of pass); past = earlier or beyond</td><td>She <b>passed</b> the test. We drove <b>past</b> it.</td></tr>
-                    <tr><td>fewer / less</td><td>fewer for things you can count; less for amounts</td><td><b>fewer</b> cookies; <b>less</b> milk</td></tr></table>
+                    <tr><td>fewer / less</td><td>fewer for things you can count; less for amounts</td><td><b>fewer</b> cookies; <b>less</b> milk</td></tr>
+                    <tr><td>advice / advise</td><td>advi<b>c</b>e (s sound) is the noun; advi<b>s</b>e (z sound) is the verb</td><td>good <b>advice</b>; I <b>advise</b> you to rest.</td></tr>
+                    <tr><td>breath / breathe</td><td>breath (short e) is the noun; breath<b>e</b> (long e) is the verb</td><td>Take a deep <b>breath</b>. Fish <b>breathe</b> with gills.</td></tr>
+                    <tr><td>cloth / clothes</td><td>cloth = fabric; clothes = what you wear</td><td>a soft <b>cloth</b>; clean <b>clothes</b></td></tr>
+                    <tr><td>choose / chose</td><td>choose (rhymes with shoes) = now; chose (rhymes with nose) = past</td><td><b>Choose</b> one. Yesterday I <b>chose</b> red.</td></tr></table>
                     <div class="la-warn"><b>Never write</b> "could of," "should of," "would of" — it is <b>could have</b> (could’ve). And "alot" is not a word: <b>a lot</b>.</div>`,
             },
             {
@@ -449,8 +572,8 @@
             },
         ],
         summary: [
-            { topic: 'Dialogue', points: ['"Exact words," said Mom. / Mom said, "Exact words."', 'Punctuation inside the closing marks', 'Split quote: lowercase if the sentence continues'] },
-            { topic: 'Colons', points: ['Times: 7:30', 'After a complete sentence before a list', 'Business greeting: Dear Ms. Lee:'] },
+            { topic: 'Dialogue', points: ['"Exact words," said Mom. / Mom said, "Exact words."', 'Punctuation inside the closing marks', 'Split quote: lowercase if the sentence continues', 'New speaker → new paragraph', 'Reported: Sam said that he was hungry. (no marks, pronoun and tense shift)'] },
+            { topic: 'Colons', points: ['Times: 7:30', 'After a complete sentence before a list or an explanation', 'Business greeting: Dear Ms. Lee:', 'Never right after a verb: are red, blue…'] },
             { topic: 'Semicolons', points: ['Join two complete, related sentences', '; however, / ; therefore,', 'Not with a FANBOYS word'] },
             { topic: 'Confused words', points: ['its/it’s, your/you’re, their/there/they’re', 'whose/who’s, than/then, affect/effect, accept/except', 'could have (never could of), a lot'] },
         ],
@@ -460,6 +583,8 @@
             { title: 'A split quote', q: 'Punctuate: <i>i think said Ben that we are lost</i>', steps: ['Put the parts together: "I think that we are lost" — one sentence.', 'Close the first part with a comma, then the tag, then another comma.', 'The second part continues the sentence, so <i>that</i> stays lowercase.'], answer: '<b>"I think," said Ben, "that we are lost."</b>' },
             { title: 'Colon or not?', q: 'Which needs a colon? (a) <i>Bring three things a towel, sunscreen, and a hat.</i> (b) <i>My favorite colors are red, blue, and green.</i>', steps: ['Cover the list in (a): "Bring three things" is a complete sentence → colon OK.', 'Cover the list in (b): "My favorite colors are" is not complete → no colon.', 'A colon never comes right after a verb like <i>are</i>.'], answer: '(a) <b>Bring three things: a towel, sunscreen, and a hat.</b>' },
             { title: 'Semicolon with however', q: 'Join with a semicolon and <b>however</b>: "The rain stopped. The field was still muddy."', steps: ['Both parts are complete sentences that contrast.', 'Put a semicolon after the first part, then <i>however</i>.', 'Put a comma after <i>however</i>; keep <i>the</i> lowercase.'], answer: '<b>The rain stopped; however, the field was still muddy.</b>' },
+            { title: 'Direct to reported', q: 'Rewrite as reported speech: <i>Mia asked me, "Can you help me?"</i>', steps: ['It is a yes/no question, so use <b>if</b> and drop the quotation marks.', 'Pronouns: "you" is me (the listener) → <b>I</b>; "me" is Mia → <b>her</b>.', 'Move the verb back: can → <b>could</b>. Use statement order and end with a period.'], answer: '<b>Mia asked me if I could help her.</b>' },
+            { title: 'Semicolons in a big list', q: 'Punctuate: <i>The winners came from Reno Nevada Boise Idaho and Salem Oregon.</i>', steps: ['Each item is a city and a state, which already needs a comma: Reno, Nevada.', 'With commas inside the items, separate the items with semicolons.', 'Keep a semicolon before the last <i>and</i> too.'], answer: '<b>The winners came from Reno, Nevada; Boise, Idaho; and Salem, Oregon.</b>' },
             { title: 'Confused words', q: 'Choose: "(Who’s / Whose) jacket is this?"', steps: ['Try "who is": "Who is jacket is this?" — makes no sense.', 'The sentence asks who <i>owns</i> the jacket.', 'Ownership → <i>whose</i> (no apostrophe).'], answer: '<b>Whose</b>' },
             { title: 'Correct the sentence', q: 'Fix: <i>whose ready for lunch asked Ana</i> (5 mistakes)', steps: ['"whose" here means "who is" → <i>Who’s</i>, with a capital (start of the quote).', 'It is a question: ? inside the quotation marks.', 'Quotation marks around the exact words; capital <i>Ana</i>; period at the end.'], answer: '<b>"Who’s ready for lunch?" asked Ana.</b>' },
         ],
@@ -509,6 +634,20 @@
                         q: s.replace('___', LA.blank), ans: LA.mc(rng, right, wrong, { inline: true }),
                         hint: /’/.test(right + wrong.join('')) ? 'Try reading the word with an apostrophe as two words (it is, you are, they are). Does that make sense here?' : 'The words sound the same. Which meaning fits this sentence?',
                         sol: `<b>${right}</b>: ${whyOf(right)}.`,
+                    };
+                },
+            },
+            {
+                id: 'tag-verb', name: 'Strong speaker verbs', level: 1,
+                directions: 'Choose the speaker verb that fits each line best.',
+                gen(rng) {
+                    const e = rng.pick(TAGV);
+                    const [line, right, wrong] = e;
+                    return {
+                        topic: 'tv-' + TAGV.indexOf(e),
+                        q: line.replace('___', LA.blank), ans: LA.mc(rng, right, wrong, { inline: true }),
+                        hint: 'Read the words in quotation marks. Are they loud or soft? A question or an answer? Happy, tired, or a warning?',
+                        sol: `<b>${right}</b> fits how these words would be said. A strong speaker verb shows the reader <i>how</i> someone spoke.`,
                     };
                 },
             },
@@ -572,6 +711,32 @@
                 },
             },
             {
+                id: 'report-choose', name: 'Reported speech', level: 2,
+                directions: 'Circle the letter of the correct answer.',
+                gen(rng) {
+                    const e = rng.pick(REPORT);
+                    const [d, r, , wrongs] = e;
+                    const topic = 'rep-' + REPORT.indexOf(e);
+                    if (rng.bool()) {
+                        return {
+                            topic, q: `Which sentence correctly reports what was said? <b>${d}</b>`,
+                            ans: LA.mc(rng, r, wrongs, { exact: true }),
+                            hint: 'Reported speech has no quotation marks, ends with a period, uses he/she/I for the right person, and moves the verb back in time (is → was, will → would, can → could).',
+                            sol: `<b>${r}</b> No quotation marks; the pronouns change to fit the reporter; the verb moves back in time; a reported question ends with a period and uses statement order.`,
+                        };
+                    }
+                    const tag = tagOf(d), quote = quoteOf(d);
+                    const w1 = d.replace(', "', ' "'), w2 = d.replace(/([.?!])"$/, '"$1');
+                    const w3 = `${tag}, "${r.slice(tag.length + 1).replace(/^(that|if|whether) /, '').replace(/^./, c => c.toUpperCase())}"`;
+                    return {
+                        topic, q: `Which line of dialogue matches this report? <i>${r}</i>`,
+                        ans: LA.mc(rng, d, [w1, w2, w3], { exact: true }),
+                        hint: 'The speaker’s exact words use I/we/you as the speaker would say them, in present time, with a comma after the tag and the end mark inside the closing quotation mark.',
+                        sol: `<b>${d}</b> Turn the report back into the speaker’s own words (I, we, you), in present time; a comma follows the tag, and the end mark goes inside the quotation marks.`,
+                    };
+                },
+            },
+            {
                 id: 'colon-use', name: 'Add a colon', level: 2,
                 directions: 'Rewrite each item, adding a colon where it belongs.',
                 gen(rng) {
@@ -631,6 +796,35 @@
                 },
             },
             {
+                id: 'report-write', name: 'Write it as reported speech', level: 3,
+                directions: 'Rewrite each quotation as reported speech: no quotation marks; use that (or if for a yes/no question, or the question word); change the pronouns; move the verb back one step in time (is → was, will → would, can → could, am → was); change today → that day and tomorrow → the next day; end with a period.',
+                gen(rng) {
+                    const e = rng.pick(REPORT);
+                    const forms = reportForms(e);
+                    return {
+                        topic: 'rep-' + REPORT.indexOf(e),
+                        q: e[0], ans: LA.rewrite(e[1], forms),
+                        hint: /\?"$/.test(e[0]) ? 'It is a question. Use if (yes/no question) or keep the question word — then put the words in statement order and end with a period.' : 'Start with the speaker and said that… Who is “I” in the quote? Change the pronoun, then move the verb back in time.',
+                        sol: `<b>${e[1]}</b> ${forms.length > 1 ? `(Also right: ${forms.slice(1, 3).map(f => `<i>${f}</i>`).join(' · ')})` : ''}`,
+                    };
+                },
+            },
+            {
+                id: 'new-paragraph', name: 'New speaker, new paragraph', level: 3,
+                directions: 'This conversation is written as one paragraph. Which sentences should START a new paragraph? Write their numbers in order (do not count sentence 1).',
+                gen(rng) {
+                    const e = rng.pick(CONVO);
+                    const [lines, starts] = e;
+                    return {
+                        topic: 'cv-' + CONVO.indexOf(e),
+                        q: lines.map((l, i) => `<b>(${i + 1})</b> ${l}`).join(' '),
+                        ans: LA.seq(starts.map(String)),
+                        hint: 'Start a new paragraph each time a DIFFERENT person begins to speak. A second sentence by the same speaker stays in the same paragraph.',
+                        sol: `New paragraphs begin at sentences <b>${starts.join(', ')}</b> — each time the speaker changes. ${lines.length > starts.length + 1 ? 'The other sentences continue what the same speaker (or the narrator) was saying.' : ''}`,
+                    };
+                },
+            },
+            {
                 id: 'confused-fix', name: 'Fix the confused word', level: 3,
                 directions: 'One word in each sentence is wrong. Write the correct word.',
                 gen(rng) {
@@ -671,9 +865,9 @@
             },
         ],
         assignment: [
-            ['direct-indirect', 4], ['colon-semi-choose', 4], ['homophones', 6],
-            ['quote-choose', 3], ['quote-punct', 6], ['confused', 6], ['colon-use', 3], ['semicolon-join', 3],
-            ['split-quote', 3], ['confused-fix', 4], ['dlr-edit', 4], ['write-dialogue', 1],
+            ['direct-indirect', 3], ['colon-semi-choose', 3], ['homophones', 4], ['tag-verb', 3],
+            ['quote-choose', 3], ['quote-punct', 5], ['confused', 5], ['report-choose', 3], ['colon-use', 3], ['semicolon-join', 3],
+            ['split-quote', 3], ['report-write', 2], ['new-paragraph', 1], ['confused-fix', 4], ['dlr-edit', 4], ['write-dialogue', 1],
         ],
     });
 })();

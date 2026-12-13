@@ -168,6 +168,7 @@
         ['Our cat sleeps {for the majority of} the day.', ['most of', 'for most of'], ['none of', 'one hour of']],
         ['The plant grew {at a rapid rate}.', ['quickly', 'fast', 'rapidly'], ['slowly', 'sideways']],
         ['Jada spoke {in a loud voice}.', ['loudly'], ['softly', 'slowly']],
+        ['{It is my opinion that} our town needs a skate park.', ['I think', 'I believe', 'I feel', 'I think that', 'I believe that'], ['I doubt', 'Nobody thinks']],
     ];
     const wordyParts = e => { const m = e[0].match(/^(.*)\{(.+)\}(.*)$/); return { pre: m[1], phrase: m[2], post: m[3] }; };
     const fitCase = (w, pre) => (pre === '' ? cap(w) : w);
@@ -226,6 +227,12 @@
         ['We gathered together in the gym.', 'together', 'We gathered in the gym.', [], ['gathered', 'in the gym']],
         ['The sky was clear and cloudless.', 'and cloudless', 'The sky was clear.', ['The sky was cloudless.'], ['sky', 'clear']],
         ['Mix the red and blue paint together until it turns purple.', 'together', 'Mix the red and blue paint until it turns purple.', [], ['red and blue', 'purple']],
+        ['The two rivers join together near the bridge.', 'together', 'The two rivers join near the bridge.', [], ['rivers', 'near the bridge']],
+        ['The party was an unexpected surprise.', 'unexpected', 'The party was a surprise.', [], ['party', 'surprise']],
+        ['The bus leaves at 8 a.m. in the morning.', 'in the morning', 'The bus leaves at 8 a.m.', ['The bus leaves at 8:00 a.m.', 'The bus leaves at 8 A.M.', 'The bus leaves at 8 am.'], ['bus', 'leaves']],
+        ['The water in the lake was very freezing.', 'very', 'The water in the lake was freezing.', [], ['water', 'lake']],
+        ['The blue whale is extremely enormous.', 'extremely', 'The blue whale is enormous.', [], ['blue whale', 'enormous']],
+        ['We gave a brief summary of the book.', 'brief', 'We gave a summary of the book.', [], ['summary', 'book']],
     ];
 
     // ── Choppy paragraphs and smooth revisions ──
@@ -301,6 +308,179 @@
         ['the night sky', 'Last night, Dad and I lay on a blanket in the backyard. Above us, thousands of stars glittered. A shooting star streaked across the sky. If you looked closely, you could see the cloudy band of the Milky Way. We made wishes. Neither of us wanted to go inside.'],
     ];
 
+    // ── Change the kind of sentence. [statement, kind, first word, answer, other accepted versions] ──
+    // q = question, x = exclamation, c = command. The first word pins the answer down.
+    const TYPES = [
+        ['The snow will close the roads.', 'q', 'Will', 'Will the snow close the roads?'],
+        ['You can hear the ocean from here.', 'q', 'Can', 'Can you hear the ocean from here?'],
+        ['The library is open on Sundays.', 'q', 'Is', 'Is the library open on Sundays?'],
+        ['Owls can see in the dark.', 'q', 'Can', 'Can owls see in the dark?'],
+        ['The bus is late again.', 'q', 'Is', 'Is the bus late again?'],
+        ['Our team will win the trophy.', 'q', 'Will', 'Will our team win the trophy?'],
+        ['The puppies are ready for new homes.', 'q', 'Are', 'Are the puppies ready for new homes?'],
+        ['The volcano is still active.', 'q', 'Is', 'Is the volcano still active?'],
+        ['Penguins can swim faster than people.', 'q', 'Can', 'Can penguins swim faster than people?'],
+        ['The cookies are done.', 'q', 'Are', 'Are the cookies done?'],
+        ['We should bring umbrellas.', 'q', 'Should', 'Should we bring umbrellas?'],
+        ['The river has frozen solid.', 'q', 'Has', 'Has the river frozen solid?'],
+        ['This old map was drawn by a pirate.', 'q', 'Was', 'Was this old map drawn by a pirate?'],
+        ['The museum will be crowded on Saturday.', 'q', 'Will', 'Will the museum be crowded on Saturday?'],
+        ['The baby birds are hungry.', 'q', 'Are', 'Are the baby birds hungry?'],
+        ['It is exciting to be snowed in.', 'x', 'How', 'How exciting it is to be snowed in!', ['How exciting to be snowed in!']],
+        ['The sunset is beautiful.', 'x', 'How', 'How beautiful the sunset is!'],
+        ['That was a huge wave.', 'x', 'What', 'What a huge wave that was!', ['What a huge wave!']],
+        ['The cheetah runs fast.', 'x', 'How', 'How fast the cheetah runs!'],
+        ['This is a tall tower.', 'x', 'What', 'What a tall tower this is!', ['What a tall tower!']],
+        ['The kitten is tiny.', 'x', 'How', 'How tiny the kitten is!'],
+        ['It was a long day.', 'x', 'What', 'What a long day it was!', ['What a long day!']],
+        ['The crowd was loud.', 'x', 'How', 'How loud the crowd was!'],
+        ['That is a clever idea.', 'x', 'What', 'What a clever idea that is!', ['What a clever idea!']],
+        ['The water is cold.', 'x', 'How', 'How cold the water is!'],
+        ['Those are enormous pumpkins.', 'x', 'What', 'What enormous pumpkins those are!', ['What enormous pumpkins!']],
+        ['The stars are bright tonight.', 'x', 'How', 'How bright the stars are tonight!'],
+        ['That was a close race.', 'x', 'What', 'What a close race that was!', ['What a close race!']],
+        ['You could look for the sled.', 'c', 'Look', 'Look for the sled.'],
+        ['You should wear a helmet.', 'c', 'Wear', 'Wear a helmet.'],
+        ['You need to close the gate.', 'c', 'Close', 'Close the gate.'],
+        ['You should try the mango salsa.', 'c', 'Try', 'Try the mango salsa.'],
+        ['You need to water the plants every morning.', 'c', 'Water', 'Water the plants every morning.'],
+        ['You should listen to the waves.', 'c', 'Listen', 'Listen to the waves.'],
+        ['You can put your boots by the door.', 'c', 'Put', 'Put your boots by the door.'],
+        ['You should hold the kite string tightly.', 'c', 'Hold', 'Hold the kite string tightly.'],
+        ['You need to stir the soup slowly.', 'c', 'Stir', 'Stir the soup slowly.'],
+        ['You should look up at the stars tonight.', 'c', 'Look', 'Look up at the stars tonight.'],
+        ['You must keep your hands inside the car.', 'c', 'Keep', 'Keep your hands inside the car.'],
+        ['You should taste this soup.', 'c', 'Taste', 'Taste this soup.'],
+    ];
+    const TYPE_ASK = { q: 'a <b>question</b>', x: 'an <b>exclamation</b>', c: 'a <b>command</b>' };
+
+    // ── Fresh joining words. [sentence with ___, right word, two wrong words] ──
+    const CONNECT = [
+        ['We kept playing ___ it started to drizzle.', 'although', ['because', 'unless']],
+        ['You cannot go on the trip ___ a parent signs the form.', 'unless', ['because', 'although']],
+        ['Call me ___ you get home.', 'as soon as', ['although', 'unless']],
+        ['The library was quiet. ___, the gym was full of noise.', 'However', ['Since', 'Unless']],
+        ['___ it was my birthday, Dad made pancakes.', 'Since', ['Unless', 'However']],
+        ['Maya read her book ___ she waited for the bus.', 'while', ['unless', 'however']],
+        ['The plants will die ___ someone waters them.', 'unless', ['since', 'as soon as']],
+        ['Leo is the shortest player. ___, he scores the most points.', 'However', ['Since', 'Unless']],
+        ['___ the bell rang, everyone grabbed their coats.', 'As soon as', ['Unless', 'Although']],
+        ['The baby kept sleeping ___ the thunder boomed outside.', 'although', ['because', 'unless']],
+        ['We will start the movie ___ the popcorn is ready.', 'as soon as', ['although', 'unless']],
+        ['___ we have no milk, I will make toast instead of cereal.', 'Since', ['Unless', 'Although']],
+        ['Ava painted the fence ___ her brother washed the car.', 'while', ['unless', 'however']],
+        ['Penguins are birds. ___, they cannot fly.', 'However', ['Since', 'Unless']],
+        ['The game will go on ___ it starts to thunder.', 'unless', ['since', 'because']],
+        ['___ it was freezing outside, Kai wore shorts.', 'Although', ['Since', 'As soon as']],
+        ['Grandpa hums ___ he cooks.', 'while', ['unless', 'so']],
+        ['___ you finish your homework, you can play outside.', 'As soon as', ['Although', 'Unless']],
+        ['The road was icy. ___, the bus arrived on time.', 'However', ['Since', 'Unless']],
+        ['We can\'t swim ___ the lifeguard is here.', 'unless', ['since', 'although']],
+        ['___ owls hunt at night, they sleep during the day.', 'Since', ['Although', 'Unless']],
+        ['Nora practiced every day ___ she wanted to win the spelling bee.', 'since', ['although', 'unless']],
+        ['The cat came out from under the bed ___ the visitors left.', 'as soon as', ['although', 'unless']],
+        ['Dad whistled ___ he washed the dishes.', 'while', ['unless', 'however']],
+        ['I love summer. ___, I do not like mosquitoes.', 'However', ['Since', 'Unless']],
+        ['___ the store was closed, we went home.', 'Since', ['Unless', 'Although']],
+        ['The fireworks will start ___ it gets dark.', 'as soon as', ['although', 'unless']],
+        ['You will miss the bus ___ you hurry.', 'unless', ['since', 'while']],
+        ['___ the test was hard, Rosa finished early.', 'Although', ['Since', 'Unless']],
+        ['Bats sleep ___ the sun is up.', 'while', ['unless', 'so']],
+        ['Snakes have no legs. ___, they can move very quickly.', 'However', ['Since', 'Unless']],
+        ['___ it was raining, we had recess in the gym.', 'Since', ['Although', 'Unless']],
+        ['The dough will not rise ___ you add yeast.', 'unless', ['since', 'while']],
+        ['Jada smiled bravely ___ her knee hurt.', 'although', ['unless', 'so']],
+        ['The puppy fell asleep ___ his head touched the pillow.', 'as soon as', ['although', 'unless']],
+        ['The phone rang ___ we were eating dinner.', 'while', ['unless', 'so']],
+        ['My brother is younger than me. ___, he is taller.', 'However', ['Since', 'Unless']],
+        ['___ you bring a jacket, you will be cold.', 'Unless', ['Since', 'As soon as']],
+        ['The crowd cheered ___ the runner crossed the finish line.', 'as soon as', ['unless', 'although']],
+        ['___ the river was calm, we took the canoe out.', 'Since', ['Unless', 'Although']],
+        ['Our garden grew well. ___, the rabbits ate half the lettuce.', 'However', ['Since', 'Unless']],
+        ['The cookies will burn ___ you take them out now.', 'unless', ['since', 'while']],
+        ['Mom listened to music ___ she jogged.', 'while', ['unless', 'so']],
+        ['___ the hike was long, nobody complained.', 'Although', ['Since', 'Unless']],
+    ];
+    const CONNECT_MEANS = {
+        although: 'shows that the second idea is surprising after the first',
+        however: 'starts a sentence that goes against the one before it',
+        since: 'gives a reason (like <i>because</i>)',
+        unless: 'sets a condition: "if not"',
+        while: 'shows two things happening at the same time',
+        'as soon as': 'shows something happening right after something else',
+    };
+
+    // ── Avoid repeating a noun: pronoun or a general word that fits; wrong pronoun or wrong group ──
+    const REPEAT = [
+        ['Bees are busy.', '{} visit hundreds of flowers a day.', 'Bees', 'They', 'It', 'These insects', 'These birds'],
+        ['Owls hunt at night.', '{} can turn their heads almost all the way around.', 'Owls', 'They', 'It', 'These birds', 'These insects'],
+        ['The volcano rumbled for days.', '{} finally erupted on Sunday.', 'The volcano', 'It', 'They', 'The mountain', 'The river'],
+        ['Dolphins live in groups called pods.', '{} talk to one another with clicks and whistles.', 'Dolphins', 'They', 'It', 'These sea mammals', 'These fish'],
+        ['The Grand Canyon is in Arizona.', '{} is more than a mile deep in places.', 'The Grand Canyon', 'It', 'They', 'This canyon', 'This mountain'],
+        ['Our new teacher is Mr. Ruiz.', '{} plays the guitar during lunch.', 'Mr. Ruiz', 'He', 'It', 'Our teacher', 'Our principal'],
+        ['Spiders spin webs.', '{} use the sticky threads to catch food.', 'Spiders', 'They', 'It', 'These eight-legged hunters', 'These insects'],
+        ['The first bicycles were built about two hundred years ago.', '{} had no pedals at all.', 'The first bicycles', 'They', 'It', 'These early machines', 'These early animals'],
+        ['Sunflowers turn toward the sun when they are young.', '{} can grow taller than a grown-up.', 'Sunflowers', 'They', 'It', 'These plants', 'These trees'],
+        ['Pizza is my favorite food.', '{} tastes best with mushrooms.', 'Pizza', 'It', 'They', 'This dish', 'This drink'],
+        ['Elephants have excellent memories.', '{} can remember a water hole for years.', 'Elephants', 'They', 'It', 'These animals', 'These reptiles'],
+        ['The Moon has no air.', '{} has no wind or rain either.', 'The Moon', 'It', 'They', 'Our nearest neighbor in space', 'This planet'],
+        ['My sister plays the drums.', '{} practices in the garage every evening.', 'My sister', 'She', 'He', 'This young drummer', 'This young singer'],
+        ['The storm knocked down three trees.', '{} also flooded our basement.', 'The storm', 'It', 'They', 'The wild weather', 'The earthquake'],
+        ['Frogs lay their eggs in ponds.', '{} can breathe through their skin.', 'Frogs', 'They', 'It', 'These amphibians', 'These reptiles'],
+        ['The art museum opens at ten.', '{} is free on the first Sunday of every month.', 'The art museum', 'It', 'They', 'This museum', 'This library'],
+        ['Sharks have been around for millions of years.', '{} lived on Earth before the dinosaurs.', 'Sharks', 'They', 'It', 'These fish', 'These mammals'],
+        ['Leo built a robot.', '{} worked on it for three weekends.', 'Leo', 'He', 'It', 'The young inventor', 'The young chef'],
+        ['Our school garden needs volunteers.', '{} has twenty beds of vegetables.', 'Our school garden', 'It', 'They', 'The garden', 'The gym'],
+        ['Camels can go for days without water.', '{} store fat in their humps.', 'Camels', 'They', 'It', 'These desert animals', 'These sea animals'],
+        ['The Nile is a very long river.', '{} flows north through Egypt.', 'The Nile', 'It', 'They', 'This river', 'This mountain'],
+        ['Mia found a stray kitten.', '{} took it home and named it Pepper.', 'Mia', 'She', 'They', 'The kind girl', 'The kind boy'],
+        ['Pandas eat bamboo.', '{} spend about half the day eating.', 'Pandas', 'They', 'It', 'These bears', 'These cats'],
+        ['The parade starts at noon.', '{} will march down Main Street.', 'The parade', 'It', 'They', 'This big event', 'This big storm'],
+        ['Whales breathe air.', '{} come up to the surface to take a breath.', 'Whales', 'They', 'It', 'These mammals', 'These fish'],
+        ['The Eiffel Tower is in Paris.', '{} was built for a world\'s fair in 1889.', 'The Eiffel Tower', 'It', 'They', 'This famous tower', 'This famous bridge'],
+        ['Bats are the only mammals that can truly fly.', '{} use echoes to find insects.', 'Bats', 'They', 'It', 'These animals', 'These birds'],
+        ['Our dog, Rex, loves the snow.', '{} digs tunnels in the drifts.', 'Rex', 'He', 'They', 'The happy dog', 'The happy cat'],
+        ['The old lighthouse stands on a cliff.', '{} has guided ships for a hundred years.', 'The old lighthouse', 'It', 'They', 'This tower', 'This ship'],
+        ['Ants live in colonies.', '{} work together to carry food.', 'Ants', 'They', 'It', 'These insects', 'These spiders'],
+        ['The bake sale raised fifty dollars.', '{} was our best fundraiser this year.', 'The bake sale', 'It', 'They', 'This event', 'This game'],
+        ['Octopuses have eight arms.', '{} can change color to hide.', 'Octopuses', 'They', 'It', 'These sea creatures', 'These fish'],
+        ['Ms. Okafor coaches our soccer team.', '{} played soccer in college.', 'Ms. Okafor', 'She', 'He', 'Our coach', 'Our principal'],
+        ['Cactuses store water in their stems.', '{} can live for months without rain.', 'Cactuses', 'They', 'It', 'These desert plants', 'These desert animals'],
+        ['The comet passed close to Earth.', '{} had a long, glowing tail.', 'The comet', 'It', 'They', 'This visitor from space', 'This planet'],
+        ['My grandparents live on a farm.', '{} raise sheep and chickens.', 'My grandparents', 'They', 'She', 'Grandma and Grandpa', 'My cousins'],
+        ['The roller coaster is the tallest ride in the park.', '{} drops straight down for two hundred feet.', 'The roller coaster', 'It', 'They', 'This ride', 'This train station'],
+        ['Hummingbirds can fly backward.', '{} beat their wings very fast.', 'Hummingbirds', 'They', 'It', 'These tiny birds', 'These tiny insects'],
+    ];
+
+    // ── Sentence audit: six-sentence paragraphs, each with one main problem (or none) ──
+    const AUDIT_PROB = {
+        start: 'Too many sentences begin with the same word.',
+        length: 'All the sentences are about the same length.',
+        and: 'The word <i>and</i> is used again and again.',
+        none: 'Nothing big — it already has good variety.',
+    };
+    const AUDIT_LIST = ['start', 'length', 'and', 'none'].map(k => AUDIT_PROB[k]);
+    const AUDIT = [
+        ['A day at the lake', 'start', 'I love Saturdays at the lake. I wake up early. I pack a lunch with sandwiches, apples, and a big bottle of lemonade. I ride my bike down the hill. I swim until my fingers wrinkle. I am always sad when it is time to go home.'],
+        ['The rock collector', 'start', 'My brother collects rocks. My brother keeps them in an old shoebox under his bed. My brother has a shiny piece of quartz. My brother found a fossil at the beach last summer. My brother wants to be a geologist. My brother labels every single rock with a tiny sticker.'],
+        ['The science fair', 'start', 'We went to the science fair. We saw a volcano that really erupted. We tasted ice cream made with frozen gas. We voted for the robot. We learned how batteries work from a boy who built one out of lemons. We left at six.'],
+        ['The noon storm', 'start', 'The storm began at noon. The wind bent the trees almost to the ground. The rain came down in sheets. The power went out. The neighbors came over with candles, games, and a thermos of hot cocoa. The storm was over by dinner.'],
+        ['The class garden', 'length', 'Our class planted a garden. Tomatoes grew near the fence. Each morning we watered them. Our teacher brought a new hose. Soon the first tomato turned red. Everyone wanted to taste it.'],
+        ['Penguin facts', 'length', 'Penguins cannot fly at all. Their wings work like flippers. Underwater they zoom after fish. Thick feathers keep them warm. Most penguins live in cold places. Some live near the equator.'],
+        ['A rainy bus stop', 'length', 'The bus was late today. Rain dripped off my hood. My friend shared her umbrella. Finally the bus came around. Its windows were all fogged. We drew faces on them.'],
+        ['Learning to knit', 'length', 'Grandma taught me to knit. First she showed me two stitches. My scarf had many holes. She said that was fine. Slowly my rows got neater. Now I knit every night.'],
+        ['Camping by the river', 'and', 'Last summer we drove to the mountains and camped by a river. Dad set up the tent and Mom built a fire and I gathered sticks. At night we heard owls and coyotes. The stars were bright and clear and close. Everyone slept well. In the morning we hiked to a waterfall and swam.'],
+        ['My friend Rosa', 'and', 'My best friend Rosa is funny and kind and smart. She tells jokes and does magic tricks. On Fridays we bake cookies and watch movies. Her dog Biscuit is fluffy and loud. Sometimes he steals our popcorn and runs away. We laugh and chase him.'],
+        ['The museum trip', 'and', 'The museum had dinosaurs and mummies and old coins. Our guide was friendly and answered every question. Upstairs we saw paintings and statues. A giant whale skeleton hung from the ceiling and swayed a little. Lunch was sandwiches and juice. Nobody wanted to leave.'],
+        ['Winter fun', 'and', 'Winter is cold and snowy and dark. Kids build snowmen and throw snowballs. After sledding, we drink cocoa and eat cookies. My cheeks get red and my toes get numb. Still, it is my favorite season. Spring and summer cannot compare.'],
+        ['Parade day', 'none', 'Saturday was the town parade. Early that morning, we found a spot on the curb. When the drums started, my little brother covered his ears. Marching bands, clowns, and a giant balloon dragon rolled past. Then it rained. Nobody cared.'],
+        ['Hermit crabs', 'none', 'Have you ever held a hermit crab? These little creatures carry their homes on their backs. As they grow, they move into bigger shells. Sometimes two crabs fight over the same shell! Mine is named Pinchy. He lives in a tank on my desk.'],
+        ['The secret room', 'none', 'Our town library has a secret room. Behind the tall poetry shelf, a small door leads to a reading nook. Only kids are allowed inside. If you whisper the password, the librarian lets you in. I know it. Do you?'],
+        ['Pizza day', 'none', 'The lunch bell rang. Racing to the cafeteria, Kai almost tripped over his shoelace. Pizza day was his favorite day of the week. Unfortunately, the line already stretched out the door. He sighed. By the time he got his slice, it was cold.'],
+    ];
+    const sentencesOf = t => t.match(/[^.!?]+[.!?]+/g).map(s => s.trim());
+    const firstWord = s => s.split(/\s+/)[0].replace(/[^A-Za-z']/g, '');
+
     LA.register({
         course: 'writing',
         id: 3,
@@ -345,7 +525,16 @@
                     <div><h4>Clause first → comma</h4><p><b>Just as</b> the girls were about to leave<b>,</b> the phone rang.</p></div></div>
                     <div class="la-rule">Opening clause<b>,</b> main sentence.</div>
                     <div class="la-warn"><b>Common mistakes:</b> forgetting the comma after an opening clause (<s>When the bell rang we ran outside.</s>),
-                    and adding a comma when the clause comes second (<s>We ran outside, when the bell rang.</s>).</div>`,
+                    and adding a comma when the clause comes second (<s>We ran outside, when the bell rang.</s>).</div>
+                    <p><b>Fresh joining words.</b> Writers lean on <i>and, so</i> and <i>because</i> until they wear out. Each fresh word below has its own job — pick the one that fits the meaning:</p>
+                    <table><tr><th>Word</th><th>Its job</th><th>Example</th></tr>
+                    <tr><td>although</td><td>the second idea is a surprise</td><td><i>Although it was freezing, Kai wore shorts.</i></td></tr>
+                    <tr><td>while</td><td>at the same time</td><td><i>Grandpa hums while he cooks.</i></td></tr>
+                    <tr><td>since</td><td>a reason (like <i>because</i>)</td><td><i>Since we had no milk, I made toast.</i></td></tr>
+                    <tr><td>unless</td><td>"if not"</td><td><i>The plants will die unless someone waters them.</i></td></tr>
+                    <tr><td>as soon as</td><td>right after</td><td><i>Call me as soon as you get home.</i></td></tr>
+                    <tr><td>however</td><td>goes against the sentence before</td><td><i>Penguins are birds. However, they cannot fly.</i></td></tr></table>
+                    <div class="la-tip"><i>However</i> is different: it does not join two clauses with a comma. Start a new sentence with it and put a comma after it.</div>`,
             },
             {
                 h: 'Mix short and long sentences',
@@ -354,7 +543,15 @@
                     <ul><li>A <b>short, punchy sentence</b> (2–5 words) makes a moment stand out: <i>She scored! Nobody moved. It was perfect.</i></li>
                     <li>A <b>longer sentence</b> joins related details: <i>Wind howled around the house, and rain pounded the windows.</i></li></ul>
                     <div class="la-tip"><b>Try this:</b> count the words in each sentence of your paragraph. If all the numbers are close, change a few.</div>
-                    <div class="la-warn">Don't fix choppy writing by gluing everything together with <i>and… and… and…</i>. That just makes rambling sentences.</div>`,
+                    <div class="la-warn">Don't fix choppy writing by gluing everything together with <i>and… and… and…</i>. That just makes rambling sentences.</div>
+                    <p><b>Change the kind of sentence, too.</b> Most sentences are statements. Now and then, turn one into a question, an exclamation or a command — it wakes the reader up.</p>
+                    <table><tr><th>Statement</th><th>New kind</th><th>Rewritten</th></tr>
+                    <tr><td>We might miss school.</td><td>question</td><td><i>Will we miss school?</i></td></tr>
+                    <tr><td>It is exciting to be snowed in.</td><td>exclamation</td><td><i>How exciting it is to be snowed in!</i></td></tr>
+                    <tr><td>You could look for the sled.</td><td>command</td><td><i>Look for the sled.</i></td></tr></table>
+                    <div class="la-tip"><b>How to flip them:</b> a question moves the helping verb (<i>is, can, will, should</i>) in front of the subject.
+                    An exclamation often starts with <b>How</b> or <b>What</b> and ends with <b>!</b>. A command starts with the action verb; <i>you</i> is understood.</div>
+                    <div class="la-warn">One question or exclamation in a paragraph is plenty. Five in a row sound like shouting!</div>`,
             },
             {
                 h: 'Say it clearly: cut wordy phrases',
@@ -369,7 +566,9 @@
                     <tr><td>in a slow manner</td><td>slowly</td></tr>
                     <tr><td>made a decision</td><td>decided</td></tr></table>
                     <div class="la-key">Ask: <b>Can I say this with fewer words and keep the same meaning?</b> If yes, do it.</div>
-                    <div class="la-warn">Shorter is only better if the meaning stays the same. <i>Soon</i> can replace <i>in the near future</i>, but <i>later</i> or <i>never</i> would change it.</div>`,
+                    <div class="la-warn">Shorter is only better if the meaning stays the same. <i>Soon</i> can replace <i>in the near future</i>, but <i>later</i> or <i>never</i> would change it.</div>
+                    <div class="la-tip"><b>Empty boosters:</b> <i>very, really, extremely, totally</i> often add nothing. <i>Very freezing</i> and <i>extremely enormous</i>
+                    say no more than <i>freezing</i> and <i>enormous</i>. Instead of <i>very big</i>, choose one strong word: <i>huge</i>.</div>`,
             },
             {
                 h: 'Cut repeats',
@@ -381,7 +580,14 @@
                     <tr><td><s>In my opinion,</s> I think…</td><td>Both say it's your opinion.</td><td>I think…</td></tr>
                     <tr><td>whispered <s>quietly</s></td><td>A whisper is always quiet.</td><td>whispered</td></tr></table>
                     <p>Also watch for the same noun at the start of every sentence: <i>The children swam. The children dove. The children splashed.</i>
-                    Use a pronoun or combine: <i>The children swam, dove, and splashed.</i></p>`,
+                    Combine them (<i>The children swam, dove, and splashed.</i>) or use one of the <b>four ways to avoid repeating a noun</b>:</p>
+                    <table><tr><th>Way</th><th>Bees are busy. <s>Bees</s> visit flowers.</th></tr>
+                    <tr><td>a pronoun</td><td><i>They</i> visit flowers.</td></tr>
+                    <tr><td>a synonym</td><td><i>Honeybees</i> visit flowers.</td></tr>
+                    <tr><td>a more general word</td><td><i>The insects</i> visit flowers.</td></tr>
+                    <tr><td><i>this / these</i> + noun</td><td><i>These busy workers</i> visit flowers.</td></tr></table>
+                    <div class="la-warn">The new word must point back to the same thing. <i>It</i> cannot stand for <i>bees</i> (more than one), and
+                    <i>these birds</i> is wrong because bees are insects. Check your facts: spiders are not insects, and dolphins are not fish!</div>`,
             },
             {
                 h: 'Putting it together: a fluency check',
@@ -390,14 +596,21 @@
                     <li><b>Comma check:</b> does every opening clause have a comma after it?</li>
                     <li><b>Trim check:</b> can any phrase say the same thing in fewer words? Are any words repeating an idea?</li>
                     <li><b>Read it aloud.</b> If you stumble or get bored, revise that spot.</li></ol>
-                    <div class="la-key">Variety + clarity = writing that flows. Change the <b>start</b>, change the <b>length</b>, and <b>cut</b> the extras.</div>`,
+                    <p><b>Do a sentence audit.</b> Number your sentences and fill in a chart like this one:</p>
+                    <table><tr><th>#</th><th>First word</th><th>Number of words</th><th>Kind</th><th>Joining word</th></tr>
+                    <tr><td>1</td><td>Saturday</td><td>5</td><td>statement</td><td>—</td></tr>
+                    <tr><td>2</td><td>Early</td><td>10</td><td>statement</td><td>—</td></tr>
+                    <tr><td>3</td><td>When</td><td>10</td><td>statement</td><td>when</td></tr>
+                    <tr><td>4</td><td>Then</td><td>3</td><td>statement</td><td>—</td></tr></table>
+                    <p>The chart shows the problem at a glance: the same first word down the column, numbers that are all alike, or <i>and</i> in every row.</p>
+                    <div class="la-key">Variety + clarity = writing that flows. Change the <b>start</b>, change the <b>length</b>, change the <b>kind</b>, and <b>cut</b> the extras.</div>`,
             },
         ],
         summary: [
             { topic: 'Different beginnings', points: ['Time: After lunch, …', 'Place: In the gym, …', '-ly word: Slowly, …', 'Clause: Because it rained, …'] },
             { topic: 'Clause comma rule', points: ['Clause first → comma: When the bell rang, we left.', 'Clause second → no comma: We left when the bell rang.'] },
-            { topic: 'Different lengths', points: ['Mix short, punchy sentences with longer ones', 'Don\'t fix choppiness with and… and… and…'] },
-            { topic: 'Say it clearly', points: ['due to the fact that → because', 'Cut repeats: round circle → circle, returned back → returned'] },
+            { topic: 'Different lengths and kinds', points: ['Mix short, punchy sentences with longer ones', 'Don\'t fix choppiness with and… and… and…', 'Now and then: a question, an exclamation or a command', 'Fresh joiners: although, while, since, unless, as soon as, however'] },
+            { topic: 'Say it clearly', points: ['due to the fact that → because', 'Cut repeats: round circle → circle, returned back → returned', 'Don\'t repeat a noun: use a pronoun, a synonym, a general word or this/these + noun'] },
         ],
         examples: [
             { title: 'Name the opener', q: 'How does this sentence begin? <i>Along Main Street, the crowd waited for the parade.</i>', steps: ['Look at the words before the comma: <i>Along Main Street</i>.', 'They tell <b>where</b> — a place.', 'There is no subject and verb inside, so it is a phrase, not a clause.'], answer: '<b>A place phrase</b>' },
@@ -407,6 +620,9 @@
             { title: 'Cut a wordy phrase', q: 'Replace the underlined words: <i>We stayed inside <u>due to the fact that</u> it was snowing.</i>', steps: ['What does the phrase mean? It tells <b>why</b>.', 'One word that tells why: <i>because</i>.', 'Check the meaning: <i>We stayed inside because it was snowing.</i> Same meaning, fewer words.'], answer: '<b>because</b>' },
             { title: 'Cut the repeat', q: 'Which words can be cut? <i>We returned back to school after lunch.</i>', steps: ['<i>Returned</i> means "went back."', 'So <i>back</i> says the same thing twice.', 'Cut it.'], answer: '<b>back</b> → We returned to school after lunch.' },
             { title: 'Smooth a choppy paragraph', q: 'Revise: <i>The children liked to swim. The children liked to dive. The children liked to splash. The children were tired.</i>', steps: ['Every sentence starts with <i>The children</i> and is the same length.', 'Combine the three actions into one sentence and use <i>they</i> later.', 'Add a time opener to the last sentence and keep one short sentence for punch.'], answer: '<b>The children loved the pool. They swam, dove, and splashed for hours. By sunset, they were worn out.</b>' },
+            { title: 'Change the kind of sentence', q: 'Rewrite as a question that begins with <b>Will</b>: <i>The snow will close the roads.</i>', steps: ['Find the helping verb: <i>will</i>.', 'Move it in front of the subject: <i>Will the snow…</i>', 'Keep the rest and end with a question mark.'], answer: '<b>Will the snow close the roads?</b>' },
+            { title: 'Choose a fresh joining word', q: 'Which word fits? <i>The plants will die ___ someone waters them.</i> (since / unless / as soon as)', steps: ['The plants die if nobody waters them.', '"If not" is the job of <i>unless</i>.', '<i>Since</i> gives a reason and <i>as soon as</i> means right after — both make no sense here.'], answer: '<b>unless</b>' },
+            { title: 'Don\'t repeat the noun', q: '<i>Dolphins live in pods. Dolphins talk with clicks.</i> Which words could replace the second <i>Dolphins</i>: <i>It</i>, <i>These fish</i> or <i>These sea mammals</i>?', steps: ['<i>It</i> stands for one thing, but dolphins are more than one.', 'Dolphins are mammals, not fish.', '<i>These sea mammals</i> points back to the dolphins and is true.'], answer: '<b>These sea mammals</b> talk with clicks.' },
         ],
         practice: [
             {
@@ -547,6 +763,61 @@
                 },
             },
             {
+                id: 'change-type', name: 'Change the kind of sentence', level: 2,
+                directions: 'Rewrite each statement as the kind of sentence the question asks for. Begin with the word given and use the right end mark.',
+                gen(rng) {
+                    const [st, kind, first, ans, more] = fresh(rng, TYPES, 'TYPES');
+                    const acc = [ans, ...(more || [])];
+                    if (kind === 'c') acc.push(ans.replace(/\.$/, '!'));
+                    const hint = {
+                        q: 'Move the helping verb in front of the subject. End with a question mark.',
+                        x: `Start with <i>${first}</i>, then the describing word, then the rest. End with an exclamation point.`,
+                        c: 'Drop <i>You should / You need to / You can</i> and start with the action verb.',
+                    }[kind];
+                    const sol = {
+                        q: `<i>${ans}</i> — the helping verb <i>${first.toLowerCase()}</i> moved in front of the subject, and a question ends with a question mark.`,
+                        x: `<i>${ans}</i> — an exclamation shows strong feeling and ends with an exclamation point.`,
+                        c: `<i>${ans}</i> — a command starts with the action verb; <i>you</i> is understood. (An exclamation point is fine too if it is urgent.)`,
+                    }[kind];
+                    return {
+                        q: `<i>${st}</i><br>Rewrite it as ${TYPE_ASK[kind]} that begins with <b>${first}</b>.`,
+                        ans: LA.rewrite(ans, acc),
+                        hint, sol,
+                    };
+                },
+            },
+            {
+                id: 'fresh-connector', name: 'Choose a fresh joining word', level: 2,
+                directions: 'Choose the joining word that makes sense in the blank. Circle the letter.',
+                gen(rng) {
+                    const [sent, right, wrong] = fresh(rng, CONNECT, 'CONNECT');
+                    return {
+                        q: sent.replace('___', LA.blank),
+                        ans: LA.mc(rng, right, wrong, { inline: true }),
+                        hint: 'How are the two ideas connected? A surprise, the same time, a reason, an "if not", right after, or the opposite of the sentence before?',
+                        sol: `<b>${right}</b> ${CONNECT_MEANS[right.toLowerCase()]}: <i>${sent.replace('___', right)}</i>`,
+                        topic: 'connect-' + sent.slice(0, 20),
+                    };
+                },
+            },
+            {
+                id: 'avoid-repeat', name: 'Don\'t repeat the noun', level: 2,
+                directions: 'The underlined words repeat a noun from the sentence before. Which words could replace them? Circle the letter.',
+                gen(rng) {
+                    const [a, b, n, p, xp, g, xg] = fresh(rng, REPEAT, 'REPEAT');
+                    const usePron = rng.bool();
+                    const right = usePron ? p : g;
+                    return {
+                        q: `${a} ${b.replace('{}', `<u>${n}</u>`)}`,
+                        ans: LA.mc(rng, right, [xp, xg], { inline: true }),
+                        hint: 'The new words must point back to the same thing: one or more than one? And what kind of thing is it?',
+                        sol: usePron
+                            ? `<b>${p}</b> stands for <i>${n}</i>. <i>${xp}</i> is the wrong pronoun here, and <i>${xg.toLowerCase()}</i> names the wrong kind of thing.`
+                            : `<b>${g}</b> points back to <i>${n}</i> without repeating it. <i>${xp}</i> is the wrong pronoun here, and <i>${xg.toLowerCase()}</i> names the wrong kind of thing.`,
+                    };
+                },
+            },
+            {
                 id: 'fix-comma', name: 'Fix the comma mistake', level: 3,
                 directions: 'Each sentence has one comma mistake: a comma is missing, or a comma does not belong. Write the sentence correctly.',
                 gen(rng) {
@@ -585,6 +856,31 @@
                 },
             },
             {
+                id: 'audit', name: 'Sentence audit', level: 3, passage: true,
+                directions: 'Read the paragraph. Audit its sentences, then decide what the writer should change.',
+                gen(rng) {
+                    const [title, prob, text] = fresh(rng, AUDIT, 'AUDIT');
+                    const sents = sentencesOf(text);
+                    const firsts = sents.map(firstWord);
+                    const ands = (text.match(/\band\b/gi) || []).length;
+                    const lens = sents.map(x => x.split(/\s+/).length);
+                    const why = {
+                        start: `${firsts.filter(w => w === firsts[0]).length} of the 6 sentences begin with <i>${firsts[0]}</i>. Change some openers.`,
+                        length: `The sentences have ${lens.join(', ')} words — all about the same. Combine a few and add one short, punchy one.`,
+                        and: `<i>And</i> is used ${ands} times. Use fresh joining words, split some sentences, or turn a list into a series with commas.`,
+                        none: `The first words are all different, the lengths are mixed (${lens.join(', ')} words), and <i>and</i> is used ${ands} time${ands === 1 ? '' : 's'}.`,
+                    }[prob];
+                    return {
+                        title,
+                        passage: `<p>${sents.map((x, k) => `<sup>${k + 1}</sup>${x}`).join(' ')}</p>`,
+                        items: [
+                            { q: 'Write the first word of each sentence, in order, separated by commas.', ans: LA.seq(firsts, { lines: 2 }), hint: 'Each little number marks the start of a sentence.', sol: `The first words are: ${firsts.join(', ')}.` },
+                            { q: 'What should the writer change most?', ans: LA.mc(null, AUDIT_PROB[prob], AUDIT_LIST, { keepOrder: true }), hint: 'Look at your list of first words, count the words in each sentence, and count the <i>and</i>s.', sol: why },
+                        ],
+                    };
+                },
+            },
+            {
                 id: 'writing-task', name: 'Writing task: no two starts alike', level: 3,
                 directions: 'Writing task. Plan in the chart, then write your paragraph on the lines.',
                 gen(rng) {
@@ -601,9 +897,10 @@
             },
         ],
         assignment: [
-            ['needs-comma', 5], ['opener-type', 5], ['wordy-swap', 5],
-            ['move-opener', 5], ['flip-clause', 5], ['cut-redundant', 4], ['tighten', 4], ['wordy-rewrite', 3], ['flows-better', 1],
-            ['fix-comma', 4], ['imitate', 3], ['vary-para', 1], ['writing-task', 1],
+            ['needs-comma', 3], ['opener-type', 4], ['wordy-swap', 4],
+            ['move-opener', 4], ['flip-clause', 3], ['cut-redundant', 3], ['tighten', 3], ['wordy-rewrite', 3], ['flows-better', 1],
+            ['change-type', 3], ['fresh-connector', 3], ['avoid-repeat', 3],
+            ['fix-comma', 4], ['imitate', 3], ['audit', 1], ['vary-para', 1], ['writing-task', 1],
         ],
     });
 })();
