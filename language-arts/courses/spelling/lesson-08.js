@@ -177,6 +177,67 @@
         in: ['inch', 'ink', 'inside', 'into', 'invite', 'index', 'instant'],
     };
 
+    // in- that means "in" or "into" (not "not"). It changes to im-/il-/ir- by the same rule. [prefix, base]
+    const INTO = [['in', 'hale'], ['in', 'come'], ['in', 'door'], ['in', 'land'], ['in', 'put'], ['in', 'born'], ['in', 'flow'], ['in', 'let'],
+        ['in', 'box'], ['in', 'field'], ['in', 'grown'], ['in', 'bound'], ['in', 'sight'], ['in', 'take'], ['im', 'port'], ['im', 'plant'], ['im', 'prison'],
+        ['im', 'migrate'], ['im', 'print'], ['il', 'luminate'], ['ir', 'rigate']];
+    const INTO_WHY = {
+        inhale: 'to breathe <b>in</b>', income: 'money that comes <b>in</b>', indoor: '<b>in</b>side a building', inland: '<b>in</b> the middle of the land, away from the sea',
+        input: 'what you put <b>in</b>', inborn: 'something you were born with, already <b>in</b> you', inflow: 'a flowing <b>in</b>', inlet: 'a narrow bit of water that goes <b>in</b>to the land',
+        inbox: 'the box (or folder) where new mail comes <b>in</b>', infield: 'the part of a baseball field <b>in</b>side the bases', ingrown: 'grown <b>in</b>to the skin (like a toenail)',
+        inbound: 'traveling <b>in</b>, toward the city or station', insight: 'seeing <b>in</b>to something to understand it', intake: 'the amount taken <b>in</b>',
+        import: 'to carry goods <b>in</b>to a country', implant: 'to plant something <b>in</b>to something else', imprison: 'to put <b>in</b> prison', immigrate: 'to move <b>in</b>to a new country',
+        imprint: 'a mark pressed <b>in</b>to something', illuminate: 'to put light <b>in</b>to; to light up', irrigate: 'to bring water <b>in</b>to fields',
+    };
+    for (const [p, base] of INTO) if (!INTO_WHY[p + base]) throw new Error('lesson-08: no meaning for ' + p + base);
+
+    // ── Number prefixes. "How many?" items: [word, question, number, prefix, prefix meaning] ──
+    const NUM_WORDS = { 1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 8: 'eight', 10: 'ten', 100: 'one hundred', 200: 'two hundred', 1000: 'one thousand' };
+    const HOW_MANY = [
+        ['unicycle', 'How many wheels does a unicycle have?', 1, 'uni'], ['unicorn', 'How many horns does a unicorn have?', 1, 'uni'],
+        ['bicycle', 'How many wheels does a bicycle have?', 2, 'bi'], ['biped', 'How many feet does a biped walk on?', 2, 'bi'],
+        ['bilingual', 'How many languages does a bilingual person speak?', 2, 'bi'], ['binoculars', 'How many eyes do you look through binoculars with?', 2, 'bi'],
+        ['bicentennial', 'How many years does a bicentennial celebrate?', 200, 'bi + cent'],
+        ['tricycle', 'How many wheels does a tricycle have?', 3, 'tri'], ['triangle', 'How many angles does a triangle have?', 3, 'tri'],
+        ['tripod', 'How many legs does a tripod have?', 3, 'tri'], ['triplets', 'How many babies are born when a mother has triplets?', 3, 'tri'],
+        ['trio', 'How many singers are in a trio?', 3, 'tri'], ['trident', 'How many points does a trident have?', 3, 'tri'],
+        ['triathlon', 'How many sports are in a triathlon?', 3, 'tri'], ['triceratops', 'How many horns did a triceratops have?', 3, 'tri'],
+        ['quadrilateral', 'How many sides does a quadrilateral have?', 4, 'quadr'], ['quadruplets', 'How many babies are born when a mother has quadruplets?', 4, 'quadr'],
+        ['quadruped', 'How many feet does a quadruped walk on?', 4, 'quadr'],
+        ['pentagon', 'How many sides does a pentagon have?', 5, 'penta'], ['pentathlon', 'How many events are in a pentathlon?', 5, 'penta'],
+        ['hexagon', 'How many sides does a hexagon have?', 6, 'hexa'],
+        ['octagon', 'How many sides does an octagon have?', 8, 'octa'], ['octopus', 'How many arms does an octopus have?', 8, 'octo'],
+        ['octet', 'How many musicians play in an octet?', 8, 'oct'],
+        ['decade', 'How many years are in a decade?', 10, 'dec'], ['decagon', 'How many sides does a decagon have?', 10, 'deca'],
+        ['decathlon', 'How many events are in a decathlon?', 10, 'deca'], ['decimeter', 'How many decimeters make one meter?', 10, 'deci'],
+        ['century', 'How many years are in a century?', 100, 'cent'], ['centimeter', 'How many centimeters make one meter?', 100, 'centi'],
+        ['centennial', 'How many years does a centennial celebrate?', 100, 'cent'], ['centipede', 'How many feet does the name <i>centipede</i> say it has? (Real ones have from 30 to more than 300!)', 100, 'centi'],
+        ['cent', 'How many cents make one dollar?', 100, 'cent'],
+        ['trilogy', 'How many books are in a trilogy?', 3, 'tri'], ['tricolor', 'How many colors are on a tricolor flag?', 3, 'tri'],
+        ['binary', 'How many different digits does the binary number system use?', 2, 'bi'], ['quartet', 'How many musicians play in a quartet?', 4, 'quart'],
+        ['quarter', 'How many quarters make a whole?', 4, 'quart'],
+        ['millennium', 'How many years are in a millennium?', 1000, 'mill'], ['millimeter', 'How many millimeters make one meter?', 1000, 'milli'],
+    ];
+    const NUM_MEAN = { quart: 'four (a fourth)', uni: 'one', bi: 'two', tri: 'three', quadr: 'four', penta: 'five', hexa: 'six', oct: 'eight', octa: 'eight', octo: 'eight', dec: 'ten', deca: 'ten', deci: 'one tenth (ten in one)', cent: 'hundred', centi: 'one hundredth (a hundred in one)', mill: 'thousand', milli: 'one thousandth (a thousand in one)', 'bi + cent': 'two + hundred' };
+    // "Write the word" items: [word, clue]
+    const NUM_BUILD = [
+        ['unicycle', 'a cycle with one wheel'], ['bicycle', 'a cycle with two wheels'], ['tricycle', 'a cycle with three wheels'],
+        ['triangle', 'a shape with three angles'], ['pentagon', 'a shape with five sides and five angles'], ['hexagon', 'a shape with six sides and six angles'],
+        ['octagon', 'a shape with eight sides and eight angles, like a stop sign'], ['decagon', 'a shape with ten sides and ten angles'],
+        ['tripod', 'a stand with three legs for a camera'], ['triplets', 'three babies born to the same mother at the same time'],
+        ['quadruplets', 'four babies born to the same mother at the same time'], ['decade', 'a period of ten years'],
+        ['century', 'a period of one hundred years'], ['millennium', 'a period of one thousand years'], ['centimeter', 'one hundredth of a meter'],
+        ['millimeter', 'one thousandth of a meter'], ['unicorn', 'a make-believe horse with one horn'], ['biped', 'an animal that walks on two feet'],
+        ['quadruped', 'an animal that walks on four feet'], ['triathlon', 'a race with three sports: swimming, biking and running'],
+        ['bilingual', 'able to speak two languages'], ['octopus', 'a sea animal with eight arms'], ['trio', 'a group of three singers or players'],
+        ['centipede', 'a creepy-crawly whose name says it has a hundred feet'], ['quadrilateral', 'a shape with four sides'],
+        ['trilogy', 'a series of three books that tell one long story'], ['quartet', 'a group of four musicians'],
+        ['binoculars', 'a tool with two eyepieces for seeing far-off things'], ['triceratops', 'a dinosaur with three horns on its face'],
+        ['decathlon', 'a contest with ten track-and-field events'], ['centennial', 'a 100th birthday celebration for a town or country'],
+        ['bicentennial', 'a 200th birthday celebration for a town or country'], ['trident', 'a spear with three points'],
+    ];
+    const numStart = w => HOW_MANY.find(h => h[0] === w);
+
     LA.register({
         course: 'spelling',
         id: 8,
@@ -248,6 +309,41 @@
                     — take away the letters and there is no base word left.</div>`,
             },
             {
+                h: 'Watch out: in- does not always mean "not"',
+                html: `<p>There are really <b>two</b> prefixes spelled <b>in-</b>. One means <b>not</b> (incorrect, invisible). The other means
+                    <b>in</b> or <b>into</b>.</p>
+                    <div class="la-cols"><div><h4>in- = not</h4><p>incorrect, incomplete, invisible, inexpensive<br>impossible, illegal, irregular</p></div>
+                    <div><h4>in- = in, into</h4><p><b>in</b>hale (breathe in), <b>in</b>come (money that comes in), <b>in</b>door, <b>in</b>put, <b>in</b>land<br>
+                    <b>im</b>port, <b>im</b>prison, <b>im</b>migrate, <b>il</b>luminate, <b>ir</b>rigate</p></div></div>
+                    <div class="la-key">Good news for spelling: <b>both</b> in- prefixes follow the same rule. Before b, m or p they become
+                    <b>im-</b> (import, immigrate), before l they become <b>il-</b> (illuminate), and before r they become <b>ir-</b> (irrigate).
+                    And the base word still never changes: in + hale, im + migrate (two m’s).</div>
+                    <div class="la-warn"><b>The famous trap: <i>inflammable</i>.</b> It does NOT mean “not flammable.” It means “can easily catch
+                    fire” (it goes <b>into</b> flames), exactly like <i>flammable</i>. That is why warning signs now just say FLAMMABLE.
+                    The word for “will not burn” is <b>non</b>flammable.</div>
+                    <div class="la-tip"><b>Test it:</b> put “not” in front of the base word. <i>in|correct</i> → “not correct” makes sense.
+                    <i>in|hale</i> → “not hale” makes no sense, so this in- means “in.”</div>`,
+            },
+            {
+                h: 'Number prefixes: how many?',
+                html: `<p>Some prefixes are <b>numbers</b>. Once you know them, you can count the wheels, sides or years hidden in a word, and you can
+                    spell the front of the word without guessing.</p>
+                    <table><tr><th>Prefix</th><th>Number</th><th>Words</th></tr>
+                    <tr><td><b>uni-</b></td><td>1</td><td>unicycle, unicorn (one horn), uniform (one form for all)</td></tr>
+                    <tr><td><b>bi-</b></td><td>2</td><td>bicycle, biped, bilingual</td></tr>
+                    <tr><td><b>tri-</b></td><td>3</td><td>tricycle, triangle, tripod, triplets, trio</td></tr>
+                    <tr><td><b>quadr-</b> (quadri-, quadru-)</td><td>4</td><td>quadrilateral, quadruped, quadruplets</td></tr>
+                    <tr><td><b>penta-</b></td><td>5</td><td>pentagon</td></tr>
+                    <tr><td><b>hexa-</b></td><td>6</td><td>hexagon</td></tr>
+                    <tr><td><b>oct-</b> (octa-, octo-)</td><td>8</td><td>octagon, octopus (eight arms), octet</td></tr>
+                    <tr><td><b>dec-</b> (deca-)</td><td>10</td><td>decade, decagon, decathlon</td></tr>
+                    <tr><td><b>cent-</b></td><td>100</td><td>century, cent, centennial, centipede</td></tr>
+                    <tr><td><b>mill-</b></td><td>1,000</td><td>millennium, millimeter</td></tr></table>
+                    <div class="la-tip"><b>Spelling tips:</b> it is <b>bi</b>cycle (not <i>by</i>cicle), <b>tri</b>angle, and <b>quadr</b> with an
+                    <b>r</b> (quadrilateral, quadruplets). In measuring words the prefix means a <b>part</b>: a <b>centi</b>meter is one hundredth of a meter
+                    and a <b>milli</b>meter is one thousandth.</div>`,
+            },
+            {
                 h: 'Putting it together: prefix strategy',
                 html: `<ol><li><b>Find the base word.</b> Is there a real word left when you cover the first letters?</li>
                     <li><b>Pick the prefix by meaning:</b> not → un-, dis-, in-; again → re-; wrongly → mis-; before → pre-.</li>
@@ -260,7 +356,8 @@
         summary: [
             { topic: 'Meanings', points: ['un-, dis-, in- = not / the opposite', 're- = again', 'mis- = wrongly', 'pre- = before'] },
             { topic: 'Golden rule', points: ['The base word never changes', 'Keep both letters: misspell, unnatural, dissatisfied', 'No extra letters: disappear, misunderstand'] },
-            { topic: 'in- family', points: ['im- before b, m, p: impossible', 'il- before l: illegal', 'ir- before r: irregular', 'in- before the rest: incorrect'] },
+            { topic: 'in- family', points: ['im- before b, m, p: impossible', 'il- before l: illegal', 'ir- before r: irregular', 'in- before the rest: incorrect', 'in- can also mean “into”: inhale, import (same spelling rule)'] },
+            { topic: 'Number prefixes', points: ['uni 1, bi 2, tri 3, quadr 4, penta 5, hexa 6', 'oct 8, dec 10, cent 100, mill 1,000'] },
         ],
         examples: [
             { title: 'Add a prefix', q: 'Add <b>re-</b> to <b>build</b>. What does the new word mean?', steps: ['Stick re- on the front: re + build.', 'Nothing changes: <i>rebuild</i>.', 're- means again, so rebuild = build again.'], answer: '<b>rebuild</b> = build again' },
@@ -268,6 +365,8 @@
             { title: 'No double', q: 'Add <b>dis-</b> to <b>appear</b>.', steps: ['dis ends in s; appear starts with a.', 'Nothing doubles: dis | appear.', 'One s, then two p’s from appear.'], answer: '<b>disappear</b>' },
             { title: 'in-, im-, il- or ir-?', q: 'Write the word that means "not legal."', steps: ['The "not" prefix in- changes before l, m, b, p and r.', '<i>legal</i> starts with l, so use il-.', 'il + legal = <i>illegal</i> (two l’s).'], answer: '<b>illegal</b>' },
             { title: 'What does it mean?', q: 'What does <b>preview</b> mean?', steps: ['Cover the prefix: <i>view</i> is the base word.', 'pre- means before.', 'preview = view before (look at something before it is shown).'], answer: '<b>to view before</b>' },
+            { title: 'in- = not, or in?', q: 'What does <b>in-</b> mean in <b>inhale</b>?', steps: ['Try the “not” test: “not hale” makes no sense.', 'To inhale is to breathe <b>in</b>.', 'So this in- means “in” or “into.”'], answer: '<b>in, into</b>' },
+            { title: 'Number prefix', q: 'How many sides does an <b>octagon</b> have? Then spell the word that means “a shape with ten sides.”', steps: ['<b>oct-</b> means eight, so an octagon has 8 sides (like a stop sign).', '<b>dec-</b> means ten, and the shape ending is the same: -agon.', 'deca + gon → <i>decagon</i>.'], answer: '<b>8</b>; <b>decagon</b>' },
             { title: 'Real prefix or not?', q: 'Does <b>uncle</b> have the prefix un-?', steps: ['Cover <i>un</i>: what is left is <i>cle</i>.', '<i>cle</i> is not a word, so un- is not a prefix here.'], answer: '<b>No</b> — uncle has no prefix.' },
         ],
         practice: [
@@ -357,6 +456,51 @@
                 },
             },
             {
+                id: 'in-meaning', name: 'in- = not, or in- = into?', level: 2,
+                directions: 'What does the prefix (in-, im-, il- or ir-) mean in the word? Circle the letter.',
+                gen(rng) {
+                    const into = rng.bool(0.45);
+                    const [p, base] = into ? rng.pick(INTO) : rng.pick(NOT_FAMILY);
+                    const w = p + base;
+                    const right = into ? '“in” or “into”' : '“not”';
+                    return { topic: 'w:' + w,
+                        q: `<b>${p}</b>|${base} → <b>${w}</b>`,
+                        ans: LA.mc(null, right, ['“not”', '“in” or “into”'], { keepOrder: true, inline: true }),
+                        hint: `Try the “not” test: does “not ${base}” make sense?`,
+                        sol: into ? `<b>${w}</b> means ${INTO_WHY[w]}, so ${p}- means “in” or “into.” (“Not ${base}” makes no sense.)`
+                            : `<b>${w}</b> means “not ${base},” so ${p}- means “not.”`,
+                    };
+                },
+            },
+            {
+                id: 'how-many', name: 'Number prefixes: how many?', level: 1,
+                directions: 'Use the number prefix to answer. Write the number.',
+                gen(rng) {
+                    const [w, q, n, p] = rng.pick(HOW_MANY);
+                    const words = NUM_WORDS[n];
+                    const accept = [String(n), words];
+                    if (/^one /.test(words)) accept.push(words.replace(/^one /, 'a '), words.replace(/^one /, ''));
+                    return { topic: 'n:' + w,
+                        q, ans: LA.text(String(n), accept),
+                        hint: `Look at the start of <i>${w.replace(/<[^>]+>/g, '')}</i>. Which number prefix is it?`,
+                        sol: `<b>${p.replace(' + ', '- + ')}-</b> means ${NUM_MEAN[p]}, so the answer is <b>${n}</b>.`,
+                    };
+                },
+            },
+            {
+                id: 'number-word', name: 'Spell the number word', level: 2,
+                directions: 'Read the meaning. Write the word. It starts with a number prefix.',
+                gen(rng) {
+                    const [w, clue] = rng.pick(NUM_BUILD);
+                    const h = numStart(w);
+                    return { topic: 'n:' + w,
+                        q: `${clue} →`, ans: LA.text(w),
+                        hint: 'Which number is in the meaning? Start the word with that number prefix.',
+                        sol: `<b>${w}</b> starts with <b>${h[3].replace(' + ', '- + ')}-</b> (${NUM_MEAN[h[3]]}).`,
+                    };
+                },
+            },
+            {
                 id: 'real-prefix', name: 'Real prefix or not?', level: 3,
                 directions: 'Circle the word in which the first letters are a real prefix.',
                 gen(rng) {
@@ -398,6 +542,6 @@
                 },
             },
         ],
-        assignment: [['add-prefix', 5], ['prefix-meaning', 5], ['split', 4], ['not-prefix', 5], ['choose', 5], ['from-meaning', 5], ['sentence', 5], ['real-prefix', 4], ['opposite', 4], ['proofread', 5]],
+        assignment: [['add-prefix', 4], ['prefix-meaning', 4], ['split', 3], ['how-many', 2], ['not-prefix', 4], ['choose', 4], ['from-meaning', 4], ['sentence', 4], ['in-meaning', 4], ['number-word', 2], ['real-prefix', 4], ['opposite', 4], ['proofread', 5]],
     });
 })();

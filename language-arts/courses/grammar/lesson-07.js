@@ -50,6 +50,9 @@
         ['fall', 'fell', 'fallen', 'en', 'asleep on the couch'], ['forget', 'forgot', 'forgotten', 'en', 'the password'],
         ['shake', 'shook', 'shaken', 'en', 'the snow globe'], ['forgive', 'forgave', 'forgiven', 'en', null],
         ['lie', 'lay', 'lain', 'en', null],
+        ['drink', 'drank', 'drunk', 'iau', 'a glass of cold milk'], ['shrink', 'shrank', 'shrunk', 'iau', null], ['spring', 'sprang', 'sprung', 'iau', null],
+        ['fight', 'fought', 'fought', 'same', null], ['seek', 'sought', 'sought', 'same', null],
+        ['quit', 'quit', 'quit', 'all3', null], ['burst', 'burst', 'burst', 'all3', 'the big balloon'],
     ];
     const REGULAR = ['walk', 'jump', 'play', 'bake', 'hop', 'cry', 'carry', 'laugh', 'paint', 'dance', 'visit', 'smile', 'shout', 'open', 'clean',
         'plant', 'kick', 'wave', 'help', 'watch', 'climb', 'wash', 'listen', 'wish', 'hurry', 'pick', 'stop', 'cook', 'push', 'call', 'study', 'jog'];
@@ -68,6 +71,7 @@
         write: ['writed'], ride: ['rided'], drive: ['drived'], speak: ['speaked'], break: ['breaked'], choose: ['choosed'],
         freeze: ['freezed'], steal: ['stealed'], wear: ['weared'], tear: ['teared'], bite: ['bited'], hide: ['hided'],
         fall: ['falled'], forget: ['forgetted'], shake: ['shaked'],
+        drink: ['drinked'], shrink: ['shrinked'], spring: ['springed'], fight: ['fighted'], seek: ['seeked'], burst: ['bursted'],
     };
     const SENT_V = IRR.filter(v => v[4] && v[0] !== 'lay' && v[0] !== 'put');
     const DIFF_V = SENT_V.filter(v => v[1] !== v[2]);
@@ -177,7 +181,81 @@
         ['I ___ my alarm for 6:30 last night.', 'set', ['sat'], 'I adjusted the alarm (an object) → <i>set</i> (same in the past).'],
         ['The cat ___ on the fence and watched the birds yesterday.', 'sat', ['set'], 'The cat took a seat; nothing is being put → <i>sit</i>. Past: <i>sat</i>.'],
         ['Please ___ down; the show is about to start.', 'sit', ['set'], 'A person takes a seat → <i>sit</i>.'],
+        ['The bread dough has ___ in the warm kitchen.', 'risen', ['raised'], 'The dough goes up by itself (no object) → <i>rise</i>. With <i>has</i>: <i>risen</i>.'],
+        ['Please ___ the blinds so we can see outside.', 'raise', ['rise'], 'You lift the blinds (an object) → <i>raise</i>.'],
+        ['The sun ___ at six o’clock this morning.', 'rose', ['raised'], 'The sun comes up by itself → <i>rise</i>. Past: <i>rose</i>.'],
+        ['___ your hand if you know the answer.', 'Raise', ['Rise'], 'You lift your hand (an object) → <i>Raise</i>.'],
+        ['The crowd will ___ when the band walks in.', 'rise', ['raise'], 'The crowd stands up by itself (no object) → <i>rise</i>.'],
+        ['The farmers ___ chickens and goats.', 'raise', ['rise'], 'The farmers bring up animals (an object) → <i>raise</i>.'],
+        ['Smoke was ___ from the chimney.', 'rising', ['raising'], 'The smoke goes up by itself → <i>rise</i> → <i>rising</i>.'],
+        ['Our class is ___ money for the animal shelter.', 'raising', ['rising'], 'The class is collecting money (an object) → <i>raise</i> → <i>raising</i>.'],
+        ['The river has ___ two feet since the storm.', 'risen', ['raised'], 'The river goes up by itself → <i>rise</i>. With <i>has</i>: <i>risen</i>.'],
+        ['The workers ___ the flag at the start of the game.', 'raised', ['rose'], 'They lifted the flag (an object) → past of <i>raise</i> = <i>raised</i>.'],
+        ['The hot-air balloon slowly ___ into the sky.', 'rose', ['raised'], 'The balloon went up by itself → past of <i>rise</i> = <i>rose</i>.'],
+        ['Prices have ___ again at the snack bar.', 'risen', ['raised'], 'The prices went up (no object) → <i>rise</i>. With <i>have</i>: <i>risen</i>.'],
+        ['The store has ___ its prices again.', 'raised', ['risen'], 'The store pushed up its prices (an object) → <i>raise</i>. With <i>has</i>: <i>raised</i>.'],
+        ['Everyone ___ when the judge entered the room.', 'rose', ['raised'], 'Everyone stood up by themselves (no object) → past of <i>rise</i> = <i>rose</i>.'],
+        ['Mom ___ her voice so we could hear her.', 'raised', ['rose'], 'Mom made her voice (an object) louder → past of <i>raise</i> = <i>raised</i>.'],
+        ['The moon is ___ over the lake.', 'rising', ['raising'], 'The moon comes up by itself → <i>rise</i> → <i>rising</i>.'],
     ];
+
+    // ── Past perfect: which happened first? [sentence with {had …}, earlier event, later event, base verb] ──
+    const PP = [
+        ['When we arrived at the theater, the movie {had started}.', 'The movie started.', 'We arrived at the theater.', 'start'],
+        ['By the time Dad got home, we {had cleaned} the kitchen.', 'We cleaned the kitchen.', 'Dad got home.', 'clean'],
+        ['Mia {had finished} her homework before dinner was ready.', 'Mia finished her homework.', 'Dinner was ready.', 'finish'],
+        ['The bus {had left} when we reached the corner.', 'The bus left.', 'We reached the corner.', 'leave'],
+        ['I knew the answer because I {had read} the chapter.', 'I read the chapter.', 'I knew the answer.', 'read'],
+        ['When the firefighters came, the fire {had gone} out.', 'The fire went out.', 'The firefighters came.', 'go'],
+        ['Leo was tired because he {had run} five miles.', 'Leo ran five miles.', 'Leo was tired.', 'run'],
+        ['The snow {had melted} by the time spring came.', 'The snow melted.', 'Spring came.', 'melt'],
+        ['We {had eaten} all the cookies before Grandma arrived.', 'We ate all the cookies.', 'Grandma arrived.', 'eat'],
+        ['Ava couldn’t get in because she {had lost} her key.', 'Ava lost her key.', 'Ava couldn’t get in.', 'lose'],
+        ['When I woke up, the sun {had risen}.', 'The sun rose.', 'I woke up.', 'rise'],
+        ['The plants died because nobody {had watered} them.', 'Nobody watered the plants.', 'The plants died.', 'water'],
+        ['After the guests {had left}, we cleaned up.', 'The guests left.', 'We cleaned up.', 'leave'],
+        ['By noon, the hikers {had climbed} to the top.', 'The hikers climbed to the top.', 'It was noon.', 'climb'],
+        ['The game {had begun} when we found our seats.', 'The game began.', 'We found our seats.', 'begin'],
+        ['Kim smiled because she {had won} the race.', 'Kim won the race.', 'Kim smiled.', 'win'],
+        ['When Mom checked, the baby {had fallen} asleep.', 'The baby fell asleep.', 'Mom checked.', 'fall'],
+        ['The store {had closed} before we got there.', 'The store closed.', 'We got there.', 'close'],
+        ['Theo {had forgotten} his lunch, so I shared mine.', 'Theo forgot his lunch.', 'I shared my lunch.', 'forget'],
+        ['The ice cream {had melted} by the time we got home.', 'The ice cream melted.', 'We got home.', 'melt'],
+        ['Before the storm hit, we {had brought} the chairs inside.', 'We brought the chairs inside.', 'The storm hit.', 'bring'],
+        ['Nina was happy because her friend {had written} her a letter.', 'Her friend wrote her a letter.', 'Nina was happy.', 'write'],
+        ['When we got to the pond, the ducks {had flown} away.', 'The ducks flew away.', 'We got to the pond.', 'fly'],
+        ['Grandpa {had built} the treehouse before I was born.', 'Grandpa built the treehouse.', 'I was born.', 'build'],
+        ['By the time the teacher returned, we {had chosen} our partners.', 'We chose our partners.', 'The teacher returned.', 'choose'],
+        ['When the bell rang, Sofia {had already taken} her seat.', 'Sofia took her seat.', 'The bell rang.', 'take'],
+        ['The puppy was muddy because it {had dug} in the garden.', 'The puppy dug in the garden.', 'The puppy was muddy.', 'dig'],
+        ['When I checked the oven, the cake {had burned}.', 'The cake burned.', 'I checked the oven.', 'burn'],
+        ['We {had walked} two miles when it started to rain.', 'We walked two miles.', 'It started to rain.', 'walk'],
+        ['Jada {had practiced} for weeks before the recital.', 'Jada practiced for weeks.', 'The recital happened.', 'practice'],
+    ];
+
+    // ── Simple past or present perfect? [sentence with ___, right, wrong, clue] ──
+    const TW = [
+        ['I ___ that movie yesterday.', 'saw', 'have seen', 'yesterday'], ['I ___ that movie three times so far.', 'have seen', 'saw', 'so far'],
+        ['We ___ to Florida last summer.', 'went', 'have gone', 'last summer'], ['Maya ___ in this town since 2019.', 'has lived', 'lived', 'since 2019'],
+        ['Leo ___ his homework an hour ago.', 'finished', 'has finished', 'an hour ago'], ['Our team ___ the championship in 2022.', 'won', 'has won', 'in 2022'],
+        ['Grandpa ___ a new car last week.', 'bought', 'has bought', 'last week'], ['The baby ___ at seven o’clock this morning.', 'woke up', 'has woken up', 'at seven o’clock this morning'],
+        ['Dad ___ the dishes two days ago.', 'washed', 'has washed', 'two days ago'], ['Ava ___ the piano for five years now.', 'has played', 'played', 'for five years now'],
+        ['The snow ___ on Monday night.', 'started', 'has started', 'on Monday night'], ['Kim ___ her first tooth when she was six.', 'lost', 'has lost', 'when she was six'],
+        ['Have you ever ___ sushi?', 'eaten', 'ate', 'have … ever'], ['Last night we ___ pizza for dinner.', 'ate', 'have eaten', 'last night'],
+        ['Mr. Ortiz ___ at our school since I was in first grade.', 'has taught', 'taught', 'since I was in first grade'], ['The class ___ the museum in May.', 'visited', 'has visited', 'in May'],
+        ['I ___ my library book yesterday.', 'lost', 'have lost', 'yesterday'], ['My sister ___ four books so far this month.', 'has read', 'read', 'so far'],
+        ['They ___ to Chicago in 2021.', 'moved', 'have moved', 'in 2021'], ['We ___ that game last Saturday.', 'played', 'have played', 'last Saturday'],
+        ['The puppy ___ two of my socks since breakfast.', 'has chewed', 'chewed', 'since breakfast'], ['When I was little, I ___ afraid of the dark.', 'was', 'have been', 'when I was little'],
+        ['Mom ___ the cake an hour ago.', 'baked', 'has baked', 'an hour ago'], ['We ___ best friends since kindergarten.', 'have been', 'were', 'since kindergarten'],
+        ['Jamal ___ his arm in 2023.', 'broke', 'has broken', 'in 2023'], ['Our dog ___ with us for ten years now.', 'has lived', 'lived', 'for ten years now'],
+        ['The storm ___ the power out last night.', 'knocked', 'has knocked', 'last night'], ['I ___ three goals so far this game.', 'have scored', 'scored', 'so far'],
+        ['Grandma ___ me a letter on my birthday.', 'sent', 'has sent', 'on my birthday'], ['Has Ben ever ___ a horse?', 'ridden', 'rode', 'has … ever'],
+        ['The museum ___ in 1950.', 'opened', 'has opened', 'in 1950'], ['Lily ___ in the choir since September.', 'has sung', 'sang', 'since September'],
+        ['Two days ago, Sofia ___ her new bike to school.', 'rode', 'has ridden', 'two days ago'], ['The twins ___ in this school for three years now.', 'have been', 'were', 'for three years now'],
+        ['Dad ___ the fence last weekend.', 'painted', 'has painted', 'last weekend'], ['We ___ six inches of rain so far this week.', 'have had', 'had', 'so far'],
+        ['In 1969, astronauts ___ on the moon.', 'landed', 'have landed', 'in 1969'], ['Have you ever ___ a shooting star?', 'seen', 'saw', 'have … ever'],
+    ];
+
 
     // ── Daily-language-review sentences ──
     const DLR = [
@@ -288,10 +366,11 @@
                 html: `<table><tr><th>Family</th><th>Examples (present → past → past participle)</th></tr>
                     <tr><td><b>Past = participle</b></td><td>bring → brought → brought, catch → caught, teach → taught, buy → bought, think → thought,
                     keep → kept, sleep → slept, find → found, sit → sat, build → built, win → won, tell → told, say → said, make → made</td></tr>
-                    <tr><td><b>i → a → u</b></td><td>begin → began → begun, ring → rang → rung, sing → sang → sung, sink → sank → sunk, swim → swam → swum</td></tr>
+                    <tr><td><b>i → a → u</b></td><td>begin → began → begun, drink → drank → drunk, ring → rang → rung, sing → sang → sung, sink → sank → sunk, swim → swam → swum, shrink → shrank → shrunk, spring → sprang → sprung</td></tr>
+                    <tr><td><b>-ought / -aught</b></td><td>bring → brought, buy → bought, fight → fought, seek → sought, think → thought, catch → caught, teach → taught (past and participle the same)</td></tr>
                     <tr><td><b>-ew → -wn</b></td><td>blow → blew → blown, draw → drew → drawn, fly → flew → flown, grow → grew → grown,
                     know → knew → known, throw → threw → thrown</td></tr>
-                    <tr><td><b>All three the same</b></td><td>cut, hit, hurt, let, put, set, shut, spread, cost, read (spelled the same, but the past says "red")</td></tr>
+                    <tr><td><b>All three the same</b></td><td>cut, hit, hurt, let, put, set, shut, spread, cost, quit, burst, read (spelled the same, but the past says "red")</td></tr>
                     <tr><td><b>Participle ends in -en / -n</b></td><td>eat → ate → eaten, give → gave → given, take → took → taken, write → wrote → written,
                     ride → rode → ridden, break → broke → broken, choose → chose → chosen, freeze → froze → frozen, hide → hid → hidden,
                     fall → fell → fallen, forget → forgot → forgotten, speak → spoke → spoken, wear → wore → worn</td></tr>
@@ -308,6 +387,8 @@
                     <tr><td><s>We had ate lunch.</s></td><td><i>ate</i> can't follow <i>had</i></td><td>We <b>had eaten</b> lunch.</td></tr>
                     <tr><td><s>He brang his lunch.</s></td><td>not a real form</td><td>He <b>brought</b> his lunch.</td></tr>
                     <tr><td><s>They goed outside.</s></td><td>irregular, not -ed</td><td>They <b>went</b> outside.</td></tr></table>
+                    <p><b>Forms to cross out when you proofread:</b> <s>brung, brang</s> (brought) · <s>clumb</s> (climbed) · <s>drug</s> (dragged) · <s>busted</s> (burst) · <s>growed, knowed, throwed</s> (grew, knew, threw) ·
+                    <s>swang</s> (swung) · <s>have went, have ate, have wrote, had came, has ran, has began</s> (gone, eaten, written, come, run, begun).</p>
                     <div class="la-warn"><b>The helper check:</b> look to the left of the verb. See has, have, had or will have? Use the participle.
                     No helper? Use the past.</div>`,
             },
@@ -320,6 +401,11 @@
                     <tr><td><span class="hl3">Future perfect</span></td><td>will have + participle</td><td>it will be finished <b>before</b> a future time</td><td>By June, Ella <b>will have read</b> ten books.</td></tr></table>
                     <div class="la-key"><b>Use the helper to name the tense:</b> has/have → present perfect; had → past perfect; will have → future perfect.
                     No helper (just <i>went</i>, <i>saw</i>) → simple past.</div>
+                    <div class="la-key"><b>Why the past perfect exists:</b> it marks the <b>earlier</b> of two past events. "When we arrived, the film <b>had started</b>."
+                    First the film started, then we arrived. Without <i>had</i> ("When we arrived, the film started") it sounds as if the film began the moment we walked in.</div>
+                    <div class="la-warn"><b>A finished time needs the simple past.</b> Time words like <i>yesterday, last week, in 2020, an hour ago</i> name a finished time, so they never go with has/have:
+                    "<s>I have seen it yesterday.</s>" → "I <b>saw</b> it yesterday." Words that reach up to now — <i>since, for … now, so far, ever</i> — go with the present perfect:
+                    "I <b>have seen</b> it three times so far."</div>
                     <div class="la-warn"><b>has or have?</b> The helper must agree with the subject: he/she/it/one person → <b>has</b>; I, you, we, they → <b>have</b>.
                     "<s>The kids has drawn</s>" → "The kids <b>have</b> drawn."</div>`,
             },
@@ -338,14 +424,21 @@
                     is correct — not "<s>laid</s>" (you didn't put anything down).</div>`,
             },
             {
-                h: 'sit or set?',
+                h: 'sit or set? rise or raise?',
                 html: `<p><b>sit</b> and <b>set</b> work just like lie and lay. <b>Set</b> needs an object (you set <i>something</i> down). <b>Sit</b> doesn't.</p>
                     <table><tr><th></th><th>Meaning</th><th>Now</th><th>-ing</th><th>Past</th><th>has/have</th></tr>
                     <tr><td><b>sit</b></td><td>take a seat</td><td>sit / sits</td><td>sitting</td><td>sat</td><td>sat</td></tr>
                     <tr><td><b>set</b></td><td>put something somewhere</td><td>set / sets</td><td>setting</td><td>set</td><td>set</td></tr></table>
                     <ul><li>Please <b>sit</b> here. We <b>sat</b> in the front row.</li>
                     <li>Please <b>set</b> the vase on the shelf. Who is <b>setting</b> the table?</li></ul>
-                    <div class="la-tip"><b>Trick:</b> <i>set</i> and <i>put</i> both have a <b>t</b> and mean almost the same thing. If "put" fits, use <i>set</i>.</div>`,
+                    <div class="la-tip"><b>Trick:</b> <i>set</i> and <i>put</i> both have a <b>t</b> and mean almost the same thing. If "put" fits, use <i>set</i>.</div>
+                    <p><b>rise</b> and <b>raise</b> are the third pair. Things <b>rise</b> by themselves (the sun rises, bread dough rises). You <b>raise</b> something (raise your hand, raise the flag).</p>
+                    <div class="la-key"><b>One rule for all three pairs:</b> <i>lie, sit, rise</i> happen <b>by themselves</b>. <i>lay, set, raise</i> are done <b>to something</b>.</div>
+                    <table><tr><th>By itself</th><th>Past</th><th>has/have</th><th></th><th>To something</th><th>Past</th><th>has/have</th></tr>
+                    <tr><td>lie</td><td>lay</td><td>lain</td><td></td><td>lay</td><td>laid</td><td>laid</td></tr>
+                    <tr><td>sit</td><td>sat</td><td>sat</td><td></td><td>set</td><td>set</td><td>set</td></tr>
+                    <tr><td>rise</td><td>rose</td><td>risen</td><td></td><td>raise</td><td>raised</td><td>raised</td></tr></table>
+                    <p>Examples: The dough has <b>risen</b>. Please <b>raise</b> the blinds. The cat <b>lay</b> in the sun all morning. She has <b>laid</b> the forks on the table.</p>`,
             },
             {
                 h: 'Putting it together: verb detective',
@@ -363,7 +456,8 @@
             { topic: 'Principal parts', points: ['present → past → past participle', 'Regular: -ed, -ed (walked, has walked)', 'Irregular families: brought/brought, sang/sung, flew/flown, cut/cut, ate/eaten'] },
             { topic: 'Past vs. participle', points: ['Past stands alone: I saw', 'Participle needs a helper: I have seen', 'Never: I seen, has went, brang, goed'] },
             { topic: 'Perfect tenses', points: ['has/have + participle = present perfect', 'had + participle = past perfect (before another past event)', 'will have + participle = future perfect'] },
-            { topic: 'lie/lay, sit/set', points: ['lay & set need an object (put something down)', 'lie (lay, lain) & sit (sat) = rest, take a seat', 'Yesterday I lay down (past of lie)'] },
+            { topic: 'lie/lay, sit/set, rise/raise', points: ['lay, set & raise are done TO something', 'lie (lay, lain), sit (sat), rise (rose, risen) happen by themselves', 'Yesterday I lay down (past of lie)'] },
+            { topic: 'Choosing the tense', points: ['had + participle = the EARLIER of two past events', 'Finished time (yesterday, in 2020) → simple past', 'since, for … now, so far, ever → has/have + participle'] },
         ],
         examples: [
             { title: 'Principal parts', q: 'Write the past and the past participle of <b>throw</b>.', steps: ['Is it regular? "Yesterday I throwed" ✗ — it is irregular.', '<i>throw</i> is in the -ew/-wn family, like blow, grow, know.', 'Past: <i>threw</i>. Past participle: <i>(has) thrown</i>.'], answer: '<b>threw, thrown</b>' },
@@ -371,6 +465,8 @@
             { title: 'No helper', q: 'Fill in <b>swim</b>: "Last summer we ___ across the lake."', steps: ['Look left of the blank: no helper.', 'So use the simple past.', 'swim → <i>swam</i> → swum (i-a-u family).'], answer: 'Last summer we <b>swam</b> across the lake.' },
             { title: 'Name the tense', q: 'Name the tense: "By June, Ella <u>will have read</u> ten books."', steps: ['Find the helper: <i>will have</i>.', 'will have + past participle = future perfect.', 'It will be finished before a future time (June).'], answer: '<b>future perfect</b>' },
             { title: 'Make it perfect', q: 'Rewrite in the present perfect: "The twins ate the whole pizza."', steps: ['Present perfect = has/have + past participle.', '<i>The twins</i> is plural → <i>have</i>.', 'eat → ate → eaten.'], answer: '<b>The twins have eaten the whole pizza.</b>' },
+            { title: 'Which happened first?', q: '"When we arrived, the movie <b>had started</b>." Which happened first?', steps: ['Find the verb with <i>had</i>: <i>had started</i> is past perfect.', 'The past perfect marks the earlier of two past events.', 'So the movie started first; then we arrived.'], answer: '<b>The movie started</b> (then we arrived).' },
+            { title: 'Finished time', q: 'Choose: "I (saw / have seen) that movie yesterday."', steps: ['Find the time word: <i>yesterday</i>.', '<i>Yesterday</i> is a finished time — it is over.', 'A finished time takes the simple past, never has/have.'], answer: '<b>saw</b>' },
             { title: 'lie or lay?', q: 'Choose: "The dog is (lying / laying) in the sun."', steps: ['Is the dog putting something down? No — it is resting.', 'Resting with no object → <i>lie</i>.', 'lie + ing → <i>lying</i>.'], answer: 'The dog is <b>lying</b> in the sun.' },
             { title: 'Correct the sentence (4 errors)', q: 'Correct: "yesterday we goed to the park and seen a heron"', steps: ['Capital: <i>Yesterday</i>.', '<i>goed</i> is not a word → <i>went</i>.', 'No helper before <i>seen</i> → use the past <i>saw</i>. Add a period.'], answer: '<b>Yesterday we went to the park and saw a heron.</b>' },
         ],
@@ -475,12 +571,50 @@
                 },
             },
             {
-                id: 'lie-lay', name: 'lie/lay and sit/set', level: 2,
-                directions: 'Choose the correct word. Ask: is something being put down?',
+                id: 'past-perfect', name: 'Which happened first?', level: 2,
+                directions: 'The past perfect (had + past participle) marks the EARLIER of two past events. Answer each question.',
+                gen(rng) {
+                    const e = rng.pick(PP);
+                    const [sent, first, second, base] = e;
+                    const pp = sent.match(/\{(.+?)\}/)[1];
+                    const topic = 'pp-' + PP.indexOf(e);
+                    if (rng.bool() || pp.split(' ').length > 2) {
+                        return {
+                            topic, q: `<i>${sent.replace(/\{(.+?)\}/, '<b>$1</b>')}</i> Which happened first?`,
+                            ans: LA.mc(rng, first, [second]),
+                            hint: 'Find the verb with <b>had</b>. The past perfect always marks the event that happened earlier.',
+                            sol: `<b>${first}</b> The verb <i>${pp}</i> is past perfect, so that event came first. After it: ${second}`,
+                        };
+                    }
+                    return {
+                        topic, q: `<i>${sent.replace(/\{(.+?)\}/, `${LA.blank} (${base})`)}</i>`,
+                        ans: LA.text(pp),
+                        hint: 'This action happened before the other one. Use had + the past participle.',
+                        sol: `<b>${pp}</b> — it happened first, so use the past perfect: had + past participle.`,
+                    };
+                },
+            },
+            {
+                id: 'past-or-perfect', name: 'Simple past or present perfect?', level: 2,
+                directions: 'Choose the verb that fits. Look for the time words.',
+                gen(rng) {
+                    const e = rng.pick(TW);
+                    const [sent, right, wrong, clue] = e;
+                    const past = !/^(have|has)\b/.test(right) && !/^(eaten|ridden|seen)$/.test(right);
+                    return {
+                        q: blankIn(sent), ans: LA.mc(rng, right, [wrong], { inline: true }),
+                        hint: 'Does a time word name a finished time (yesterday, last week, in 2020, an hour ago)? Or does it reach up to now (since, for … now, so far, ever)?',
+                        sol: past ? `<b>${right}</b> — <i>${clue}</i> names a finished time, so use the simple past (never "has/have" with a finished time).` : `<b>${right}</b> — <i>${clue}</i> reaches up to now, so use the present perfect (has/have + past participle).`,
+                    };
+                },
+            },
+            {
+                id: 'lie-lay', name: 'lie/lay, sit/set, rise/raise', level: 2,
+                directions: 'Choose the correct word. Ask: is something being put down or lifted (lay, set, raise)? Or does it happen by itself (lie, sit, rise)?',
                 gen: LA.fromBank(LL, ([s, right, wrong, why], rng) => ({
                     q: blankIn(s),
                     ans: LA.mc(rng, right, wrong, { inline: true }),
-                    hint: 'Try "put" or "place" in the blank. If it fits (something is being put down), use lay or set. If someone just rests or takes a seat, use lie or sit.',
+                    hint: 'Is the verb done TO something (an object)? Then use lay, set or raise. If it happens by itself — resting, taking a seat, going up — use lie, sit or rise.',
                     sol: `${why} Answer: <b>${right}</b>.`,
                 })),
             },
@@ -575,8 +709,8 @@
             },
         ],
         assignment: [
-            ['reg-irreg', 4], ['past', 6], ['name-tense', 5],
-            ['parts', 4], ['choose-form', 6], ['fill-form', 6], ['lie-lay', 6],
+            ['reg-irreg', 3], ['past', 5], ['name-tense', 4],
+            ['parts', 3], ['choose-form', 5], ['fill-form', 5], ['past-perfect', 3], ['past-or-perfect', 3], ['lie-lay', 6],
             ['make-perfect', 3], ['fix-verb', 4], ['correct-sentence', 3], ['proofread', 2], ['write', 1],
         ],
     });

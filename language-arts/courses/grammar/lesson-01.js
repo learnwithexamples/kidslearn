@@ -159,6 +159,49 @@
         'carry the groceries inside', 'practice the piano after dinner', 'pack your lunch the night before', 'turn off the water while you brush',
     ];
 
+    // ── Write the question for the answer: [answer with {asked-about part}, first word, question] ──
+    const ASKQ = [
+        ['The bus leaves {at eight}.', 'When', 'When does the bus leave?'], ['{Yes}, the kitten is asleep.', 'Is', 'Is the kitten asleep?'],
+        ['{Maya} found the key.', 'Who', 'Who found the key?'], ['{Yes}, she likes plums.', 'Does', 'Does she like plums?'],
+        ['Leo lives {on Pine Street}.', 'Where', 'Where does Leo live?'], ['The twins ate {tacos} for dinner.', 'What', 'What did the twins eat for dinner?'],
+        ['{Yes}, Omar can whistle.', 'Can', 'Can Omar whistle?'], ['The game starts {at noon}.', 'When', 'When does the game start?'],
+        ['{Yes}, the store was open.', 'Was', 'Was the store open?'], ['{Grandma} baked the pie.', 'Who', 'Who baked the pie?'],
+        ['The cat is hiding {under the bed}.', 'Where', 'Where is the cat hiding?'], ['{Yes}, Dad fixed the sink.', 'Did', 'Did Dad fix the sink?'],
+        ['Ava chose {the blue} paint.', 'Which', 'Which paint did Ava choose?'], ['The baby is crying {because she is hungry}.', 'Why', 'Why is the baby crying?'],
+        ['{Yes}, they will come to the party.', 'Will', 'Will they come to the party?'], ['The puppy weighs {ten pounds}.', 'How much', 'How much does the puppy weigh?'],
+        ['Jamal has {three} sisters.', 'How many', 'How many sisters does Jamal have?'], ['{Yes}, the twins are in fourth grade.', 'Are', 'Are the twins in fourth grade?'],
+        ['That is {Mia’s} backpack.', 'Whose', 'Whose backpack is that?'], ['{Yes}, Ben plays the drums.', 'Does', 'Does Ben play the drums?'],
+        ['The movie ended {at nine}.', 'When', 'When did the movie end?'], ['{Priya} won the spelling bee.', 'Who', 'Who won the spelling bee?'],
+        ['The fish live {in the pond}.', 'Where', 'Where do the fish live?'], ['{Yes}, the kids finished their project.', 'Did', 'Did the kids finish their project?'],
+        ['Leo is reading {a mystery book}.', 'What', 'What is Leo reading?'], ['The bell rang {at three}.', 'When', 'When did the bell ring?'],
+        ['{Yes}, the water is cold.', 'Is', 'Is the water cold?'], ['Mr. Ruiz teaches {music}.', 'What', 'What does Mr. Ruiz teach?'],
+        ['The kite got stuck {in the tree}.', 'Where', 'Where did the kite get stuck?'], ['{Yes}, Grandpa has a boat.', 'Does', 'Does Grandpa have a boat?'],
+        ['{Sofia} sings in the choir.', 'Who', 'Who sings in the choir?'], ['The bus was late {because of the snow}.', 'Why', 'Why was the bus late?'],
+        ['{Yes}, the owls hunt at night.', 'Do', 'Do the owls hunt at night?'], ['The library closes {at six}.', 'When', 'When does the library close?'],
+    ];
+    // ── Tag questions: [statement, right tag, wrong tags] ──
+    const TAGS = [
+        ['It’s cold today', 'isn’t it', ['is it', 'doesn’t it']], ['You can swim', 'can’t you', ['can you', 'don’t you']], ['Sam likes pizza', 'doesn’t he', ['does he', 'isn’t he']],
+        ['They aren’t home yet', 'are they', ['aren’t they', 'do they']], ['We won the game', 'didn’t we', ['did we', 'weren’t we']], ['The movie was fun', 'wasn’t it', ['was it', 'didn’t it']],
+        ['You don’t like spiders', 'do you', ['don’t you', 'are you']], ['Mia has a new bike', 'doesn’t she', ['does she', 'isn’t she']], ['The bus will come soon', 'won’t it', ['will it', 'doesn’t it']],
+        ['Leo isn’t sick', 'is he', ['isn’t he', 'does he']], ['You finished your homework', 'didn’t you', ['did you', 'aren’t you']], ['Dogs can’t climb trees', 'can they', ['can’t they', 'do they']],
+        ['The cookies smell good', 'don’t they', ['do they', 'aren’t they']], ['Your mom is a nurse', 'isn’t she', ['is she', 'doesn’t she']], ['We should go now', 'shouldn’t we', ['should we', 'don’t we']],
+        ['It rained all night', 'didn’t it', ['did it', 'wasn’t it']], ['You’re coming with us', 'aren’t you', ['are you', 'don’t you']], ['Kim wasn’t at school', 'was she', ['wasn’t she', 'did she']],
+        ['Grandpa can fix it', 'can’t he', ['can he', 'doesn’t he']], ['The twins live next door', 'don’t they', ['do they', 'aren’t they']], ['That was easy', 'wasn’t it', ['was it', 'isn’t it']],
+        ['You haven’t seen my keys', 'have you', ['haven’t you', 'did you']], ['Ava will be there', 'won’t she', ['will she', 'isn’t she']], ['Owls hunt at night', 'don’t they', ['do they', 'aren’t they']],
+        ['The pool isn’t open', 'is it', ['isn’t it', 'does it']], ['We need more glue', 'don’t we', ['do we', 'aren’t we']], ['Your brother plays soccer', 'doesn’t he', ['does he', 'isn’t he']],
+        ['The store closes at nine', 'doesn’t it', ['does it', 'isn’t it']], ['You didn’t forget', 'did you', ['didn’t you', 'do you']], ['It’s going to snow', 'isn’t it', ['is it', 'won’t it']],
+    ];
+    // ── Unscramble: correct sentences; the first word keeps its capital and the end mark is its own tile ──
+    const SCRAMBLE = [
+        'Sunflowers grew in the garden.', 'Where did you put my shoes?', 'The puppy chased its tail.', 'Please close the back door.', 'Can you help me carry this?',
+        'What a beautiful rainbow that is!', 'My brother plays the drums.', 'Is the library open today?', 'Hang your coat on the hook.', 'How fast the cheetah runs!',
+        'Our class planted six trees.', 'Did Grandma bake these cookies?', 'The baby fell asleep.', 'Who ate the last apple?', 'Wash your hands before lunch.',
+        'Bees make sweet honey.', 'Why is the sky blue?', 'Do you like green apples?', 'Feed the cat after school.', 'My grandma lives in Texas.',
+        'What a funny joke that was!', 'Are your cousins coming over?', 'The frog jumped into the pond.', 'How did the dog get out?', 'Leo found a shiny penny.',
+        'How tall that tree is!', 'Will the store be open?', 'Bring your lunch on Friday.',
+    ];
+
     // Paragraphs for the proofreading passage: [sentence without end mark, type].
     const PARAS = [
         { title: 'The Runaway Hamster', s: [['Our hamster, Peanut, got out of his cage last night', 'S'], ['Where could he be', 'Q'], ['Look under every bed', 'C'], ['We searched the whole house for an hour', 'S'], ['Wow, he was asleep inside my slipper', 'E']] },
@@ -271,6 +314,19 @@
                     <div class="la-tip"><b>Test:</b> Could someone answer it with "yes," "no," or a fact? Then it is a question.</div>`,
             },
             {
+                h: 'Two kinds of questions — and some look-alikes',
+                html: `<table><tr><th>Kind</th><th>Starts with</th><th>Answer</th><th>Example</th></tr>
+                    <tr><td><b>Yes/no question</b></td><td>a helping verb: is, are, was, do, does, did, can, will</td><td>yes or no</td><td><b>Is</b> the kitten asleep?</td></tr>
+                    <tr><td><b>Information question</b></td><td>a question word: who, what, when, where, why, how, which, whose</td><td>a fact</td><td><b>When</b> does the bus leave?</td></tr></table>
+                    <p><b>Making a question by moving one word.</b> With <i>is, are, was, can, will</i>, swap the helper and the subject: The cat <b>is</b> asleep. → <b>Is</b> the cat asleep?
+                    With any other verb, add <b>do, does</b> or <b>did</b> — and put the main verb back in its <b>plain form</b>:</p>
+                    <div class="la-rule">She like<b>s</b> plums. → <b>Does</b> she <b>like</b> plums? &nbsp; (not <s>Does she likes plums?</s>)</div>
+                    <p><b>Tag questions</b> add a tiny question to the end of a statement. A comma goes before the tag, and the sentence ends with ?:
+                    <i>It's cold<b>,</b> isn't it?</i> · <i>You can swim<b>,</b> can't you?</i> A yes statement gets a no tag; a no statement gets a yes tag.</p>
+                    <div class="la-warn"><b>Indirect questions end with a period.</b> <i>I wonder where the key is.</i> · <i>She asked whether we were ready.</i>
+                    These sentences <b>tell</b> about a question; nobody is being asked, so they are statements.</div>`,
+            },
+            {
                 h: 'Commands: the hidden "you"',
                 html: `<p>A <b>command</b> (also called a request) tells someone to do something. It usually starts with a verb, an action word.</p>
                     <div class="la-rule">(You) Feed the fish. &nbsp;|&nbsp; (You) Please pass the salt. &nbsp;|&nbsp; (You) Line up at the door.</div>
@@ -278,7 +334,8 @@
                     That is why <i>Sit down.</i> is a complete sentence even though it is only two words.</p>
                     <ul><li>Most commands end with a <b>period</b>: <i>Hang up your coat.</i></li>
                     <li>A command said with strong feeling or danger can end with <b>!</b>: <i>Watch out for that car!</i></li>
-                    <li>Adding <i>please</i> makes a polite command, and it still ends with a period.</li></ul>
+                    <li>Adding <i>please</i> makes a polite command, and it still ends with a period: <i>Please sit down.</i></li>
+                    <li>Commands can start with <b>Let's</b> (let us) when you include yourself: <i>Let's clean up together.</i></li></ul>
                     <div class="la-warn"><b>Tricky ones:</b> <i>Tell me where you found the shell.</i> has the word <i>where</i>, but it
                     is <b>not</b> a question. It starts with the verb <i>Tell</i> and tells someone to do something, so it is a command
                     with a period.</div>`,
@@ -322,7 +379,7 @@
         ],
         summary: [
             { topic: 'A sentence', points: ['A complete thought', 'Starts with a capital letter', 'Ends with . ? or !'] },
-            { topic: 'Statement & question', points: ['Statement tells → .', 'Question asks → ?', '"I wonder if…" only tells → .'] },
+            { topic: 'Statement & question', points: ['Statement tells → .', 'Question asks → ? (yes/no or who/what/when…)', 'Does she like… (not likes); tag: It’s cold, isn’t it?', '"I wonder if…" only tells → .'] },
             { topic: 'Command', points: ['Tells someone to do something', 'Hidden subject: you', 'Usually . (! if urgent)'] },
             { topic: 'Exclamation', points: ['Strong feeling → !', 'Clues: What a…, How…, Wow, Oh no', 'How tall that is! vs. How tall is that?'] },
         ],
@@ -351,6 +408,11 @@
                 title: 'Statement → question', q: 'Change into a question by moving the verb <b>can</b> to the front: <i>Carlos can play the guitar.</i>',
                 steps: ['Find the verb to move: <b>can</b>.', 'Put it first and give it the capital: <b>Can</b> Carlos…', '<i>Carlos</i> is a name, so he keeps his capital. End with a question mark.'],
                 answer: '<b>Can Carlos play the guitar?</b>',
+            },
+            {
+                title: 'Write the question', q: 'Write the question this sentence answers, starting with <b>When</b>: <i>The bus leaves <b>at eight</b>.</i>',
+                steps: ['The bold part (<i>at eight</i>) is a time, so the question word is <b>When</b>.', 'There is no is/can/will to move, so add <b>does</b> (one bus, present time).', 'With <i>does</i>, the verb goes back to its plain form: <i>leave</i>, not <i>leaves</i>.'],
+                answer: '<b>When does the bus leave?</b>',
             },
             {
                 title: 'Correct the sentence (3 mistakes)', q: 'Fix all 3 mistakes: <i>noah and i walked to school together?</i>',
@@ -402,6 +464,23 @@
                         q: `<i>${s}</i>`, ans: LA.choice2('Sentence', ['Sentence', 'Not a sentence']),
                         hint: 'Ask: Who or what is it about? What happens? Does it make sense all by itself?',
                         sol: cmd ? `It is a complete command. The subject is the hidden <i>you</i>: (You) ${lowerFirst(s)}` : `It tells who or what and what happens (or asks about it), so it is a complete thought.`,
+                    };
+                },
+            },
+            {
+                id: 'unscramble', name: 'Unscramble the sentence', level: 1,
+                directions: 'Put the words in order to make a sentence. The word with the capital letter goes first; the end mark goes last.',
+                gen(rng) {
+                    const sent = rng.pick(SCRAMBLE);
+                    const end = sent.slice(-1), words = sent.slice(0, -1).split(' ');
+                    let mixed = rng.shuffle(words);
+                    if (mixed.join(' ') === words.join(' ')) mixed = mixed.slice(1).concat(mixed[0]);
+                    const kind = end === '?' ? 'a question' : end === '!' ? 'an exclamation' : /^(Please|Hang|Wash|Feed|Bring)$/.test(words[0]) ? 'a command' : 'a statement';
+                    return {
+                        topic: 's-' + sentKey(sent),
+                        q: [...mixed, end].map(w => `<b>${w}</b>`).join(' / '), ans: LA.rewrite(sent),
+                        hint: 'Start with the capitalized word. Who or what is it about? What happens? Put the end mark last.',
+                        sol: `<b>${sent}</b> It is ${kind}.`,
                     };
                 },
             },
@@ -465,6 +544,19 @@
                 },
             },
             {
+                id: 'tag-question', name: 'Tag questions', level: 2,
+                directions: 'Choose the tag that finishes each question.',
+                gen(rng) {
+                    const [st, right, wrong] = rng.pick(TAGS);
+                    const neg = /n’t\b/.test(st);
+                    return {
+                        q: `${st}, ${LA.blank}?`, ans: LA.mc(rng, right, wrong, { inline: true }),
+                        hint: 'A yes statement gets a no tag, and a no statement gets a yes tag. Use the same helper verb (or do, does, did).',
+                        sol: `<b>${st}, ${right}?</b> The statement is ${neg ? 'negative, so the tag is positive' : 'positive, so the tag is negative'}, and it uses the matching helper. A comma comes before the tag, and the whole sentence is a question.`,
+                    };
+                },
+            },
+            {
                 id: 'change-type', name: 'Change the kind of sentence', level: 3,
                 directions: 'Change each sentence into the kind asked for. Use a capital letter and the correct end mark.',
                 gen(rng) {
@@ -496,6 +588,21 @@
                         ans: LA.rewrite(st),
                         hint: 'Start with the subject (who or what). Put the verb after it. What end mark does a statement need?',
                         sol: `Put the subject first, then <b>${verb}</b>, and end with a period: <b>${st}</b>`,
+                    };
+                },
+            },
+            {
+                id: 'ask-question', name: 'Write the question', level: 3,
+                directions: 'Each sentence is an answer. Write the question it answers, starting with the word in ( ). The bold part is what the question asks about.',
+                gen(rng) {
+                    const e = rng.pick(ASKQ);
+                    const [a, w, qn] = e;
+                    const yn = /^(Is|Are|Was|Do|Does|Did|Can|Will)$/.test(w);
+                    return {
+                        topic: 's-' + sentKey(qn),
+                        q: `<i>${a.replace(/\{(.+?)\}/, '<b>$1</b>')}</i> (${w})`, ans: LA.rewrite(qn),
+                        hint: yn ? 'A yes/no question starts with a helping verb. With do/does/did, the main verb goes back to its plain form (like, not likes).' : 'Start with the question word. If there is no is/are/was/can/will to move, add do, does or did — and use the plain form of the main verb.',
+                        sol: `<b>${qn}</b> ${/^(Do|Does|Did)\b/.test(qn) || /\b(do|does|did)\b/.test(qn) ? 'With do/does/did, the main verb is in its plain form.' : w === 'Who' ? 'When <i>who</i> is the subject, the rest stays in statement order.' : 'The helper verb moves in front of the subject.'}`,
                     };
                 },
             },
@@ -559,9 +666,9 @@
             },
         ],
         assignment: [
-            ['name-type', 6], ['end-mark', 6], ['sentence-or-not', 4],
-            ['capital-end', 5], ['fix-end-mark', 4], ['type-formal', 4], ['find-type', 4],
-            ['change-type', 4], ['correct-sentence', 4], ['paragraph', 1], ['write-own', 1],
+            ['name-type', 5], ['end-mark', 5], ['sentence-or-not', 3], ['unscramble', 3],
+            ['capital-end', 4], ['fix-end-mark', 3], ['type-formal', 4], ['find-type', 4], ['tag-question', 2],
+            ['change-type', 4], ['ask-question', 3], ['correct-sentence', 4], ['paragraph', 1], ['write-own', 1],
         ],
     }));
 })();

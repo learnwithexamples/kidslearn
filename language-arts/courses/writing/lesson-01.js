@@ -283,6 +283,37 @@
     const RO_CHOICES = ['Correct', 'Run-on'];
     const SFR3 = ['Sentence', 'Fragment', 'Run-on'];
 
+    // ── Choppy, stringy or just right? ──
+    const FLOW_LIST = ['Choppy', 'Stringy', 'Just right'];
+    const FLOW = {
+        Choppy: ['I have a kite. It is red. It has a tail.', 'We went to the pool. It was hot. The water was cold. We swam.', 'My dog is big. He is brown. He likes balls.',
+            'The bus came. We got on. It was full. We stood.', 'Mom made soup. It had carrots. It was hot. I ate it.', 'The cat sat. It saw a bird. It jumped. The bird flew.',
+            'It rained. We stayed in. We played cards. I won.', 'Leo has a bike. It is blue. It is new. He rides it.', 'The snow fell. It was deep. We got sleds. We went out.',
+            'I read a book. It was long. It was about space. I liked it.', 'The game started. Our team scored. They scored. We won.', 'The frog sat on a log. It was green. It croaked. It hopped away.'],
+        Stringy: ['I got my kite and I ran to the hill and the wind was strong so it went up but the string broke.',
+            'We went to the pool because it was hot and the water was cold so we screamed but we jumped in anyway.',
+            'My dog is big and he is brown and he likes balls so I throw them and he brings them back.',
+            'The bus was late so we waited and it was cold and my hands were freezing but Mom had gloves.',
+            'I wanted cereal but we had no milk so I made toast and the toast burned so I ate a banana.',
+            'Our class went to the zoo and we saw lions and the lions were sleeping so we went to the monkeys and they were loud.',
+            'I like summer because it is warm and because there is no school and because we go to the lake.',
+            'The storm came and the lights went out so we got candles but the candles were in the garage and it was dark.',
+            'Rosa practiced the piano because the recital was soon and she was nervous because her whole family was coming and she wanted to do well.',
+            'We built a snowman and it was huge so we gave it a hat but the wind blew the hat away and we chased it.',
+            'My brother took my ball so I told Mom and Mom said to share but it was my ball so I was mad.',
+            'The puppy chewed a shoe and he chewed a sock and Dad saw him so he put the puppy outside and the puppy cried.'],
+        'Just right': ['When the wind picked up, my red kite climbed above the hill.', 'Our big brown dog loves to chase tennis balls.', 'The bus was late, so we waited in the cold.',
+            'Because we had no milk, I made toast for breakfast.', 'At the zoo, we watched the noisy monkeys swing from rope to rope.', 'The lights went out during the storm, so we lit candles.',
+            'Rosa practiced the piano every day before her recital.', 'We built a huge snowman and gave it Dad\'s old hat.', 'The green frog croaked once and hopped off the log.',
+            'After the long game, our tired team celebrated with pizza.', 'My new blue bike has a bell and a basket.', 'Snow fell all night, and by morning it was knee-deep.'],
+    };
+    const FLOW_ITEMS = Object.entries(FLOW).flatMap(([k, l]) => l.map(x => [x, k]));
+    const FLOW_WHY = {
+        Choppy: 'Many short sentences in a row, one tiny fact each. Join the ones that belong together.',
+        Stringy: 'One long sentence held together by <i>and, so, but, because</i> again and again. Break it up and keep only the joins you need.',
+        'Just right': 'Related ideas are joined once, and the sentence is easy to read.',
+    };
+
     LA.register({
         course: 'writing',
         id: 1,
@@ -366,7 +397,13 @@
                     <p>Fix it by breaking it into separate sentences. Take out the extra <i>and then</i>s. You can keep one
                     <i>Then</i> to start a sentence if it helps show the order.</p>
                     <div class="la-model">We went to the fair. We rode the Ferris wheel. Then my brother won a goldfish. We drove home.</div>
-                    <div class="la-tip">In Step 6 you will learn time-order words like <i>first, next</i> and <i>finally</i> to link these sentences smoothly.</div>`,
+                    <div class="la-tip">In Step 6 you will learn time-order words like <i>first, next</i> and <i>finally</i> to link these sentences smoothly.</div>
+                    <p>Writing can go wrong in two opposite ways. Aim for the middle:</p>
+                    <table><tr><th>Choppy</th><th>Stringy</th><th>Just right</th></tr>
+                    <tr><td>many short sentences in a row</td><td>one long sentence glued with <i>and, so, but, because</i> again and again</td><td>related ideas joined once</td></tr>
+                    <tr><td><i>I have a kite. It is red. It has a tail.</i></td><td><i>I got my kite and I ran to the hill and the wind was strong so it went up but the string broke.</i></td><td><i>When the wind picked up, my red kite climbed above the hill.</i></td></tr></table>
+                    <div class="la-rule">Rule of thumb: no more than one <i>because</i> in a sentence — and watch out for a long chain of <i>and… so… but…</i>.</div>
+                    <p>Step 2 shows you how to fix choppy writing by combining sentences.</p>`,
             },
             {
                 h: 'Putting it together: check every sentence',
@@ -544,6 +581,19 @@
                     if (r === 2) { const p = fresh(rng, PAIRS, 'PAIRS'); return { q: rng.bool() ? fused(p) : splice(p), ans: LA.mc(null, 'Run-on', SFR3, { keepOrder: true }), hint, sol: `Two sentences are crashed together: <i>${p[0]}</i> / <i>${p[1]}</i>. Fix: <i>${joined(p)}</i>` }; }
                     const s = rng.pick(rng.bool(0.7) ? SENT : LONG_OK);
                     return { q: s, ans: LA.mc(null, 'Sentence', SFR3, { keepOrder: true }), hint, sol: 'It has a subject and a predicate, tells one complete thought, and has nothing crashed into it.' };
+                },
+            },
+            {
+                id: 'choppy-stringy', name: 'Choppy, stringy or just right?', level: 2,
+                directions: 'Is the writing choppy, stringy or just right? Circle the answer.',
+                gen(rng) {
+                    const [x, k] = rng.pick(FLOW_ITEMS);
+                    return {
+                        q: x,
+                        ans: LA.mc(null, k, FLOW_LIST, { keepOrder: true, inline: true }),
+                        hint: 'Count the sentences, then count the joining words (and, so, but, because).',
+                        sol: `<b>${k}.</b> ${FLOW_WHY[k]}`,
+                    };
                 },
             },
             {

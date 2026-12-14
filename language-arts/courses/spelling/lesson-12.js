@@ -208,7 +208,7 @@
             { applaud: 'comes from a Latin word meaning “to clap”', fraud: 'comes from a Latin word meaning “a trick” or “cheating”' }],
         ['duc', 'lead', ['produce', 'introduce', 'reduce', 'conductor', 'educate'],
             { duck: 'is an old English word for the bird that “ducks” (dives) under water' }],
-        ['form', 'shape', ['transform', 'uniform', 'reform', 'formation', 'conform', 'inform'],
+        ['form', 'shape', ['transform', 'uniform', 'reform', 'formation', 'conform'],
             { former: 'comes from an old English word meaning “first” or “earlier”', formidable: 'comes from a Latin word meaning “fear”' }],
         ['mar', 'sea', ['marine', 'submarine', 'maritime', 'mariner', 'aquamarine'],
             { market: 'comes from a Latin word meaning “to buy and sell”', marble: 'comes from a Greek word meaning “shining stone”', marvel: 'comes from a Latin word meaning “wonderful”' }],
@@ -280,6 +280,7 @@
         ['strong', 'strength', 'a noun ending in -th', 'o → e', ['strongth', 'strenth']],
         ['speak', 'speech', 'the noun that names a talk given to an audience', 'ea → ee, k → ch', ['speach', 'speeche']],
     ].map(([base, word, want, shift, bad]) => ({ base, word, want, shift, bad }));
+    const endSentence = t => (t.endsWith('”') ? t.slice(0, -1) + '.”' : t + '.');
     const shiftWhy = s => `<i>${s.base}</i> → <b>${s.word}</b>: the family changes its spelling (${s.shift}).`;
 
     // ── The most-misspelled words: [word, typical misspellings, trick] ──
@@ -775,7 +776,7 @@
                         q: `<b>${f.root}</b> = “${f.mean}”`,
                         ans: LA.mc(rng, imp, real, { inline: true }),
                         hint: `All four words have the letters <b>${f.root}</b>. Which word has nothing to do with “${f.mean}”?`,
-                        sol: `<i>${imp}</i> has the letters <b>${f.root}</b>, but it ${f.imp[imp]}. ${real.map(w => `<i>${w}</i>`).join(', ')} all have to do with “${f.mean}.”`,
+                        sol: `<i>${imp}</i> has the letters <b>${f.root}</b>, but it ${endSentence(f.imp[imp])} ${real.map(w => `<i>${w}</i>`).join(', ')} all have to do with “${f.mean}.”`,
                         topic: 'fam-' + f.root,
                     };
                 },

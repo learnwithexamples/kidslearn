@@ -70,6 +70,10 @@
         ['___ answers were different.', 'Ana', 'Rosa', 0, 'Ana and Rosa each gave an answer.'], ['___ voices sound very different.', 'Mom', 'Dad', 0, 'Mom and Dad each sang a song.'],
         ['___ slippers are by the door.', 'Grandma', 'Grandpa', 0, 'Grandma and Grandpa each have a pair.'], ['___ phones rang at the same time.', 'Lily', 'Ivan', 0, 'Lily and Ivan each have a phone.'],
         ['___ scooters are both red.', 'Leo', 'Max', 0, 'Leo and Max each have a scooter.'], ['___ lockers are next to each other.', 'Nora', 'Malik', 0, 'Nora and Malik each have a locker.'],
+        ['___ grandmother lives in Texas.', 'Eli', 'Jada', 1, 'Eli and Jada are brother and sister.'], ['___ snowman has a carrot nose.', 'Ben', 'Ava', 1, 'Ben and Ava built one snowman together.'],
+        ['___ boat is tied to the dock.', 'Uncle Joe', 'Aunt Pam', 1, 'They own one boat together.'], ['___ poster won the contest.', 'Theo', 'Mia', 1, 'Theo and Mia made one poster together.'],
+        ['___ coats are hanging by the door.', 'Eli', 'Jada', 0, 'Eli and Jada each have a coat.'], ['___ sandcastles were washed away.', 'Ben', 'Ava', 0, 'Ben and Ava each built a sandcastle.'],
+        ['___ report cards came home today.', 'Kim', 'Omar', 0, 'Kim and Omar each got a report card.'], ['___ kites got stuck in the same tree.', 'Zoe', 'Kai', 0, 'Zoe and Kai each flew a kite.'],
     ];
     const jointForms = ([, a, b]) => ({ joint: `${a} and ${b}${A}s`, sep: `${a}${A}s and ${b}${A}s`, half: `${a}${A}s and ${b}`, none: `${a} and ${b}` });
 

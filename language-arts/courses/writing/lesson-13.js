@@ -21,6 +21,8 @@
     const L = 'ABCDEFGHIJ';
     const para = sents => `<p class="la-para" style="text-indent:2em;margin:6px 0">${sents.join(' ')}</p>`;
     const list = sents => `<ul style="margin:4px 0">${sents.map(s => `<li>${s}</li>`).join('')}</ul>`;
+    // Quote a sentence in a solution; a sentence that already holds a quotation gets single inner marks.
+    const qt = x => `“${x.replace(/“/g, '‘').replace(/”/g, '’')}”`;
     const lettered = sents => sents.map((s, i) => `<b>${L[i]}</b>. ${s}`).join('<br>');
 
     // ── The essay bank ──
@@ -75,7 +77,7 @@
             id: 'swim', g: 'sport', subj: 'learning to swim',
             prompt: 'Should every child learn to swim? Write an essay that states your opinion and gives three reasons.',
             hooks: [['question', 'What would you do if you fell off a dock into deep water?'], ['bold', 'Swimming is not just a sport — it is a skill that can save your life.']],
-            bg: ['Lakes, pools, rivers, and beaches are all around us.', 'Each summer, many kids spend hours in or near that water.'],
+            bg: ['Lakes, pools, rivers, and beaches are all around us.', 'Each summer, many kids spend hours swimming and playing in these places.'],
             thesis: 'Every child should learn to swim because swimming keeps them safe, gives them great exercise, and offers fun that lasts a lifetime.',
             pts: ['safety', 'exercise', 'lifelong fun'],
             ts: ['To begin with, knowing how to swim keeps kids safe around water.', 'Swimming is also one of the best kinds of exercise.', 'Best of all, swimming is fun that can last a whole lifetime.'],
@@ -94,7 +96,7 @@
             id: 'library', g: 'learn', subj: 'public libraries',
             prompt: 'Why is a public library important to a town? Write an essay with three reasons.',
             hooks: [['fact', 'A library card is free, yet it unlocks thousands of books, movies, and magazines.'], ['scene', 'Picture a quiet room filled with books on every subject you can imagine, and all of them are yours to borrow.']],
-            bg: ['Almost every town and city has a public library.', 'Anyone who lives nearby can use it, from babies to grandparents.'],
+            bg: ['Almost every town and city has a public library.', 'Anyone who lives in that town can use it, from babies to grandparents.'],
             thesis: 'Public libraries are treasures for a town because they offer free books, quiet places to study, and fun events.',
             pts: ['free books', 'quiet study space', 'fun events'],
             ts: ['First, a library lends books for free.', 'Libraries also give people a quiet place to study.', 'Finally, libraries host fun events for the whole community.'],
@@ -113,7 +115,7 @@
             id: 'recess', g: 'school', subj: 'recess',
             prompt: 'Should recess ever be cut? Write an essay that states your opinion and gives three reasons.',
             hooks: [['question', 'What is the one part of the school day that nobody ever wants to miss?'], ['bold', 'Recess is not a break from learning; it is part of learning.']],
-            bg: ['Most elementary schools give students a short break to play outside.', 'Some people think this break should be cut to make room for more lessons.'],
+            bg: ['Most elementary schools give students a short break to play outside.', 'Some people think this outdoor playtime should be cut to make room for more lessons.'],
             thesis: 'Recess should never be cut because it gives kids exercise, builds friendships, and helps students focus.',
             pts: ['exercise', 'friendships', 'better focus'],
             ts: ['First of all, recess gets kids moving.', 'Recess also helps kids make and keep friends.', 'Most important, recess helps students focus when they return to class.'],
@@ -170,7 +172,7 @@
             id: 'camping', g: 'outdoors', subj: 'family camping trips',
             prompt: 'Why is camping a great family trip? Write an essay with three reasons.',
             hooks: [['scene', 'Imagine falling asleep to the sound of crickets while the stars shine through the tent window.'], ['bold', 'The best family vacation does not need a hotel at all.']],
-            bg: ['Camping means sleeping outdoors in a tent or a cabin, often in a park or forest.', 'Families of all sizes enjoy it, from first-timers to experts.'],
+            bg: ['Camping means sleeping outdoors in a tent or a cabin, often in a park or forest.', 'Whether they choose a tent or a cabin, families of all sizes enjoy sleeping close to the outdoors.'],
             thesis: 'Camping is a great family trip because it brings people close to nature, teaches new skills, and creates time together.',
             pts: ['nature', 'new skills', 'family time'],
             ts: ['First, camping brings families close to nature.', 'Camping also teaches useful new skills.', 'Most important of all, camping gives families time together.'],
@@ -227,7 +229,7 @@
             id: 'teams', g: 'sport', subj: 'team sports',
             prompt: 'Should kids play a team sport? Write an essay that states your opinion and gives three reasons.',
             hooks: [['quote', 'Our soccer coach always says, “Nobody wins alone.”'], ['bold', 'Some of the most important lessons in life are learned on a playing field.']],
-            bg: ['Millions of kids play on teams for sports like soccer, basketball, and baseball.', 'They spend hours each week at practices and games.'],
+            bg: ['Millions of kids play on teams for sports like soccer, basketball, and baseball.', 'These players spend hours each week at practices and games.'],
             thesis: 'Kids should play a team sport because it builds fitness, teaches cooperation, and helps them learn to handle losing.',
             pts: ['fitness', 'cooperation', 'handling losing'],
             ts: ['To begin with, team sports build fitness.', 'Team sports also teach players to cooperate.', 'Finally, team sports teach kids how to handle losing.'],
@@ -265,7 +267,7 @@
             id: 'cooking', g: 'food', subj: 'learning to cook',
             prompt: 'Should every child learn to cook? Write an essay that states your opinion and gives three reasons.',
             hooks: [['scene', 'Imagine the smell of warm bread that you baked with your own hands.'], ['question', 'Could you make yourself a healthy dinner tonight if you had to?']],
-            bg: ['Many kids eat meals every day without knowing how they were made.', 'Cooking is a skill they could start learning in elementary school.'],
+            bg: ['Many kids eat meals every day without knowing how they were made.', 'Yet cooking is a skill these kids could start learning in elementary school.'],
             thesis: 'Every child should learn to cook because cooking leads to healthier eating, uses math and reading skills, and builds independence.',
             pts: ['healthy eating', 'math and reading', 'independence'],
             ts: ['First, kids who cook tend to eat healthier food.', 'Cooking also puts math and reading skills to work.', 'Most important of all, cooking makes kids more independent.'],
@@ -303,7 +305,7 @@
             id: 'forests', g: 'outdoors', subj: 'forests',
             prompt: 'Why do forests matter? Write an informative essay with three main points.',
             hooks: [['fact', 'A single large tree can be home to hundreds of kinds of insects, birds, and other creatures.'], ['scene', 'Imagine walking under tall trees where the air is cool, the ground is soft, and birds are calling all around you.']],
-            bg: ['Forests cover about one-third of the land on Earth.', 'They grow in hot places, cold places, and everywhere in between.'],
+            bg: ['Forests cover about one-third of the land on Earth.', 'Some of that forest land is hot and steamy, and some is cold and snowy.'],
             thesis: 'Forests matter because they clean the air, give animals homes, and hold the soil in place.',
             pts: ['clean air', 'animal homes', 'holding the soil'],
             ts: ['First, forests help keep the air clean.', 'Forests also give animals a place to live.', 'Most important, forests hold the soil in place.'],
@@ -322,7 +324,7 @@
             id: 'firstaid', g: 'health', subj: 'learning first aid',
             prompt: 'Should kids learn first aid? Write an essay that states your opinion and gives three reasons.',
             hooks: [['question', 'Would you know what to do if a friend cut their hand badly on the playground?'], ['bold', 'The first person to help in an emergency is often not a doctor.']],
-            bg: ['Accidents can happen anywhere: at home, at school, or on a hike.', 'In those first few minutes, someone nearby has to know how to help.'],
+            bg: ['Accidents can happen anywhere: a fall at home, a scrape at school, or a twisted ankle on a hike.', 'In the first minutes after any of these accidents, someone nearby has to know how to help.'],
             thesis: 'Kids should learn first aid because it helps them act in an emergency, builds confidence, and protects the people they love.',
             pts: ['acting in an emergency', 'confidence', 'protecting loved ones'],
             ts: ['First of all, first aid teaches kids what to do in an emergency.', 'Learning first aid also builds confidence.', 'Most important of all, first aid helps kids protect the people they love.'],
@@ -379,7 +381,7 @@
             id: 'cats', g: 'pets', subj: 'cats as apartment pets',
             prompt: 'What is the best pet for an apartment? Write an essay that states your opinion and gives three reasons.',
             hooks: [['bold', 'For people who live in apartments, the perfect pet purrs.'], ['question', 'What pet fits in a small home, stays quiet all day, and never needs a walk in the rain?']],
-            bg: ['Many families live in apartments with no yard.', 'Choosing a pet for a small space like that takes careful thought.'],
+            bg: ['Many families live in apartments with no yard.', 'With no yard to play in, a pet for that kind of home must be chosen with care.'],
             thesis: 'Cats are the best pets for an apartment because they need little space, stay quiet, and take care of themselves.',
             pts: ['little space', 'quiet', 'independence'],
             ts: ['First of all, cats do not need much space.', 'Cats are also quiet neighbors.', 'Finally, cats are very independent.'],
@@ -474,7 +476,7 @@
             id: 'chess', g: 'arts', subj: 'chess as a hobby',
             prompt: 'What is a hobby worth trying? Write an essay about chess (or another hobby) with three reasons.',
             hooks: [['fact', 'People have been playing chess for about 1,500 years.'], ['quote', 'My uncle always tells me, “In chess, as in life, think before you move.”']],
-            bg: ['Chess is a board game for two players, and each player has sixteen pieces.', 'The goal of the game is to trap the other player’s king.'],
+            bg: ['Chess is a board game for two players, and each player has sixteen pieces.', 'Each player tries to use those pieces to trap the other player’s king.'],
             thesis: 'Chess is a hobby worth trying because it builds thinking skills, teaches patience, and can be played by almost anyone.',
             pts: ['thinking skills', 'patience', 'anyone can play'],
             ts: ['First of all, chess builds thinking skills.', 'Chess also teaches patience.', 'Best of all, almost anyone can play chess.'],
@@ -486,7 +488,7 @@
             restate: 'All in all, chess is a hobby that is easy to start and fun for a lifetime.',
             sum: 'It sharpens the mind, teaches patience, and welcomes players of every age.',
             final: 'Find a board, ask a friend to play, and make your first move.',
-            newIdea: 'Chess can also be played on a computer.',
+            newIdea: 'Chess players can also win trophies at tournaments.',
             changed: 'All in all, chess is a hobby only for experts.',
         },
         {
@@ -512,7 +514,7 @@
             id: 'parks', g: 'outdoors', subj: 'visiting a national park',
             prompt: 'What is a place every family should visit? Write an essay with three reasons.',
             hooks: [['question', 'Have you ever seen a geyser shoot hot water high into the sky?'], ['fact', 'The United States has more than sixty national parks.']],
-            bg: ['A national park is land that the government protects for everyone to enjoy.', 'These parks hold some of the country’s most amazing places.'],
+            bg: ['A national park is land that the government protects for everyone to enjoy.', 'Such protected land holds some of the country’s most amazing places.'],
             thesis: 'Every family should visit a national park because the parks offer amazing views, wild animals, and outdoor adventures.',
             pts: ['amazing views', 'wild animals', 'outdoor adventures'],
             ts: ['First, national parks have some of the most amazing views on Earth.', 'National parks are also home to wild animals.', 'Finally, the parks are full of outdoor adventures.'],
@@ -524,7 +526,7 @@
             restate: 'As you can see, a national park is a trip every family should take.',
             sum: 'Stunning views, wild animals, and exciting adventures are waiting in every park.',
             final: 'Look at a map tonight and find the national park closest to your home.',
-            newIdea: 'Many parks also have museums about local history.',
+            newIdea: 'National parks also bring money to the towns nearby.',
             changed: 'As you can see, national parks are only for expert hikers.',
         },
     ];
@@ -725,7 +727,7 @@
                     <tr><td>❌ A <b>question</b></td><td>Are snow days fun?</td><td>The reader still does not know YOUR answer.</td></tr>
                     <tr><td>❌ <b>Too broad</b></td><td>Weather is important in every way.</td><td>A whole library could not prove it. It will not fit in five paragraphs.</td></tr>
                     <tr><td>✅ <b>Strong thesis</b></td><td>Snow days are the best days of winter because of sledding, snowball fights, and hot cocoa.</td><td>Topic + main point + three reasons.</td></tr></table>
-                    <div class="la-tip">Test your thesis: could someone ask “How do you know?” If yes, you have something to prove — good! If the answer is “Everybody knows that,” it is just a fact.</div>`,
+                    <div class="la-tip">Test your thesis: could a reader ask “Why?” and need a whole essay to get the answer? Good — you have something to prove. If the only reply is “Everybody knows that,” it is just a fact.</div>`,
             },
             {
                 h: 'Body paragraphs: one point each',
@@ -869,7 +871,7 @@
                     const e = pickFresh(rng, 'E', E);
                     const h = rng.int(0, 1);
                     const s = intro(e, h);
-                    const k = rng.int(0, 3);
+                    const k = pickFresh(rng, 'ik', [0, 1, 2, 3]);
                     const a = INTRO_PARTS[k === 0 ? 0 : k === 3 ? 2 : 1];
                     const shown = s.map((x, i) => (i === k ? `<u>${x}</u>` : x));
                     const why = [
@@ -892,7 +894,7 @@
                 directions: 'Is the sentence a strong thesis statement? If not, what is wrong with it? Circle the answer.',
                 gen(rng) {
                     const e = pickFresh(rng, 'E', E);
-                    const kind = rng.pick([0, 0, 1, 2, 3, 4]);
+                    const kind = pickFresh(rng, 'tk', [0, 1, 2, 3, 4]);
                     const s = [e.thesis, e.announce, e.fact, e.question, e.broad][kind];
                     const why = [
                         'It names the topic, says what the writer will prove, and lists the three points.',
@@ -916,7 +918,7 @@
                 gen(rng) {
                     const e = pickFresh(rng, 'E', E);
                     const [type, hook] = rng.pick(e.hooks);
-                    if (rng.bool(0.5)) {
+                    if (pickFresh(rng, 'hk', [0, 1])) {
                         return {
                             topic: tags(e, 'H'),
                             q: `What kind of hook is this? <i>${hook}</i>`,
@@ -932,7 +934,7 @@
                         q: `Thesis: <b>${e.thesis}</b><br>Which sentence is the best <b>hook</b> for this essay?`,
                         ans: LA.mc(rng, hook, [off, e.announce, e.fact]),
                         hint: 'A good hook grabs attention AND fits the topic. Watch out for a sentence about a different topic, an announcement, and a dull fact.',
-                        sol: `“${hook}” grabs attention and fits the topic. “${off}” is about a different topic, “${e.announce}” only announces, and “${e.fact}” is a dull fact that grabs no one.`,
+                        sol: `${qt(hook)} grabs attention and fits the topic. ${qt(off)} is about a different topic, ${qt(e.announce)} only announces, and ${qt(e.fact)} is a dull fact that grabs no one.`,
                     };
                 },
             },
@@ -954,7 +956,7 @@
                 directions: 'Read the plan for the three body paragraphs. Circle the letter of the thesis that covers ALL of them.',
                 gen(rng) {
                     const e = pickFresh(rng, 'E', E);
-                    const useTs = rng.bool(0.5);
+                    const useTs = pickFresh(rng, 'pk', [true, false]);
                     return {
                         topic: tags(e, useTs ? 'TB' : 'T'),
                         q: useTs ? `Topic sentences of the three body paragraphs: ${list(e.ts)}Which thesis fits this essay?`
@@ -1017,9 +1019,10 @@
                 directions: 'Read the thesis and the conclusion. Answer the question. Circle the letter.',
                 gen(rng) {
                     const e = pickFresh(rng, 'E', E);
-                    if (rng.bool(0.6)) {
+                    const ck = pickFresh(rng, 'ck', [0, 1, 2, 3, 4]);
+                    if (ck < 4) {
                         const c = [e.restate, e.sum, e.newIdea, e.final];
-                        const k = rng.int(0, 3);
+                        const k = ck;
                         const a = [0, 1, 3, 2][k];
                         const why = [
                             'It says the thesis again in new words, often with a signal like “In conclusion.”',
@@ -1088,7 +1091,7 @@
                 directions: 'Writing task. Write the part of the essay that each item asks for.',
                 gen(rng) {
                     const e = pickFresh(rng, 'E', E);
-                    const kind = rng.pick(['thesis', 'thesis', 'intro', 'conclusion']);
+                    const kind = pickFresh(rng, 'wk', ['thesis', 'intro', 'thesis', 'conclusion']);
                     if (kind === 'thesis') {
                         return {
                             topic: tags(e, 'T'),

@@ -683,6 +683,36 @@
     ];
     const PLAN_ORG = '<table class="la-organizer"><tr><th>Big topic</th><th>Smaller topic</th><th>Just-right topic (one paragraph)</th></tr><tr><td></td><td></td><td></td></tr><tr><th>Detail 1</th><th>Detail 2</th><th>Detail 3</th></tr><tr><td></td><td></td><td></td></tr></table>';
 
+    // ── Peer conference comments ──
+    const NOT_HELPFUL = ['It\'s good.', 'Fix it.', 'I don\'t like it.', 'This is boring.', 'Nice job!', 'Make it better.', 'It\'s fine, I guess.',
+        'You should just start over.', 'I would never write about cats.', 'Change some stuff.', 'Mine is better.', 'Cool.', 'It needs more.',
+        'I didn\'t read all of it, but it looks okay.', 'Write about something else.', 'Too long.', 'Whatever you want is fine.', 'I stopped reading after the first line.'];
+    const HELPFUL = {
+        Praise: ['I could really picture the storm when you said the windows rattled.', 'Your first sentence about the snake in the mailbox made me want to keep reading.',
+            'Using "First," "Next," and "Finally" made your steps easy to follow.', 'The part where your dog stole the pie made me laugh out loud.',
+            'Your fact that sharks are older than dinosaurs surprised me.', 'The word "crept" really shows how quietly you moved.',
+            'Your ending circled back to the lost mitten, and that was clever.', 'The dialogue sounded just like real kids talking.'],
+        Question: ['What happened to the dog after the storm?', 'How did you feel when you crossed the finish line?', 'Where were you when you heard the noise?',
+            'How much flour do you need in step 2?', 'Who was the girl at the bus stop?', 'Why did your brother hide the key?',
+            'What did the cave smell like?', 'How long did it take the seeds to sprout?'],
+        Suggestion: ['Your opinion about cute penguins doesn\'t belong in a report, so maybe cut that sentence.', 'Try adding what the bakery smelled like.',
+            'You could move the sentence about lunch so the events are in order.', 'Maybe start with the moment the canoe tipped instead of with breakfast.',
+            'You could use a stronger word than "went" in the second sentence.', 'Try ending with what you learned from the race.',
+            'You might split the very long second sentence into two.', 'Try telling the steps in the order you really did them.'],
+    };
+    const PART_LABEL = { Praise: 'Something I liked (praise)', Question: 'A question', Suggestion: 'A suggestion' };
+    const PART_LIST = ['Praise', 'Question', 'Suggestion'].map(k => PART_LABEL[k]);
+    const HELP_ITEMS = Object.entries(HELPFUL).flatMap(([k, l]) => l.map(c => [c, k]));
+
+    // ── Genre checklists before publishing ──
+    const GENRE = {
+        'personal narrative': ['Shows how I felt', 'Focuses on one event', 'Dialogue between characters', 'An ending that tells what I learned', 'A hook that pulls the reader into the story', 'A problem and how it was solved'],
+        'how-to': ['A list of materials', 'Numbered steps', 'One action in each step', 'Exact amounts (one cup, two inches)', 'A title that starts with "How to"', 'Tips for what to do if something goes wrong'],
+        report: ['Facts from more than one source', 'A list of sources at the end', 'Facts sorted under subheadings', 'A closing that sums up the main facts', 'Facts in my own words, not copied', 'Diagrams or charts with labels'],
+        'opinion piece': ['My opinion stated clearly', 'Reasons that support my opinion', 'Strongest reason saved for last', 'A call to action', 'An answer to what the other side might say', 'Persuasive words such as should and must'],
+    };
+    const GENRES = Object.keys(GENRE);
+
     LA.register({
         course: 'writing',
         id: 7,
@@ -718,7 +748,10 @@
                     <p>Then plan with an organizer: a <b>list</b>, a <b>web</b> (topic in the middle, ideas around it), a <b>story map</b>
                     (beginning, middle, end), a <b>timeline</b>, or a <b>five-senses chart</b>.</p>
                     <div class="la-warn"><b>Common mistake:</b> picking a topic that is too big. "Sports" gives you a list of facts. "The day I
-                    scored my first goal" gives you a real story.</div>`,
+                    scored my first goal" gives you a real story.</div>
+                    <div class="la-tip"><b>Writing to a prompt on a test?</b> Spend two minutes on a <b>scratch plan</b> before you write:
+                    <i>What happened? When? Where?</i> then one line each for <b>Beginning / Middle / End</b> — and a possible <b>title</b>.
+                    Four short lines save you from getting lost halfway through.</div>`,
             },
             {
                 h: 'Step 2 — Draft: get it down',
@@ -740,7 +773,13 @@
                     <tr><td><b>S</b>ubstitute</td><td>Swap weak words for strong ones</td><td>The dog <s>went</s> <span class="hl2">dashed</span> across the yard.</td></tr></table>
                     <p>Also ask: Does my beginning grab the reader? Does my ending wrap it up? Do my sentences flow when I read them aloud?</p>
                     <div class="la-warn"><b>Revising is not recopying.</b> If your "revised" version has the exact same words, only neater,
-                    you have not revised yet.</div>`,
+                    you have not revised yet.</div>
+                    <p><b>Get a second pair of eyes: the peer conference.</b> Trade drafts with a partner. Read carefully, then give three things:</p>
+                    <table><tr><th>Give…</th><th>Helpful</th><th>Not helpful</th></tr>
+                    <tr><td>one thing you <b>liked</b></td><td>"I could picture the storm when you said the windows rattled."</td><td>"It's good."</td></tr>
+                    <tr><td>one <b>question</b></td><td>"What happened to the dog after the storm?"</td><td>"Huh?"</td></tr>
+                    <tr><td>one <b>suggestion</b></td><td>"Your opinion about cute penguins doesn't belong in a report."</td><td>"Fix it."</td></tr></table>
+                    <div class="la-tip">Helpful comments are <b>kind</b> and <b>specific</b>: they point to an exact part of the writing. The writer decides which suggestions to use.</div>`,
             },
             {
                 h: 'Step 4 — Proofread with CUPS: make it correct',
@@ -753,7 +792,12 @@
                     <div class="la-tip"><b>Usage or spelling?</b> If the wrong word is a <i>real word</i> used in the wrong place (<i>their</i> for
                     <i>there</i>), it is a <b>usage</b> mistake. If it is not a real word at all (<i>freind</i>), it is a <b>spelling</b> mistake.</div>
                     <div class="la-tip"><b>Proofreading tricks:</b> check <b>one kind of mistake per read</b> (first capitals, then end marks…);
-                    <b>read aloud</b> — your ears catch what your eyes skip; read <b>backward</b>, one word at a time, to catch spelling.</div>`,
+                    <b>read aloud</b> — your ears catch what your eyes skip; read <b>backward</b>, one word at a time, to catch spelling.</div>
+                    <p><b>Proofread in passes.</b> Read the draft several times, hunting for just one thing each time:</p>
+                    <ol><li><b>Pass 1 — Capitals:</b> every sentence start, every name, the word <i>I</i>.</li>
+                    <li><b>Pass 2 — Punctuation:</b> an end mark after every sentence, commas, apostrophes.</li>
+                    <li><b>Pass 3 — Spelling and usage:</b> slide a ruler or card under each line so you see one line at a time, and point to each word.</li></ol>
+                    <div class="la-key">Hunting for everything at once is how mistakes slip by. One pass, one target!</div>`,
             },
             {
                 h: 'Proofreading marks',
@@ -773,6 +817,11 @@
             {
                 h: 'Step 5 — Publish and share',
                 html: `<p>Now make a <b>final copy</b> with all your changes — neat, typed or in your best handwriting — and share it.</p>
+                    <p>Before you publish, check the <b>features of your kind of writing</b>:</p>
+                    <table><tr><th>Personal narrative</th><th>How-to</th><th>Report</th></tr>
+                    <tr><td>told with <i>I</i> and <i>me</i>; shows feelings; one event in time order; an ending that reflects</td>
+                    <td>materials list; numbered steps; order words; exact amounts</td>
+                    <td>a main idea; facts from more than one source, in your own words; a conclusion</td></tr></table>
                     <div class="la-chips"><span>read it to the class</span><span>class book</span><span>bulletin board</span><span>mail it</span><span>school newspaper</span><span>class website</span><span>family night</span></div>
                     <div class="la-warn"><b>Classic mix-ups:</b> fixing spelling before your ideas are good (revise first, then proofread);
                     thinking a neat copy is a revision; and skipping proofreading on the final copy — new mistakes can sneak in while you copy!</div>`,
@@ -791,7 +840,7 @@
         ],
         summary: [
             { topic: 'The five steps', points: ['Prewrite → Draft → Revise → Proofread → Publish', '"Please Don\'t Rush Printing Papers"', 'Narrow a big topic until it fits'] },
-            { topic: 'Revise = better (ARMS)', points: ['Add details', 'Remove off-topic or repeated parts', 'Move ideas into order', 'Substitute strong words'] },
+            { topic: 'Revise = better (ARMS)', points: ['Add details', 'Remove off-topic or repeated parts', 'Move ideas into order', 'Substitute strong words', 'Peer conference: one thing you liked, one question, one suggestion'] },
             { topic: 'Proofread = correct (CUPS)', points: ['Capitals, Usage, Punctuation, Spelling', 'Real word in the wrong place = usage; not a word = spelling', 'One kind of mistake per read; read aloud'] },
             { topic: 'Marks', points: ['≡ capital, / lowercase, ^ insert, ⊙ period', 'line + loop delete, circle + sp spelling, ¶ new paragraph'] },
         ],
@@ -803,6 +852,7 @@
             { title: 'Find 3 mistakes', q: 'Rewrite correctly. It has 1 capital letter, 1 spelling mistake and 1 punctuation mistake: <i>on Saturday, Maya and I rode our bikes to the libary</i>', steps: ['Capitals: the first word <i>on</i> → <i>On</i>.', 'Spelling: <i>libary</i> → <i>library</i> (say it slowly: li-BRAR-y).', 'Punctuation: it is a statement, so add a period.'], answer: '<b>On Saturday, Maya and I rode our bikes to the library.</b>' },
             { title: 'Which ARMS move?', q: 'Before: "Owls hunt at night. My uncle likes to fish at night. Owls fly silently." After: "Owls hunt at night. Owls fly silently." Which ARMS move did the writer make?', steps: ['Compare: what changed? A sentence is gone.', 'The sentence about the uncle is not about owls — it is off topic.', 'Taking out an off-topic sentence is <b>R</b>emove.'], answer: '<b>Remove</b>' },
             { title: 'Usage or spelling?', q: 'What kind of mistake is in this sentence? <i>We went inside because it was to hot.</i>', steps: ['Every word is a real word, so it is not a spelling mistake.', '<i>to</i> is the wrong word — the sentence needs <i>too</i> (meaning "very").', 'Using a real word in the wrong place is a usage mistake.'], answer: '<b>Usage</b>' },
+            { title: 'Helpful comment?', q: 'Is this a helpful comment on a draft? <i>"Fix it."</i>', steps: ['Does it name a part of the writing? No.', 'Does it say what to change or why? No.', 'The writer cannot use it.'], answer: '<b>Not helpful</b> — a helpful comment is specific: "You could use a stronger word than <i>went</i> in the second sentence."' },
         ],
         practice: [
             {
@@ -855,6 +905,49 @@
                         ans: LA.mc(rng, MARKNAME[type], wrong),
                         hint: 'Find the red mark. Is it under a letter, through a letter or word, above a caret (^), a circle, or a symbol like ⊙, ¶, # or ⁀?',
                         sol: WHYMARK[type],
+                    };
+                },
+            },
+            {
+                id: 'helpful-comment', name: 'Helpful comment or not?', level: 1,
+                directions: 'A classmate wrote this comment on a draft. Is it helpful? Circle the answer.',
+                gen(rng) {
+                    const good = rng.bool();
+                    const c = good ? rng.pick(HELP_ITEMS)[0] : rng.pick(NOT_HELPFUL);
+                    return {
+                        q: `"${c}"`,
+                        ans: LA.choice2(good ? 'Helpful' : 'Not helpful', ['Helpful', 'Not helpful']),
+                        hint: 'A helpful comment is kind and SPECIFIC: it names a part of the writing, asks about it, or suggests one change.',
+                        sol: good ? 'Helpful: it points to a specific part of the writing, so the writer knows exactly what worked or what to try.' : 'Not helpful: it is too vague (or unkind) for the writer to know what to keep or change.',
+                    };
+                },
+            },
+            {
+                id: 'conference-part', name: 'Praise, question or suggestion?', level: 2,
+                directions: 'In a peer conference you say one thing you liked, ask one question and give one suggestion. Which one is each comment?',
+                gen(rng) {
+                    const [c, k] = rng.pick(HELP_ITEMS);
+                    return {
+                        q: `"${c}"`,
+                        ans: LA.mc(null, PART_LABEL[k], PART_LIST, { keepOrder: true }),
+                        hint: 'Does it name something that worked, ask for more information, or tell the writer something to try?',
+                        sol: { Praise: 'It names a specific thing that worked well — praise.', Question: 'It asks the writer for information a reader wants to know — a question.', Suggestion: 'It tells the writer one specific thing to try — a suggestion.' }[k],
+                    };
+                },
+            },
+            {
+                id: 'genre-check', name: 'Check before you publish', level: 2,
+                directions: 'Before publishing, writers check the features of their kind of writing. Circle the item that belongs on the checklist.',
+                gen(rng) {
+                    const g = rng.pick(GENRES);
+                    const right = rng.pick(GENRE[g]);
+                    const others = rng.sample(GENRES.filter(x => x !== g), 2);
+                    const wrong = others.map(o => rng.pick(GENRE[o]));
+                    return {
+                        q: `Which item belongs on the checklist for a <b>${g}</b>?`,
+                        ans: LA.mc(rng, right, wrong),
+                        hint: `What does every good ${g} need? Which choices belong to a different kind of writing?`,
+                        sol: `<b>${right}</b> is a feature of a ${g}. ${wrong.map((w, i) => `"${w}" belongs to a ${others[i]}`).join('; ')}.`,
                     };
                 },
             },
@@ -1061,8 +1154,8 @@
                 },
             },
         ],
-        assignment: [['which-step', 5], ['revise-or-proofread', 5], ['mark-meaning', 5],
-            ['which-mark', 4], ['narrow', 3], ['arms', 4], ['best-revision', 3], ['kind-of-mistake', 5],
-            ['fix-sentence', 5], ['edit-paragraph', 1], ['process-order', 2], ['revise-draft', 1], ['plan-draft', 1]],
+        assignment: [['which-step', 4], ['revise-or-proofread', 4], ['mark-meaning', 4], ['helpful-comment', 3],
+            ['which-mark', 4], ['narrow', 3], ['arms', 4], ['best-revision', 3], ['kind-of-mistake', 4], ['conference-part', 2], ['genre-check', 2],
+            ['fix-sentence', 4], ['edit-paragraph', 1], ['process-order', 2], ['revise-draft', 1], ['plan-draft', 1]],
     });
 })();

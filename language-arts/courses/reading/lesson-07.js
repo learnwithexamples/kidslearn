@@ -868,7 +868,7 @@
     const KIDS = [['Mia', 'her'], ['Theo', 'his'], ['Ada', 'her'], ['Omar', 'his'], ['Lena', 'her'], ['Jamal', 'his'], ['Priya', 'her'], ['Ben', 'his'], ['Rosa', 'her'], ['Kenji', 'his'], ['Zara', 'her'], ['Luis', 'his']];
     const GRID_DOMAINS = [
         {
-            noun: 'pet', things: ['dog', 'cat', 'goldfish', 'parakeet', 'lizard', 'rabbit', 'hamster'],
+            noun: 'pet', verb: ['have', 'has the'], things: ['dog', 'cat', 'goldfish', 'parakeet', 'lizard', 'rabbit', 'hamster'],
             props: [
                 ['fur', ['dog', 'cat', 'rabbit', 'hamster'], (n, p) => `${n}’s pet is soft and furry.`, (n, p) => `${n} is allergic to fur.`],
                 ['tank', ['goldfish', 'lizard'], (n, p) => `${n}’s pet lives in a glass tank.`, (n, p) => `${n}’s pet does not live in a tank.`],
@@ -884,22 +884,21 @@
             ],
         },
         {
-            noun: 'sport', things: ['soccer', 'swimming', 'tennis', 'hockey', 'basketball', 'baseball', 'gymnastics'],
+            noun: 'sport', verb: ['choose', 'chose'], things: ['soccer', 'swimming', 'tennis', 'hockey', 'basketball', 'baseball', 'gymnastics'],
             props: [
                 ['ball', ['soccer', 'tennis', 'basketball', 'baseball'], (n, p) => `${n}’s sport uses a ball.`, (n, p) => `${n}’s sport does not use a ball.`],
-                ['water', ['swimming'], (n, p) => `${n} practices in a pool.`, (n, p) => `${n} never gets wet at practice.`],
+                ['water', ['swimming'], (n, p) => `${n} practices in a pool.`, null],
                 ['racket', ['tennis'], (n, p) => `${n} carries a racket to practice.`, null],
                 ['ice', ['hockey'], (n, p) => `${n} needs skates for ${p} sport.`, null],
                 ['stick', ['hockey'], (n, p) => `${n} hits a puck with a stick.`, null],
                 ['hoop', ['basketball'], (n, p) => `${n} shoots at a hoop.`, null],
                 ['bat', ['baseball'], (n, p) => `${n} swings a bat.`, null],
-                ['kick', ['soccer'], (n, p) => `${n} is not allowed to touch the ball with ${p} hands, except to throw it in from the sideline.`, null],
+                ['kick', ['soccer'], (n, p) => `${n} kicks a ball into a net.`, null],
                 ['mat', ['gymnastics'], (n, p) => `${n} does flips and handstands on a mat.`, null],
-                ['team', ['soccer', 'basketball', 'baseball', 'hockey'], (n, p) => `${n} plays on a team that tries to score goals or points or runs.`, null],
             ],
         },
         {
-            noun: 'instrument', things: ['violin', 'guitar', 'cello', 'drums', 'flute', 'trumpet'],
+            noun: 'instrument', verb: ['play', 'plays the'], things: ['violin', 'guitar', 'cello', 'drums', 'flute', 'trumpet'],
             props: [
                 ['strings', ['violin', 'guitar', 'cello'], (n, p) => `${n}’s instrument has strings.`, (n, p) => `${n}’s instrument has no strings.`],
                 ['bow', ['violin', 'cello'], (n, p) => `${n} plays with a bow.`, (n, p) => `${n} never uses a bow.`],
@@ -930,15 +929,19 @@
             dom.props.forEach(([key, holders, pos, neg]) => {
                 const inSet = things.filter(t => holders.includes(t)).length;
                 if (inSet === 0 || inSet === size) return;          // tells nothing
-                if (holders.includes(sol[i])) cands.push([pos(n, p), perm => holders.includes(perm[i]), 'prop']);
-                else if (neg) cands.push([neg(n, p), perm => !holders.includes(perm[i]), 'prop']);
+                const kind = inSet === 1 ? 'unique' : 'prop';
+                if (holders.includes(sol[i])) cands.push([pos(n, p), perm => holders.includes(perm[i]), kind]);
+                else if (neg) cands.push([neg(n, p), perm => !holders.includes(perm[i]), kind]);
             });
-            things.forEach(t => { if (t !== sol[i]) cands.push([`${n} does not have the ${t}.`.replace(/have the (soccer|swimming|tennis|hockey|basketball|baseball|gymnastics)/, 'play $1'), perm => perm[i] !== t, 'not']); });
+            things.forEach(t => { if (t !== sol[i]) cands.push([dom.noun === 'sport' ? `${n} did not choose ${t}.` : `${n} does not ${dom.verb[0]} ${dom.verb[1].replace(/^\S+ ?/, '')}${dom.verb[1].includes(' ') ? ' ' : ''}${t}.`, perm => perm[i] !== t, 'not']); });
         });
         const perms = permutations(things);
         const fits = clues => perms.filter(perm => clues.every(c => c[1](perm)));
         // Property clues first (they need inference), direct "not" clues only if needed.
-        const order = [...rng.shuffle(cands.filter(c => c[2] === 'prop')), ...rng.shuffle(cands.filter(c => c[2] === 'not'))];
+        // The big grid uses shared properties first, so the solver has to combine clues.
+        const order = (size >= 4 || rng.bool(0.5))
+            ? [...rng.shuffle(cands.filter(c => c[2] === 'prop')), ...rng.shuffle(cands.filter(c => c[2] === 'unique')), ...rng.shuffle(cands.filter(c => c[2] === 'not'))]
+            : [...rng.shuffle(cands.filter(c => c[2] !== 'not')), ...rng.shuffle(cands.filter(c => c[2] === 'not'))];
         let clues = [];
         for (const c of order) {
             if (fits(clues).length === 1) break;
@@ -952,15 +955,12 @@
         }
         clues = rng.shuffle(clues);
         const names = kids.map(k => k[0]);
-        const verb = dom.noun === 'sport' ? 'plays' : 'has';
         const grid = `<table class="la-organizer"><tr><th></th>${things.map(t => `<th>${t}</th>`).join('')}</tr>${names.map(n => `<tr><th>${n}</th>${things.map(() => '<td></td>').join('')}</tr>`).join('')}</table>`;
         return {
-            q: `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]} each ${dom.noun === 'sport' ? 'play' : 'have'} a different ${dom.noun}: ${things.slice(0, -1).join(', ')} or ${things[things.length - 1]}.<br>${clues.map((c, i) => `${i + 1}. ${c[0]}`).join('<br>')}<br>Which ${dom.noun} does each child ${dom.noun === 'sport' ? 'play' : 'have'}? Write them in this order: <b>${names.join(', ')}</b>.`,
+            q: `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]} each ${dom.noun === 'sport' ? 'chose' : dom.verb[0]} a different ${dom.noun}: ${things.slice(0, -1).join(', ')}${size > 2 ? ',' : ''} or ${things[things.length - 1]}.<br>${clues.map((c, i) => `${i + 1}. ${c[0]}`).join('<br>')}<br>Which ${dom.noun} ${dom.noun === 'sport' ? 'did each child choose' : 'does each child ' + dom.verb[0]}? Write the ${dom.noun}s in this order: <b>${names.join(', ')}</b>.${grid}`,
             ans: LA.seq(sol, { lines: 1 }),
             hint: `Use a grid: put an ✘ in every box a clue rules out. When a row or column has only one empty box left, that box is the answer.`,
-            sol: `${names.map((n, i) => `${n} ${verb} the ${sol[i]}`).join('; ')}. This is the only way that fits every clue — check each clue against it.`.replace(/plays the /g, 'plays '),
-            grid,
-            key: dom.noun + ':' + names.join('') + ':' + sol.join(''),
+            sol: `${names.map((n, i) => `${n} ${dom.verb[1]} ${sol[i]}`).join('; ')}. This is the only way that fits every clue — check each clue against it.`,
         };
     }
 
@@ -998,6 +998,13 @@
         ['“Fire on the second floor! Hook the hose to the hydrant and raise the ladder!”', 'Who is most likely speaking?', 'a firefighter', ['a police officer', 'a mail carrier', 'a painter'], 'Hoses, hydrants and raising the ladder to a fire are firefighter jobs.'],
         ['“The forecast calls for six inches of snow tonight, with strong winds from the north.”', 'Who is most likely speaking?', 'a weather forecaster', ['a ski instructor', 'a pilot', 'a snowplow driver'], 'A forecaster tells what the weather will do — “the forecast calls for…” is a weather report.'],
         ['“Remember, carry the one!” “So 47 plus 38 is… 85!” “Correct. Now try the next row.”', 'Where are these people?', 'in a math class', ['in a music class', 'in a store', 'at a basketball game'], '“Carry the one” and adding numbers happen in a math lesson.'],
+        ['“Your boarding pass shows gate 22. Please place your shoes and laptop in the gray bin.”', 'Where are these people?', 'at an airport', ['at a train station', 'at a shoe store', 'at a school'], 'A boarding pass, a gate and putting shoes in a bin for the security check all happen at an airport.'],
+        ['“Mix the red and yellow to get orange, and rinse your brush before you dip it in the blue.”', 'Where are these people?', 'in an art class', ['in a science lab', 'in a kitchen', 'at a car wash'], 'Mixing colors and rinsing a brush between colors is painting.'],
+        ['“Two laps to go! Stay in your lane, and pass on the outside!”', 'What is happening?', 'a running race on a track', ['a swim lesson', 'a baseball game', 'a spelling bee'], 'Laps, lanes and passing on the outside describe a race around a track.'],
+        ['“Take two of these pills with food each morning. Your refill will be ready on Friday.”', 'Who is most likely speaking?', 'a pharmacist', ['a chef', 'a dentist', 'a librarian'], 'Explaining how to take pills and getting refills ready is a pharmacist’s job.'],
+        ['“Herd the cows into the barn before milking, and toss some hay to the goats.”', 'Where are these people?', 'on a dairy farm', ['at a zoo', 'at a pet store', 'in a grocery store'], 'Milking cows, a barn and hay point to a farm that produces milk.'],
+        ['“Remember to cite your sources, and every paragraph needs a topic sentence.” “Can I use the encyclopedia?”', 'Where are these people?', 'in a classroom working on reports', ['at a newspaper stand', 'at a post office', 'at a bookstore checkout'], 'Topic sentences, citing sources and using an encyclopedia are what students do when they write reports.'],
+        ['“Deposit this check into my savings account, please.” “Certainly. Would you like a receipt?”', 'Where are these people?', 'at a bank', ['at a grocery store', 'at a post office', 'at a library'], 'Depositing a check into a savings account is something you do at a bank.'],
         ['“Pitch the tent away from the creek, and hang the food bag high in a tree so the bears can’t reach it.”', 'Where are these people?', 'at a campsite in the woods', ['in a backyard', 'at a zoo', 'in a sporting goods store'], 'Pitching a tent and hanging food away from bears is what campers do in the wilderness.'],
     ];
 
@@ -1049,12 +1056,12 @@
             paras: [
                 'On Saturday morning, Mr. Lopez painted the school’s front bench bright yellow. He put up a sign: WET PAINT — DO NOT SIT.',
                 'At noon, he found a big smudge on the seat and a handprint on the back of the bench. Someone had sat on it!',
-                'Three students had been on the playground. Jada was wearing a blue dress. Kofi was wearing a white T-shirt and gray shorts with a yellow stripe across the back. Sam had a green jacket with yellow mud on his shoes.',
-                '“I was on the swings the whole time,” said Kofi. “I never went near the bench.” Mr. Lopez noticed that the playground mud was brown, not yellow.',
+                'Three students had been on the playground. Jada’s blue dress was spotless. Sam’s green jacket had a smear of brown mud from the playground. Kofi was wearing a white T-shirt and gray shorts with a wide yellow stripe across the back.',
+                '“I was on the swings the whole time,” said Kofi. “I never went near the bench.”',
             ],
             qs: [
                 { q: 'Who most likely sat on the bench?', a: 'Kofi', w: ['Jada', 'Sam', 'Mr. Lopez'], h: 'Whose clothes have a fresh yellow mark where you would touch a bench?', s: 'Kofi has a yellow stripe across the back of his shorts — right where you sit.' },
-                { q: 'Why does it matter that the playground mud was brown?', a: 'It means the yellow on Sam’s shoes may not be mud — it might be paint, so Sam should be checked too.', w: ['It proves Jada did it.', 'It means it rained.', 'It shows the paint was dry.'], h: 'Sam had “yellow mud.” What else could be yellow?', s: 'Brown playground mud cannot be yellow, so the yellow on Sam’s shoes could be paint. Sam might have stepped near the bench — but the stripe across the back of Kofi’s shorts shows who sat.' },
+                { q: 'Why is the smear on Sam’s jacket NOT a clue about the bench?', a: 'It is brown mud, but the bench paint is yellow.', w: ['Sam’s jacket is green.', 'Mud is always on jackets.', 'Sam was on the swings.'], h: 'What color is the paint? What color is Sam’s smear?', s: 'Only yellow paint could come from the bench. Sam’s smear is brown playground mud.' },
                 { q: 'Which detail shows Kofi’s story is not true?', a: 'His shorts have a yellow stripe across the back.', w: ['He was on the swings.', 'He wore a white T-shirt.', 'He talked to Mr. Lopez.'], h: 'Compare what Kofi says with what he is wearing.', s: 'If he had never gone near the bench, he would not have yellow paint across the back of his shorts.' },
             ],
         },
@@ -1074,14 +1081,14 @@
         {
             title: 'The Quiet Dog',
             paras: [
-                'Rufus, the Okafors’ big dog, barks loudly at every stranger who walks up the driveway. He even barks at the mail carrier, who comes every day.',
+                'Rufus, the Okafors’ big dog, barks loudly at every stranger who walks up the driveway. He even barks at the mail carrier, who comes every morning.',
                 'On Tuesday afternoon, someone left the garden gate open, and the family’s tomatoes were picked clean. Mrs. Okafor was inside all afternoon with the windows open, and she never heard Rufus bark once.',
-                'A delivery driver had dropped off a package at the door at two. A neighbor said she saw “a stranger in a red cap” on the street. Cousin Ana, who visits every weekend and feeds Rufus treats, had stopped by to borrow a ladder.',
+                'A neighbor said she saw “a stranger in a red cap” walking down the street that afternoon. Cousin Ana, who visits every weekend and always brings Rufus treats, had stopped by to borrow a ladder.',
             ],
             qs: [
-                { q: 'Who most likely picked the tomatoes?', a: 'Cousin Ana', w: ['the delivery driver', 'the stranger in a red cap', 'the mail carrier'], h: 'Who would Rufus NOT bark at?', s: 'Rufus barks at strangers — even the mail carrier — but he knows Ana well, so he stayed quiet.' },
-                { q: 'What is the most important clue?', a: 'Rufus did not bark at all that afternoon.', w: ['The tomatoes were red.', 'A package came at two.', 'The windows were open.'], h: 'Sometimes the clue is something that did NOT happen.', s: 'The silence tells us the visitor was someone Rufus knew. The open windows matter only because they mean Mrs. Okafor would have heard any barking.' },
-                { q: 'Explain why the delivery driver is probably not the one. Use a clue and what you know.', o: 'The delivery driver is a stranger to Rufus, and Rufus barks at every stranger, even the mail carrier. Mrs. Okafor would have heard barking through the open windows, but she heard none. So the visitor must have been someone Rufus knew, like Ana.', h: 'What does Rufus do when a stranger comes?' },
+                { q: 'Who most likely picked the tomatoes?', a: 'Cousin Ana', w: ['the stranger in a red cap', 'the mail carrier', 'Mrs. Okafor'], h: 'Who would Rufus NOT bark at?', s: 'Rufus barks at strangers — even the mail carrier — but he knows Ana well, so he stayed quiet.' },
+                { q: 'What is the most important clue?', a: 'Rufus did not bark at all that afternoon.', w: ['The tomatoes were red.', 'A stranger wore a red cap.', 'The windows were open.'], h: 'Sometimes the clue is something that did NOT happen.', s: 'The silence tells us the visitor was someone Rufus knew. The open windows matter only because they mean Mrs. Okafor would have heard any barking.' },
+                { q: 'Explain why the stranger in the red cap is probably not the one. Use a clue and what you know.', o: 'The stranger is someone Rufus does not know, and Rufus barks at every stranger, even the mail carrier. Mrs. Okafor would have heard barking through the open windows, but she heard none. So the visitor must have been someone Rufus knew, like Ana.', h: 'What does Rufus do when a stranger comes?' },
             ],
         },
         {
@@ -1172,7 +1179,7 @@
             'Figure out how characters <b>feel</b>, where and when a story happens, and <b>why</b> things happen — even when the author doesn\'t say.',
             'Tell the difference between what a text <b>states</b> and what you must <b>infer</b>, and pick the sentence that <b>best supports</b> an inference.',
             'Draw <b>conclusions</b>, make <b>predictions</b>, and choose <b>valid generalizations</b> (watch out for <i>all</i>, <i>never</i>, <i>always</i>).',
-            'Answer "use evidence" questions with the <b>It Says / I Say / And So</b> plan.',
+            'Answer "use evidence" questions with the <b>It Says / I Say / And So</b> plan, and solve <b>logic grids</b> and <b>mini-mysteries</b> by checking every clue.',
         ],
         reminder: 'Inference = text clues + what I know. Never just guess: every inference needs a clue from the text. Watch for answers that are too extreme (all, never, always) or not supported by the text.',
         tutorial: [
@@ -1239,8 +1246,39 @@
                     <tr><td>✔ <b>Some</b> birds cannot fly.</td><td>Valid — the text names two.</td></tr>
                     <tr><td>✘ <b>All</b> birds can fly.</td><td>Too big — penguins can't.</td></tr>
                     <tr><td>✘ Birds that can't fly are <b>always</b> slow.</td><td>Not supported — ostriches run fast!</td></tr></table>
+                    <div class="la-rule">The one-case test: a generalization is valid only if it is true <b>every</b> time the text tells about. Can you find <b>one</b> case in the text where it is not true? Then it is invalid.</div>
+                    <p>Example: a passage says a book award has gone to one children’s book every year since 1922, and one year it went to a book of poems.
+                    “A winner is chosen each year” passes the test. “Every winner is a novel” fails — the poetry book is the one case that breaks it.</p>
                     <div class="la-warn"><b>Danger words:</b> <i>all, every, none, never, always, everyone, nobody</i>. They are usually too strong.
                     Safer words: <i>most, many, some, often, usually</i> — if the facts support them.</div>`,
+            },
+            {
+                h: 'Clues about people: special words',
+                html: `<p>Every job and every place has its own <b>special words</b>. When characters use them, you can infer who they are and where they
+                    are — even if the author never says.</p>
+                    <table><tr><th>The words</th><th>What I know</th><th>Inference</th></tr>
+                    <tr><td>“Scalpel. Clamp. How’s her pulse?”</td><td>Scalpels and clamps are surgery tools.</td><td>doctors in an operating room</td></tr>
+                    <tr><td>“Your Honor, I call my first witness.”</td><td>Judges are called Your Honor.</td><td>a courtroom</td></tr>
+                    <tr><td>“T-minus ten seconds… liftoff!”</td><td>Rockets launch after a countdown.</td><td>a rocket launch</td></tr></table>
+                    <div class="la-tip">Look for the words that fit only <b>one</b> answer. Goggles fit a pool, a science lab and a ski hill — but
+                    “push off the wall and kick” fits only the pool.</div>`,
+            },
+            {
+                h: 'Inference you can check: logic grids and mini-mysteries',
+                html: `<p>A <b>logic grid</b> is a puzzle made only of clues. No clue tells you the answer — you must infer it. Use a grid and cross
+                    out what the clues rule out.</p>
+                    <div class="la-model">Mia, Theo and Ada each have a different pet: a dog, a frog or a lizard.<br>
+                    1. Mia is allergic to fur. 2. Theo’s pet has no scales. 3. Ada walks her pet on a leash.</div>
+                    <table><tr><th></th><th>dog</th><th>frog</th><th>lizard</th></tr>
+                    <tr><th>Mia</th><td>✘ (fur)</td><td>✘</td><td><b>✔</b></td></tr>
+                    <tr><th>Theo</th><td>✘</td><td><b>✔</b></td><td>✘ (scales)</td></tr>
+                    <tr><th>Ada</th><td><b>✔</b> (leash)</td><td>✘</td><td>✘</td></tr></table>
+                    <p>Clue 3: only a dog goes for walks on a leash, so Ada has the dog. Clue 1 rules out the dog for Mia anyway. Clue 2: lizards have scales,
+                    so Theo has the frog. That leaves the lizard for Mia.</p>
+                    <p>A <b>mini-mystery</b> works the same way. Detectives compare what each person <b>says</b> with the <b>evidence</b>. Look for the one
+                    clue that does not fit a story: “I watched TV all evening” — but the power was out.</p>
+                    <div class="la-key">A clue proves a story false only when it goes <b>against</b> the story. Sand on the shoes of someone who says
+                    they went to the beach fits the story; sand on the shoes of someone who says they stayed home does not.</div>`,
             },
             {
                 h: 'Traps on inference questions',
@@ -1266,7 +1304,7 @@
             { topic: 'Inference', points: ['Clues in the text + what I know = inference', 'Always be ready to show your clue'] },
             { topic: 'What to infer', points: ['Feelings from actions and words', 'Where, when, who and why from details', 'Predictions from patterns'] },
             { topic: 'Evidence', points: ['Stated = the text says it; inferred = clues suggest it', 'Best evidence points straight at the idea'] },
-            { topic: 'Watch out', points: ['Wild guesses with no clue', 'Answers the text contradicts', 'Too-strong words: all, never, always'] },
+            { topic: 'Watch out', points: ['Wild guesses with no clue', 'Answers the text contradicts', 'Too-strong words: all, never, always — one case that breaks it makes it invalid', 'Logic grids and mysteries: cross out what the clues rule out'] },
         ],
         examples: [
             {
@@ -1306,6 +1344,12 @@
                 answer: '<b>(B)</b> Not all spiders use webs to catch food.',
             },
             {
+                title: 'A logic grid',
+                q: 'Lena, Omar and Zara each play a different instrument: drums, flute or cello. (1) Omar plays with two sticks. (2) Lena does not blow into her instrument. Who plays what?',
+                steps: ['Clue 1: only the drums are played with sticks, so Omar plays the drums.', 'Clue 2: you blow into a flute, so Lena does not play the flute. The drums are taken, so Lena plays the cello.', 'The only one left: Zara plays the flute.'],
+                answer: 'Lena — cello; Omar — drums; Zara — flute',
+            },
+            {
                 title: 'Use evidence: It Says / I Say / And So',
                 q: '"Mom called \'Lily!\' for the third time. Upstairs, Lily\'s alarm clock lay on the floor with its cord unplugged." Why is Lily late?',
                 passage: '<p>Mom looked at the clock, then at the stairs. "Lily!" she called for the third time. Upstairs, Lily\'s alarm clock lay on the floor with its cord unplugged.</p>',
@@ -1333,6 +1377,21 @@
                     hint: 'Look at the actions and body language. When do people act that way?',
                     sol: s,
                 })),
+            },
+            {
+                id: 'jargon', name: 'Who or where? Special words', level: 1,
+                directions: 'Read what the people say. Use their special words to infer who they are or where they are. Circle the letter.',
+                gen: LA.fromBank(JARGON, ([t, q, a, w, s], rng) => ({
+                    q: `<i>${t}</i><br>${q}`,
+                    ans: LA.mc(rng, a, w),
+                    hint: 'Which words would people use only in one job or one place?',
+                    sol: s,
+                })),
+            },
+            {
+                id: 'logic-3', name: 'Logic grid (3 × 3)', level: 2,
+                directions: 'Use the clues and the grid to figure out the puzzle. Put an ✘ in each box a clue rules out. Write the answers in the order asked, separated by commas.',
+                gen: rng => makeGrid(rng, 3),
             },
             {
                 id: 'stated', name: 'Stated or inferred?', level: 2,
@@ -1396,6 +1455,16 @@
                 gen: passageGen(ARTICLE),
             },
             {
+                id: 'logic-4', name: 'Logic grid (4 × 4)', level: 3,
+                directions: 'A bigger puzzle. Put an ✘ in each box a clue rules out; when only one box is left in a row or column, it must be the answer. Write the answers in the order asked, separated by commas.',
+                gen: rng => makeGrid(rng, 4),
+            },
+            {
+                id: 'mystery', name: 'Mini-mystery', level: 3, passage: true,
+                directions: 'Read the mystery. Compare what each person says with the evidence. Then answer the questions.',
+                gen: passageGen(MYSTERY),
+            },
+            {
                 id: 'it-says', name: 'It Says / I Say / And So', level: 3,
                 directions: 'Read the text. Fill in the chart, then answer the question in a complete sentence.',
                 gen: LA.fromBank(SAYS, ([t, q, sample]) => ({
@@ -1406,6 +1475,6 @@
                 })),
             },
         ],
-        assignment: [['riddle', 5], ['feeling', 5], ['stated', 4], ['best-clue', 3], ['conclusion', 4], ['predict', 3], ['infer-story', 1], ['generalization', 3], ['infer-article', 1], ['it-says', 2]],
+        assignment: [['riddle', 4], ['feeling', 4], ['jargon', 3], ['logic-3', 1], ['stated', 4], ['best-clue', 3], ['conclusion', 4], ['predict', 3], ['infer-story', 1], ['generalization', 3], ['logic-4', 1], ['infer-article', 1], ['mystery', 1], ['it-says', 2]],
     });
 })();

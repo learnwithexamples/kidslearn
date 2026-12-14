@@ -247,6 +247,81 @@
         ['a walk in the woods', 'Yesterday afternoon, Grandpa and I walked through the quiet woods behind his house. Dry leaves crunched under our boots. A deer stood in the path, so we froze. When it bounded away, we kept walking. We found a smooth stone by the creek.'],
     ];
 
+    // ── Sentence-builder grid: Which one? | What kind? | Who or what? | Did what? | Where or when? ──
+    const GRID_HEAD = ['Which one?', 'What kind?', 'Who or what?', 'Did what?', 'Where or when?'];
+    const GRID = [
+        ['That', 'striped', 'bee', 'buzzed', 'around the roses'], ['A', 'rusty', 'gate', 'creaked', 'all night'],
+        ['Our', 'sleepy', 'cat', 'stretched', 'on the windowsill'], ['Two', 'muddy', 'boots', 'waited', 'by the door'],
+        ['The', 'tiny', 'hummingbird', 'hovered', 'near the feeder'], ['My', 'old', 'bicycle', 'squeaked', 'down the hill'],
+        ['Three', 'hungry', 'raccoons', 'raided the trash cans', 'last night'], ['This', 'brave', 'firefighter', 'climbed the ladder', 'during the storm'],
+        ['Her', 'shiny', 'trumpet', 'blared', 'at the parade'], ['Some', 'noisy', 'geese', 'honked', 'over the lake'],
+        ['A', 'gentle', 'breeze', 'rustled the leaves', 'after sunset'], ['Every', 'eager', 'student', 'raised a hand', 'in the science lab'],
+        ['Those', 'fluffy', 'clouds', 'drifted', 'across the sky'], ['One', 'lonely', 'wolf', 'howled', 'on the ridge'],
+        ['The', 'giant', 'pumpkin', 'rolled', 'down the steps'], ['His', 'wrinkled', 'map', 'fluttered', 'in the wind'],
+        ['A', 'clever', 'fox', 'slipped', 'under the fence'], ['Our', 'new', 'puppy', 'chewed my sneaker', 'this morning'],
+        ['Four', 'tired', 'hikers', 'rested', 'beside the waterfall'], ['That', 'sticky', 'toddler', 'giggled', 'in the high chair'],
+        ['The', 'icy', 'river', 'sparkled', 'at dawn'], ['A', 'huge', 'wave', 'crashed', 'onto the rocks'],
+        ['My', 'little', 'sister', 'hid', 'behind the curtain'], ['Two', 'spotted', 'fawns', 'napped', 'in the tall grass'],
+        ['This', 'old', 'lighthouse', 'glowed', 'every night'], ['Their', 'orange', 'kite', 'soared', 'above the beach'],
+        ['Several', 'busy', 'ants', 'marched', 'across the picnic blanket'], ['The', 'silver', 'airplane', 'roared', 'over our house'],
+        ['An', 'enormous', 'whale', 'surfaced', 'next to the boat'], ['Our', 'grumpy', 'neighbor', 'shoveled snow', 'before breakfast'],
+        ['Five', 'fuzzy', 'ducklings', 'paddled', 'behind their mother'], ['That', 'squeaky', 'door', 'slammed', 'at midnight'],
+    ];
+    const gridRow = (r, blank) => `<table style="border-collapse:collapse;margin:4px 0;font-size:95%"><tr>${GRID_HEAD.map(h => `<th style="border:1px solid #888;padding:2px 6px;background:#f0f0f0">${h}</th>`).join('')}</tr><tr>${r.map((c, k) => `<td style="border:1px solid #888;padding:2px 6px;min-width:50px">${k === blank ? '&nbsp;' : c}</td>`).join('')}</tr></table>`;
+    const gridSentence = r => `${r.join(' ')}.`;
+
+    // ── Tell exactly who or what: [sentence with {vague subject}, exact subject, still-vague subject, exact but wrong] ──
+    const EXACT = [
+        ['{The animal} hooted from the barn roof at midnight.', 'The barn owl', 'The creature', 'The goldfish'],
+        ['{The bird} waddled across the ice and dove into the sea.', 'The penguin', 'The animal', 'The robin'],
+        ['{The vehicle} flashed its red lights and raced to the fire.', 'The fire truck', 'The thing', 'The school bus'],
+        ['{The food} melted and dripped down the side of my cone.', 'The strawberry ice cream', 'The stuff', 'The pizza'],
+        ['{Someone} blew a whistle and stopped the soccer game.', 'The referee', 'A person', 'The librarian'],
+        ['{The plant} turned its big yellow face toward the sun.', 'The sunflower', 'The thing', 'The pine tree'],
+        ['{The insect} blinked its light in the summer night.', 'The firefly', 'The bug', 'The ant'],
+        ['{The tool} pounded the nail into the board.', 'The hammer', 'The thing', 'The paintbrush'],
+        ['{The animal} hopped away with a baby in its pouch.', 'The kangaroo', 'The creature', 'The rabbit'],
+        ['{The person} checked my teeth for cavities.', 'The dentist', 'Someone', 'The baker'],
+        ['{The building} held thousands of books and a cozy reading corner.', 'The library', 'The place', 'The gas station'],
+        ['{The fruit} was yellow, curved and easy to peel.', 'The banana', 'The food', 'The grape'],
+        ['{Something} twisted across the plains and knocked down a barn.', 'The tornado', 'The weather', 'The drizzle'],
+        ['{The animal} slithered silently through the grass.', 'The garter snake', 'The creature', 'The pony'],
+        ['{The instrument} boomed with every beat of the march.', 'The bass drum', 'The thing', 'The flute'],
+        ['{The worker} dropped letters into every mailbox on our street.', 'The mail carrier', 'A person', 'The chef'],
+        ['{The bird} hammered holes in the tree trunk.', 'The woodpecker', 'The animal', 'The duck'],
+        ['{The animal} changed color to match the green leaf.', 'The chameleon', 'The creature', 'The elephant'],
+        ['{The vehicle} chugged along the tracks, pulling fifty cars.', 'The freight train', 'The thing', 'The sailboat'],
+        ['{The shoes} kept my feet dry in the deep puddles.', 'The rubber boots', 'The things', 'The sandals'],
+        ['{The animal} spun a sticky web in the corner of the porch.', 'The spider', 'The creature', 'The mouse'],
+        ['{The player} hit a home run over the fence.', 'The shortstop', 'Someone', 'The goalie'],
+        ['{The machine} sprayed hot water on the dirty dishes.', 'The dishwasher', 'The thing', 'The toaster'],
+        ['{The fish} darted in and out of the sea anemone.', 'The clownfish', 'The animal', 'The trout'],
+        ['{The tree} dropped acorns on our roof all fall.', 'The oak tree', 'The plant', 'The palm tree'],
+        ['{The bird} repeated every word Grandpa said.', 'The parrot', 'The animal', 'The pigeon'],
+        ['{The flower} smelled sweet but had sharp thorns on its stem.', 'The rose', 'The plant', 'The daisy'],
+        ['{The animal} carried its shell on its back and left a slimy trail.', 'The snail', 'The creature', 'The squirrel'],
+        ['{The dessert} wobbled and jiggled on the plate.', 'The cherry gelatin', 'The food', 'The cookie'],
+        ['{The animal} built a dam of sticks and mud across the stream.', 'The beaver', 'The creature', 'The rabbit'],
+    ];
+
+    // ── Stretch with the 5 Ws: [bare sentence, sample answers, sample sentence] ──
+    const FIVE_W = [
+        ['The team practiced.', 'Who: the girls\' soccer team · When: every afternoon · Where: on the muddy field · Why: to get ready for the finals', 'Every afternoon, the girls\' soccer team practiced on the muddy field to get ready for the finals.'],
+        ['The dog dug.', 'Who: our beagle, Max · When: this morning · Where: under the fence · Why: to hide his bone', 'This morning, our beagle Max dug under the fence to hide his bone.'],
+        ['The kids built a fort.', 'Who: my cousins and I · When: on a rainy Saturday · Where: in the living room · Why: to stay dry and have fun', 'On a rainy Saturday, my cousins and I built a blanket fort in the living room.'],
+        ['The bird sang.', 'Who: a red cardinal · When: at sunrise · Where: in the maple tree · Why: to call its mate', 'At sunrise, a red cardinal sang in the maple tree to call its mate.'],
+        ['The class cheered.', 'Who: Mr. Lee\'s fourth graders · When: on Friday · Where: in the gym · Why: because they won the reading contest', 'On Friday, Mr. Lee\'s fourth graders cheered in the gym because they had won the reading contest.'],
+        ['Grandma baked.', 'Who: my grandma · What: three pies · When: on Thanksgiving morning · Where: in her tiny kitchen', 'On Thanksgiving morning, my grandma baked three pies in her tiny kitchen.'],
+        ['The squirrel ran.', 'Who: a gray squirrel · When: during recess · Where: across the playground · Why: to escape a barking dog', 'During recess, a gray squirrel raced across the playground to escape a barking dog.'],
+        ['We waited.', 'Who: my brother and I · When: for an hour · Where: at the bus stop · Why: because the bus had a flat tire', 'My brother and I waited at the bus stop for an hour because the bus had a flat tire.'],
+        ['The firefighters washed the truck.', 'Who: the firefighters · When: on Sunday afternoon · Where: in front of the station · Why: to get it ready for the parade', 'On Sunday afternoon, the firefighters washed their truck in front of the station to get it ready for the parade.'],
+        ['The baby laughed.', 'Who: my baby sister · When: during her bath · Where: in the tub · Why: because the dog licked her toes', 'During her bath, my baby sister laughed in the tub because the dog licked her toes.'],
+        ['The scientists studied.', 'Who: two scientists · What: a giant squid · When: last summer · Where: deep in the ocean', 'Last summer, two scientists studied a giant squid deep in the ocean.'],
+        ['The bear slept.', 'Who: a brown bear · When: all winter · Where: in a cozy den · Why: because food was hard to find', 'A brown bear slept all winter in a cozy den because food was hard to find.'],
+        ['The students planted.', 'Who: the third graders · What: twelve tomato plants · When: on Earth Day · Where: in the school garden', 'On Earth Day, the third graders planted twelve tomato plants in the school garden.'],
+        ['Dad fixed it.', 'Who: Dad · What: my flat bike tire · When: after dinner · Where: in the garage', 'After dinner, Dad fixed my flat bike tire in the garage.'],
+    ];
+
     LA.register({
         course: 'writing',
         id: 2,
@@ -318,7 +393,21 @@
                     <tr><td>When?</td><td><span class="hl4">at midnight</span></td><td><span class="hl4">At midnight</span>, the scruffy dog barked wildly behind the fence.</td></tr></table>
                     <div class="la-tip">A when-part can go at the start or the end. If it starts the sentence, a comma after it helps the reader.</div>
                     <div class="la-warn"><b>Don't over-stuff!</b> <i>The big, huge, giant, enormous dog barked.</i> says the same thing four times.
-                    Choose the one best detail for each question.</div>`,
+                    Choose the one best detail for each question.</div>
+                    <p><b>Step 1: tell exactly who or what.</b> Before you add details, swap a blurry subject for an exact one:
+                    <i>the animal</i> → <i>the barn owl</i>; <i>someone</i> → <i>the referee</i>; <i>the vehicle</i> → <i>the fire truck</i>.
+                    The exact word must fit the clues: a goldfish cannot hoot!</p>
+                    <p><b>Step 2: build it in a sentence-builder grid.</b> Each column answers one question:</p>
+                    <table><tr><th>Which one?</th><th>What kind?</th><th>Who or what?</th><th>Did what?</th><th>Where or when?</th></tr>
+                    <tr><td>That</td><td>striped</td><td>bee</td><td>buzzed</td><td>around the roses</td></tr>
+                    <tr><td>A</td><td>rusty</td><td>gate</td><td>creaked</td><td>all night</td></tr>
+                    <tr><td>Our</td><td>sleepy</td><td>cat</td><td>stretched</td><td>on the windowsill</td></tr></table>
+                    <p>Read a row from left to right and you have a sentence: <i>Our sleepy cat stretched on the windowsill.</i></p>
+                    <div class="la-key"><b>Prepositional phrases</b> are the handiest stretchers for <b>where</b> and <b>when</b>. They start with a
+                    little word like <i>in, on, under, over, behind, across, near, after, before, during</i>:
+                    <i>under the porch, across the sky, after sunset, during the storm</i>.</div>
+                    <div class="la-tip"><b>Stretch with the 5 Ws.</b> Ask <b>Who? What? When? Where? Why?</b> about a bare sentence and answer at least three:
+                    <i>The team practiced.</i> → <i>Every afternoon, the girls' soccer team practiced on the muddy field to get ready for the finals.</i></div>`,
             },
             {
                 h: 'Combine three facts into one',
@@ -344,7 +433,7 @@
             { topic: 'Same subject or action', points: ['Maya and Leo play chess. (verb agrees with two)', 'Sam washed the dishes and dried them.', 'No extra comma, no extra subject'] },
             { topic: 'Compound sentence', points: ['sentence, and / but / or / so sentence', 'and = more · but = surprise · so = result · or = choice/warning'] },
             { topic: 'because, when, while…', points: ['Waiting part first → comma: Because it rained, we…', 'Waiting part second → no comma: We… because it rained.'] },
-            { topic: 'Stretch it', points: ['Add what kind, where, when, how', 'One strong detail per question — don\'t over-stuff'] },
+            { topic: 'Stretch it', points: ['Exact subject first: the animal → the barn owl', 'Add what kind, where, when, how — or answer the 5 Ws', 'One strong detail per question — don\'t over-stuff'] },
         ],
         examples: [
             { title: 'Choose the joining word', q: 'The power went out, ___ we lit candles. (and, but, or, so)', steps: ['Read both parts: <i>The power went out</i> / <i>we lit candles</i>.', 'Why did we light candles? <b>Because</b> the power went out. The second part is a result.', 'A result calls for <b>so</b>.'], answer: '<b>so</b> — The power went out, so we lit candles.' },
@@ -353,6 +442,8 @@
             { title: 'Combine with because', q: 'Combine using <b>because</b>: <i>We stayed inside. It was storming.</i>', steps: ['Which part tells <b>why</b>? <i>It was storming.</i>', 'Put <i>because</i> in front of the why-part: <i>because it was storming</i>.', 'It comes second, so no comma.'], answer: '<b>We stayed inside because it was storming.</b>' },
             { title: 'Put the when-part first', q: 'Combine using <b>when</b>, putting the when-part first: <i>The dog barked. The doorbell rang.</i>', steps: ['When did the dog bark? When the doorbell rang.', 'Start with <i>When the doorbell rang</i>.', 'The waiting part came first, so add a comma, then the rest: <i>the dog barked</i>.'], answer: '<b>When the doorbell rang, the dog barked.</b>' },
             { title: 'Stretch a sentence', q: 'Stretch <i>The owl hooted.</i> so it tells what kind, where and when.', steps: ['What kind of owl? <i>snowy</i>.', 'Where? <i>in the old barn</i>.', 'When? <i>at midnight</i> — put it first with a comma.'], answer: '<b>At midnight, the snowy owl hooted in the old barn.</b>' },
+            { title: 'Tell exactly who or what', q: 'Choose an exact subject: <i><u>The animal</u> hopped away with a baby in its pouch.</i> (The creature / The kangaroo / The rabbit)', steps: ['<i>The creature</i> is still blurry — it could be anything.', 'Rabbits do not have pouches, so <i>the rabbit</i> does not fit the clues.', '<i>The kangaroo</i> is exact and fits.'], answer: '<b>The kangaroo</b> hopped away with a baby in its pouch.' },
+            { title: 'Read the grid', q: 'Write the row as a sentence: <i>that | striped | bee | buzzed | around the roses</i>', steps: ['Read the boxes left to right.', 'Capitalize the first word: <i>That</i>.', 'End with a period.'], answer: '<b>That striped bee buzzed around the roses.</b>' },
             { title: 'Three facts, one sentence', q: 'Combine: <i>The whale was gray. The whale was enormous. The whale leaped out of the water.</i>', steps: ['The fact sentences give two describing words: <i>gray, enormous</i>.', 'Move them in front of <i>whale</i>, size first: <i>enormous gray whale</i>.', 'Add the action once.'], answer: '<b>The enormous gray whale leaped out of the water.</b>' },
         ],
         practice: [
@@ -402,6 +493,23 @@
                     const e = fresh(rng, COMPOUND, 'COMPOUND');
                     if (r === 4) return { q: compound(e), ans: LA.choice2('Correct', opts), hint: 'Are two complete sentences joined by and, but, or, so?', sol: `Two complete sentences are joined with a comma + <i>${e[2]}</i>. Correct!` };
                     return { q: `${e[0]} ${e[2]} ${lc(e[1])}.`, ans: LA.choice2('Needs a comma', opts), hint: 'Are two complete sentences joined by and, but, or, so?', sol: `Two complete sentences are joined, so put a comma before <i>${e[2]}</i>: <i>${compound(e)}</i>` };
+                },
+            },
+            {
+                id: 'grid-fill', name: 'Fill the sentence-builder grid', level: 1,
+                directions: 'One box in each sentence-builder row is empty. Circle the words that belong in that box.',
+                gen(rng) {
+                    const k = rng.int(0, GRID.length - 1), r = GRID[k];
+                    const col = rng.int(1, 4);
+                    const others = rng.sample(GRID.filter((_, j) => j !== k), 2);
+                    const otherCols = rng.sample([1, 2, 3, 4].filter(c => c !== col), 2);
+                    return {
+                        topic: 'grid-' + k,
+                        q: `Which words belong in the <b>${GRID_HEAD[col]}</b> box?${gridRow(r, col)}`,
+                        ans: LA.mc(rng, r[col], [others[0][otherCols[0]], others[1][otherCols[1]]], { inline: true }),
+                        hint: `Read the column heading: <i>${GRID_HEAD[col]}</i>. Which choice answers that question?`,
+                        sol: `<b>${r[col]}</b> answers <i>${GRID_HEAD[col]}</i>: <i>${gridSentence(r)}</i>`,
+                    };
                 },
             },
             {
@@ -501,6 +609,35 @@
                 },
             },
             {
+                id: 'grid-sentence', name: 'Write the grid row as a sentence', level: 2,
+                directions: 'Write each sentence-builder row as one sentence. Keep the words in the order of the columns, and add a capital letter and a period.',
+                gen(rng) {
+                    const k = rng.int(0, GRID.length - 1), r = GRID[k].map((c, j) => (j === 0 ? c.toLowerCase() : c));
+                    const ans = gridSentence(GRID[k]);
+                    return {
+                        topic: 'grid-' + k,
+                        q: gridRow(r, -1),
+                        ans: LA.rewrite(ans),
+                        hint: 'Read the boxes from left to right. Capitalize the first word and end with a period.',
+                        sol: `<i>${ans}</i> — which one, what kind, who or what, did what, and where or when.`,
+                    };
+                },
+            },
+            {
+                id: 'exact-subject', name: 'Tell exactly who or what', level: 2,
+                directions: 'Replace the underlined words with an EXACT subject that fits the sentence. Circle the letter.',
+                gen(rng) {
+                    const [s, exact, vague, wrong] = rng.pick(EXACT);
+                    const m = s.match(/\{(.+)\}/)[1];
+                    return {
+                        q: s.replace(/\{(.+)\}/, '<u>$1</u>'),
+                        ans: LA.mc(rng, exact, [vague, wrong], { inline: true }),
+                        hint: 'The best choice names exactly who or what — and it must fit every clue in the sentence.',
+                        sol: `<b>${exact}</b> names exactly who or what and fits the clues. <i>${vague}</i> is still as blurry as <i>${m.toLowerCase()}</i>, and <i>${wrong.toLowerCase()}</i> does not fit what the sentence says.`,
+                    };
+                },
+            },
+            {
                 id: 'flip-because', name: 'Put the waiting part first', level: 3,
                 directions: 'Combine the two sentences using the word in ( ). START the new sentence with that word, and remember the comma.',
                 gen(rng) {
@@ -547,6 +684,20 @@
                 },
             },
             {
+                id: 'five-w', name: 'Stretch with the 5 Ws', level: 3,
+                directions: 'Ask Who? What? When? Where? Why? about the bare sentence. Answer at least three of them in the chart, then write ONE stretched sentence.',
+                gen(rng) {
+                    const [bare, notes, sample] = rng.pick(FIVE_W);
+                    const org = '<table class="la-organizer"><tr><th>Who?</th><th>What?</th><th>When?</th><th>Where?</th><th>Why?</th></tr><tr><td></td><td></td><td></td><td></td><td></td></tr></table>';
+                    return {
+                        q: `Bare sentence: <b>${bare}</b>`,
+                        ans: LA.open(`${sample}<br><small>(${notes})</small>`, ['It answers at least three of the 5 Ws.', 'The subject is exact (not just "the animal" or "someone").', 'It is ONE complete sentence that makes sense.', 'A when-part at the start is followed by a comma.'], { lines: 2, organizer: org }),
+                        hint: 'Who exactly? When? Where? Why? Use a phrase like "on the field" or "after dinner" for where and when.',
+                        sol: 'Any answers work if the sentence makes sense and answers at least three of the Ws.',
+                    };
+                },
+            },
+            {
                 id: 'combine-paragraph', name: 'Smooth out a choppy paragraph', level: 3,
                 directions: 'Writing task. Rewrite the choppy paragraph so it flows. Combine sentences that belong together, but keep every fact.',
                 gen(rng) {
@@ -579,9 +730,9 @@
             },
         ],
         assignment: [
-            ['choose-joiner', 6], ['stretch-question', 5], ['comma-check', 5],
-            ['join-subjects', 4], ['join-predicates', 4], ['combine-conj', 4], ['combine-because', 4], ['fix-mistake', 3], ['stretch-match', 3],
-            ['flip-because', 3], ['combine-three', 3], ['stretch-it', 2], ['combine-paragraph', 1], ['writing-task', 1],
+            ['choose-joiner', 4], ['stretch-question', 4], ['comma-check', 4], ['grid-fill', 3],
+            ['join-subjects', 3], ['join-predicates', 3], ['combine-conj', 3], ['combine-because', 3], ['fix-mistake', 3], ['stretch-match', 3], ['grid-sentence', 2], ['exact-subject', 2],
+            ['flip-because', 3], ['combine-three', 3], ['stretch-it', 2], ['five-w', 1], ['combine-paragraph', 1], ['writing-task', 1],
         ],
     });
 })();

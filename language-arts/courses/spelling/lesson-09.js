@@ -168,6 +168,45 @@
         ['harm', 'less', 'ly'], ['fear', 'ful', 'ness'], ['wonder', 'ful', 'ly'], ['speech', 'less', 'ness'], ['spot', 'less', 'ly'], ['help', 'less', 'ly']];
     const buildTwo = ([base, s1, s2]) => addC(addC(base, s1), s2);
 
+    // ── Suffixes change a word's job (part of speech). ──
+    const JOB = { noun: 'a noun (names a thing or an idea)', adj: 'an adjective (describes a noun)', adv: 'an adverb (tells how)' };
+    const JOB_CHOICES = [JOB.noun, JOB.adj, JOB.adv];
+    // -ful words that name an amount (a cupful) are nouns; -ly words that are adjectives, or both, are left out of word-only items.
+    const FUL_NOUNS = ['cup', 'spoon', 'hand', 'mouth'];
+    const LY_SKIP = ['day', 'kind', 'love', 'close'];
+    const jobOf = suf => (suf === 'ness' || suf === 'ment' ? 'noun' : suf === 'ly' ? 'adv' : 'adj');
+    const JOB_ITEMS = ITEMS.filter(([base, suf]) => !(suf === 'ful' && FUL_NOUNS.includes(base)) && !(suf === 'ly' && LY_SKIP.includes(base)) && !(suf === 'ment' && base === 'merry'));
+    const jobWhy = (base, suf) => {
+        const w = addC(base, suf);
+        return suf === 'ness' ? `-ness turns a describing word into a <b>noun</b>: <i>${w}</i> names a quality (“the ${w} of …”).`
+            : suf === 'ment' ? `-ment turns an action into a <b>noun</b>: <i>${w}</i> names the act or its result (“a ${w}”).`
+                : suf === 'ly' ? `-ly added to a describing word makes an <b>adverb</b>: <i>${w}</i> tells how something is done.`
+                    : `-${suf} makes an <b>adjective</b>: <i>${w}</i> describes a noun (“a ${w} …”).`;
+    };
+    // -ly words in context: [sentence with {word}, base, adj|adv, the word it describes or the verb it tells about]
+    const LY_SENT = [
+        ['The {friendly} dog licked my hand.', 'friend', 'adj', 'dog'], ['Our {lovely} garden is full of roses.', 'love', 'adj', 'garden'],
+        ['The {lonely} puppy waited by the door.', 'lone', 'adj', 'puppy'], ['It was a {lively} party with lots of dancing.', 'live', 'adj', 'party'],
+        ['Losing the ball was a {costly} mistake.', 'cost', 'adj', 'mistake'], ['The {cowardly} lion hid behind a tree.', 'coward', 'adj', 'lion'],
+        ['Please form an {orderly} line at the door.', 'order', 'adj', 'line'], ['Our {neighborly} friends brought us soup.', 'neighbor', 'adj', 'friends'],
+        ['The {ugly} duckling grew into a swan.', 'ug', 'adj', 'duckling'], ['Grandma gave me a {motherly} hug.', 'mother', 'adj', 'hug'],
+        ['We read the {daily} news at breakfast.', 'day', 'adj', 'news'], ['The {weekly} spelling test is on Friday.', 'week', 'adj', 'test'],
+        ['The {timely} rain saved the corn.', 'time', 'adj', 'rain'], ['Ana is the most {likely} winner of the race.', 'like', 'adj', 'winner'],
+        ['The {elderly} man fed the ducks.', 'elder', 'adj', 'man'], ['My {brotherly} advice is to start your project early.', 'brother', 'adj', 'advice'],
+        ['The {kindly} librarian found the book for me.', 'kind', 'adj', 'librarian'], ['The {yearly} fair comes to town in June.', 'year', 'adj', 'fair'],
+        ['The turtle crawled {slowly} across the road.', 'slow', 'adv', 'crawled'], ['The baby smiled {happily} at the puppy.', 'happy', 'adv', 'smiled'],
+        ['Please speak {quietly} in the library.', 'quiet', 'adv', 'speak'], ['Mo {carefully} carried the eggs.', 'careful', 'adv', 'carried'],
+        ['The firefighter {bravely} climbed the ladder.', 'brave', 'adv', 'climbed'], ['The bell rang {loudly} at noon.', 'loud', 'adv', 'rang'],
+        ['We crossed the street {safely}.', 'safe', 'adv', 'crossed'], ['The wind blew {gently} through the trees.', 'gentle', 'adv', 'blew'],
+        ['We {finally} reached the top of the hill.', 'final', 'adv', 'reached'], ['Leo {quickly} ate his lunch.', 'quick', 'adv', 'ate'],
+        ['The cat stretched {lazily} in the sun.', 'lazy', 'adv', 'stretched'], ['The baby slept {peacefully} all night.', 'peaceful', 'adv', 'slept'],
+        ['Dad {proudly} hung my drawing on the wall.', 'proud', 'adv', 'hung'], ['The bees worked {busily} all morning.', 'busy', 'adv', 'worked'],
+        ['The kite rose {easily} into the sky.', 'easy', 'adv', 'rose'], ['The stars shone {brightly} over the lake.', 'bright', 'adv', 'shone'],
+        ['She answered every question {correctly}.', 'correct', 'adv', 'answered'], ['The fox crept {silently} through the grass.', 'silent', 'adv', 'crept'],
+        ['He waved {cheerfully} from the bus.', 'cheerful', 'adv', 'waved'], ['The puppy {suddenly} jumped into the pool.', 'sudden', 'adv', 'jumped'],
+    ];
+    for (const [sent] of LY_SENT) if (!/\{\w+ly\}/.test(sent)) throw new Error('lesson-09: bad -ly sentence ' + sent);
+
     LA.register({
         course: 'spelling',
         id: 9,
