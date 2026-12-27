@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wireless Communications - Physics - KidsLearn</title>
+    <link rel="stylesheet" href="../styles/main.css">
+    <link rel="stylesheet" href="../styles/physics.css">
+    <link rel="stylesheet" href="../math/challenge-academy/ca.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/katex.min.css" integrity="sha384-vlBdW0r3AcZO/HboRPznQNowvexd3fY8qHOWkBi5q7KGgqJ+F48+DceybYmrVbmB" crossorigin="anonymous">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/katex.min.js" integrity="sha384-AtrdNsnxl/75rvBneBVH7DtOvCxSVahR2zWqle1coBKd8DEmLoviqNeJSx64gNAs" crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/contrib/auto-render.min.js" integrity="sha384-bjyGPfbij8/NDKJhSGZNP/khQVgtHUE5exjm4Ydllo42FwIgYsdLO2lXGmRBf5Mz" crossorigin="anonymous"
+        onload="renderMathInElement(document.body, { ignoredTags: ['script','noscript','style','textarea','pre','option'], throwOnError: false });"></script>
+    <script defer src="../math/challenge-academy/ca-core.js"></script>
+    <script defer src="wireless/wl-setup.js"></script>
+    <style>
+        .intro-section h2 { color: #fff; }
+        .wl-jump { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 18px 0 6px; }
+        .wl-jump a { padding: 9px 18px; border: 2px solid rgba(255,255,255,0.7); border-radius: 25px; background: rgba(255,255,255,0.9); text-decoration: none; color: #1565c0; font-size: 0.95em; }
+        .wl-jump a:hover { background: #fff; }
+        .wl-box { background: #fff; border-radius: 12px; padding: 24px; margin: 28px 0; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+        .wl-box h2 { color: #1565c0; margin-top: 0; }
+        .wl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; margin-top: 12px; }
+        .wl-card { background: #f4f8ff; padding: 12px 16px; border-radius: 8px; border-left: 4px solid #1565c0; }
+        .wl-card h4 { margin: 0 0 6px; color: #1565c0; }
+        .wl-card p { margin: 4px 0; font-size: 0.95em; line-height: 1.6; }
+        .wl-card .l { font-size: 0.8em; color: #888; font-weight: normal; }
+        .wl-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; margin: 10px 0; }
+        .wl-btn { padding: 8px 15px; border: 2px solid #cdd6ec; border-radius: 20px; background: #fff; cursor: pointer; font-size: 0.9em; }
+        .wl-btn:hover { border-color: #1565c0; }
+        .wl-btn.active { background: #1565c0; color: #fff; border-color: #1565c0; }
+        .wl-slider { width: min(520px, 90%); }
+        .wl-readout { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin: 14px 0; }
+        .wl-readout div { background: #f4f8ff; border-radius: 8px; padding: 10px; text-align: center; }
+        .wl-readout b { display: block; font-size: 1.3em; color: #1565c0; }
+        .wl-readout span { font-size: 0.85em; color: #555; }
+        #wl-wave { display: flex; justify-content: center; margin: 8px 0; }
+        #wl-wave svg { width: min(600px, 100%); height: auto; }
+        .wl-note { text-align: center; color: #555; font-size: 0.95em; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📡 Wireless Communications</h1>
+            <p class="subtitle">How radio, Wi-Fi, Bluetooth, phones and GPS send messages through the air</p>
+            <a href="physics.html" class="back-link">← Back to Physics</a>
+        </header>
+
+        <nav class="wl-jump">
+            <a href="#lessons">📚 Lessons</a>
+            <a href="#formulas">📋 Formula sheet</a>
+            <a href="#lab">🔬 Wave lab</a>
+        </nav>
+
+        <div class="intro-section">
+            <h2>How the course works</h2>
+            <p>Every wireless message — a song on the radio, a video over Wi-Fi, a text to a friend — rides on an invisible
+               electromagnetic wave. Twelve lessons take you from what a wave is to how real systems work. Every lesson has a
+               <strong>📚 Tutorial</strong>, <strong>✏️ Examples</strong> solved one step at a time, <strong>🎯 Practice</strong>
+               at three levels that checks your answers, and <strong>📄 Assignments</strong>: five printable 50-problem PDFs,
+               each with an answer key.</p>
+        </div>
+
+        <main id="lessons"><div id="ca-hub"></div></main>
+
+        <section class="wl-box" id="formulas">
+            <h2>📋 Formula sheet</h2>
+            <p>The key equations and numbers of the course. The small number says which lesson teaches each one.</p>
+            <div class="wl-grid">
+                <div class="wl-card"><h4>Waves <span class="l">L1</span></h4><p>\(v = f\lambda\) &nbsp; \(f = \dfrac1T\)</p></div>
+                <div class="wl-card"><h4>Radio waves <span class="l">L2</span></h4><p>\(c = f\lambda\), &nbsp; \(c = 3\times10^8\ \text{m/s}\)</p></div>
+                <div class="wl-card"><h4>Antennas <span class="l">L3</span></h4><p>Dipole \(\approx \dfrac{\lambda}{2}\), whip \(\approx \dfrac{\lambda}{4}\)</p></div>
+                <div class="wl-card"><h4>Data <span class="l">L4</span></h4><p>bit rate \(=\) samples/s \(\times\) bits per sample</p><p>time \(= \dfrac{\text{size}}{\text{rate}}\), &nbsp; 1 byte \(=\) 8 bits</p></div>
+                <div class="wl-card"><h4>AM <span class="l">L5</span></h4><p>bandwidth \(= 2f_m\) &nbsp; \(f = \dfrac{1}{2\pi\sqrt{LC}}\)</p></div>
+                <div class="wl-card"><h4>FM <span class="l">L6</span></h4><p>Carson: \(B \approx 2(\Delta f + f_m)\)</p></div>
+                <div class="wl-card"><h4>Digital <span class="l">L7</span></h4><p>bits/symbol \(= \log_2 M\)</p><p>rate \(=\) symbols/s \(\times\) bits/symbol</p></div>
+                <div class="wl-card"><h4>Decibels <span class="l">L8</span></h4><p>\(\text{dB} = 10\log_{10}\dfrac{P_2}{P_1}\)</p><p>Shannon: \(C = B\log_2(1+\text{SNR})\)</p></div>
+                <div class="wl-card"><h4>Wi-Fi <span class="l">L9</span></h4><p>2.4 GHz channel \(n\): \(2407 + 5n\) MHz</p><p>Non-overlapping: 1, 6, 11</p></div>
+                <div class="wl-card"><h4>Short range <span class="l">L10</span></h4><p>battery life \(= \dfrac{\text{capacity (mAh)}}{\text{current (mA)}}\)</p></div>
+                <div class="wl-card"><h4>Cellular <span class="l">L11</span></h4><p>channels per cell \(= \dfrac{\text{total channels}}{N}\)</p></div>
+                <div class="wl-card"><h4>Satellites &amp; GPS <span class="l">L12</span></h4><p>delay \(= \dfrac{d}{c}\) &nbsp; distance \(= c\,t\)</p></div>
+            </div>
+        </section>
+
+        <section class="wl-box" id="lab">
+            <h2>🔬 Wave lab</h2>
+            <p class="wl-note">Slide through the radio spectrum, or pick a real system. See the wavelength, the band and the antenna size.</p>
+            <div class="wl-row" id="wl-presets"></div>
+            <div class="wl-row"><input type="range" class="wl-slider" id="wl-f" min="4" max="11" step="0.01" value="8"></div>
+            <div class="wl-readout">
+                <div><b id="wl-freq">—</b><span>frequency</span></div>
+                <div><b id="wl-lambda">—</b><span>wavelength \(\lambda = c/f\)</span></div>
+                <div><b id="wl-ant">—</b><span>quarter-wave antenna \(\lambda/4\)</span></div>
+                <div><b id="wl-band">—</b><span>band</span></div>
+            </div>
+            <p class="wl-note" id="wl-uses"></p>
+            <h3 style="text-align:center; margin-top: 22px;">How information rides on the wave</h3>
+            <div class="wl-row" id="wl-mod">
+                <button class="wl-btn active" data-k="sine">Carrier only</button>
+                <button class="wl-btn" data-k="am">AM</button>
+                <button class="wl-btn" data-k="fm">FM</button>
+                <button class="wl-btn" data-k="ask">ASK (bits)</button>
+                <button class="wl-btn" data-k="fsk">FSK (bits)</button>
+                <button class="wl-btn" data-k="psk">PSK (bits)</button>
+            </div>
+            <div id="wl-wave"></div>
+            <p class="wl-note" id="wl-mod-note"></p>
+        </section>
+
+        <footer>
+            <p>Every message you send rides on a wave! 📡</p>
+        </footer>
+    </div>
+
+    <script>
+    window.addEventListener('DOMContentLoaded', () => {
+        const parts = { A: 'Part 1 · Waves & Signals (Lessons 1–4)', B: 'Part 2 · How Radio Carries Information (Lessons 5–8)', C: 'Part 3 · Real Wireless Systems (Lessons 9–12)' };
+        document.getElementById('ca-hub').innerHTML = Object.entries(parts).map(([book, name]) => `
+            <h2 class="ca-book">${name}</h2>
+            <div class="ca-lessons">
+                ${CA.catalog.filter(l => l.book === book).map(l => `
+                <div class="ca-card">
+                    <div class="ca-card-top">
+                        <span class="ca-card-icon">${l.icon}</span>
+                        <div><div class="ca-card-num">Lesson ${l.id}</div><h3>${l.title}</h3></div>
+                    </div>
+                    <p>${l.blurb}</p>
+                    <div class="ca-card-actions">
+                        <a class="ca-btn" href="wireless/lesson.html?n=${l.id}">Start lesson</a>
+                        <a class="ca-btn ghost" href="wireless/lesson.html?n=${l.id}#assignment" title="${CA.ASSIGNMENT_SETS} printable sheets of 50 problems, with answers">📄 ${CA.ASSIGNMENT_SETS} Assignments</a>
+                    </div>
+                </div>`).join('')}
+            </div>`).join('');
+
+        // ── Wave lab: the slider is log10 of the frequency in Hz (10 kHz … 100 GHz) ──
+        const C = 3e8;
+        const presets = [
+            ['AM radio', 1e6], ['Shortwave', 1e7], ['FM radio', 1e8], ['GPS', 1.57542e9],
+            ['Bluetooth', 2.44e9], ['Wi-Fi 2.4', 2.437e9], ['Wi-Fi 5', 5.5e9], ['5G mid-band', 3.5e9], ['5G mmWave', 2.8e10],
+        ];
+        const bands = [
+            [3e3, 3e4, 'VLF', 'Submarine communication, time signals.'],
+            [3e4, 3e5, 'LF', 'Navigation beacons, radio-controlled clocks.'],
+            [3e5, 3e6, 'MF', 'AM radio (530–1700 kHz): ground waves by day, sky waves at night.'],
+            [3e6, 3e7, 'HF (shortwave)', 'Shortwave and ham radio: bounces off the ionosphere around the world.'],
+            [3e7, 3e8, 'VHF', 'FM radio (88–108 MHz), TV, aircraft radio: line of sight.'],
+            [3e8, 3e9, 'UHF', 'Cell phones, GPS, Bluetooth, 2.4 GHz Wi-Fi, TV, walkie-talkies.'],
+            [3e9, 3e10, 'SHF (microwave)', '5 and 6 GHz Wi-Fi, 5G mid-band, satellite TV, radar.'],
+            [3e10, 3e11, 'EHF (millimeter wave)', '5G mmWave, radio astronomy, airport body scanners. Blocked by walls and leaves.'],
+        ];
+        const fmtF = f => f >= 1e9 ? `${+(f / 1e9).toPrecision(4)} GHz` : f >= 1e6 ? `${+(f / 1e6).toPrecision(4)} MHz` : `${+(f / 1e3).toPrecision(4)} kHz`;
+        const fmtL = m => m >= 1000 ? `${+(m / 1000).toPrecision(3)} km` : m >= 1 ? `${+m.toPrecision(3)} m` : m >= 0.01 ? `${+(m * 100).toPrecision(3)} cm` : `${+(m * 1000).toPrecision(3)} mm`;
+        const slider = document.getElementById('wl-f');
+        function show(f) {
+            const lam = C / f, b = bands.find(x => f >= x[0] && f < x[1]) || bands[bands.length - 1];
+            document.getElementById('wl-freq').textContent = fmtF(f);
+            document.getElementById('wl-lambda').textContent = fmtL(lam);
+            document.getElementById('wl-ant').textContent = fmtL(lam / 4);
+            document.getElementById('wl-band').textContent = b[2];
+            document.getElementById('wl-uses').textContent = b[3];
+        }
+        document.getElementById('wl-presets').innerHTML = presets.map(([n, f]) => `<button class="wl-btn" data-f="${f}">${n}</button>`).join('');
+        document.querySelectorAll('#wl-presets .wl-btn').forEach(b => b.addEventListener('click', () => {
+            const f = Number(b.dataset.f); slider.value = Math.log10(f); show(f);
+        }));
+        slider.addEventListener('input', () => show(10 ** Number(slider.value)));
+        show(1e8);
+
+        const notes = {
+            sine: 'A plain carrier wave carries no message yet — it just says “I am here, at this frequency.”',
+            am: 'AM: the height (amplitude) of the carrier follows the sound. The dashed outline is the original sound wave.',
+            fm: 'FM: the height stays the same, but the waves bunch up and spread out as the sound goes up and down.',
+            ask: 'ASK: a big wave means 1 and a small wave means 0 (bits 1, 0, 1, 1).',
+            fsk: 'FSK: a fast wave means 1 and a slow wave means 0 — like Bluetooth uses.',
+            psk: 'PSK: the wave flips upside down (a 180° phase change) to signal a different bit.',
+        };
+        function wave(k) {
+            const opt = { kind: k, w: 560, h: 140, bits: '1011', m: 0.7, envelope: true, msgCycles: 1.5,
+                cycles: { sine: 8, am: 26, fm: 14, ask: 16, fsk: 12, psk: 10 }[k], label: notes[k] };
+            document.getElementById('wl-wave').innerHTML = CA.wl.wave(opt);
+            document.getElementById('wl-mod-note').textContent = notes[k];
+        }
+        document.querySelectorAll('#wl-mod .wl-btn').forEach(b => b.addEventListener('click', () => {
+            document.querySelectorAll('#wl-mod .wl-btn').forEach(x => x.classList.toggle('active', x === b));
+            wave(b.dataset.k);
+        }));
+        wave('sine');
+    });
+    </script>
+</body>
+</html>

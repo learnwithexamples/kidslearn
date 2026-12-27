@@ -11,32 +11,21 @@
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/katex.min.js" integrity="sha384-AtrdNsnxl/75rvBneBVH7DtOvCxSVahR2zWqle1coBKd8DEmLoviqNeJSx64gNAs" crossorigin="anonymous"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/contrib/auto-render.min.js" integrity="sha384-bjyGPfbij8/NDKJhSGZNP/khQVgtHUE5exjm4Ydllo42FwIgYsdLO2lXGmRBf5Mz" crossorigin="anonymous"
         onload="renderMathInElement(document.body, { ignoredTags: ['script','noscript','style','textarea','pre','option'], throwOnError: false });"></script>
+    <link rel="stylesheet" href="../math/challenge-academy/ca.css">
+    <script defer src="../math/challenge-academy/ca-core.js"></script>
+    <script defer src="electricity/el-setup.js"></script>
     <style>
-        .topic-tabs { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 20px 0; }
-        .topic-tab { padding: 10px 24px; border: 2px solid rgba(255,255,255,0.6); border-radius: 25px;
-            background: rgba(255,255,255,0.15); color: #fff; cursor: pointer; transition: all 0.25s; font-size: 1em; }
-        .topic-tab:hover { background: rgba(255,255,255,0.3); }
-        .topic-tab.active { background: #fff; color: #1565c0; border-color: #fff; font-weight: bold; }
-        .quiz-card { background: #fff; border-radius: 14px; padding: 24px 26px; margin: 20px 0; box-shadow: 0 3px 14px rgba(0,0,0,0.12); }
-        .quiz-intro { text-align: center; color: #555; margin-bottom: 18px; }
-        .mode-group { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 18px; }
-        .mode-btn { padding: 8px 16px; border: 2px solid #cdd6ec; border-radius: 20px; background: #fff; cursor: pointer; font-size: 0.95em; transition: all 0.2s; }
-        .mode-btn:hover { border-color: #1565c0; }
-        .mode-btn.active { background: #1565c0; color: #fff; border-color: #1565c0; }
-        .quiz-score { text-align: center; font-weight: bold; color: #1565c0; margin: 10px 0; }
-        .quiz-question { text-align: center; font-size: 1.2em; font-weight: bold; margin: 16px 0; color: #333; line-height: 1.6; }
-        .quiz-answer { text-align: center; margin: 16px 0; }
-        .quiz-answer input { width: 150px; padding: 10px; border: 2px solid #cdd6ec; border-radius: 8px; font-size: 1.1em; text-align: center; }
-        .quiz-answer input:focus { outline: none; border-color: #1565c0; }
-        .quiz-buttons { text-align: center; margin: 8px 0; }
-        .btn-primary { background: #1565c0; color: #fff; border: none; padding: 11px 24px; border-radius: 24px; font-size: 1em; font-weight: bold; cursor: pointer; margin: 4px; transition: background 0.2s; }
-        .btn-primary:hover { background: #0d47a1; }
-        .btn-secondary { background: #fff; color: #1565c0; border: 2px solid #1565c0; padding: 11px 22px; border-radius: 24px; font-size: 1em; cursor: pointer; margin: 4px; transition: all 0.2s; }
-        .btn-secondary:hover { background: #f1f6ff; }
-        .quiz-feedback { text-align: center; font-size: 1.1em; font-weight: bold; min-height: 1.4em; margin: 14px 0; }
-        .quiz-feedback.correct { color: #2e7d32; }
-        .quiz-feedback.incorrect { color: #c62828; }
-        .quiz-steps { background: #f1f6ff; border-left: 5px solid #1565c0; border-radius: 8px; padding: 14px 20px; margin: 14px auto; max-width: 560px; line-height: 1.9; display: none; }
+        .el-jump { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 18px 0 6px; }
+        .el-jump a { padding: 9px 18px; border: 2px solid rgba(255,255,255,0.7); border-radius: 25px; background: rgba(255,255,255,0.9); text-decoration: none; color: #1565c0; font-size: 0.95em; }
+        .el-jump a:hover { background: #fff; }
+        .el-box { background: #fff; border-radius: 12px; padding: 24px; margin: 28px 0; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+        .el-box h2 { color: #1565c0; margin-top: 0; }
+        .el-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; margin-top: 12px; }
+        .el-card { background: #f4f8ff; padding: 12px 16px; border-radius: 8px; border-left: 4px solid #1565c0; }
+        .el-card h4 { margin: 0 0 6px; color: #1565c0; }
+        .el-card p { margin: 4px 0; font-size: 0.95em; line-height: 1.6; }
+        .el-card .l { font-size: 0.8em; color: #888; font-weight: normal; }
+        .intro-section h2 { color: #fff; }
     </style>
     <link rel="stylesheet" href="../homework/hw-links.css">
 </head>
@@ -44,19 +33,50 @@
     <div class="container">
         <header>
             <h1>⚡ Electricity & Circuits</h1>
-            <p class="subtitle">Learn how electricity powers our world!</p>
+            <p class="subtitle">A 15-lesson course — from static sparks to capacitors and logic gates</p>
             <a href="physics.html" class="back-link">← Back to Physics</a>
-            <a href="worksheets/pdf/circuits-assignment.pdf" class="back-link" download title="50 problems with an answer key, to print and work offline">⬇ Assignment (PDF)</a>
         </header>
 
-        <div class="topic-tabs">
-            <button class="topic-tab active" data-tab="lesson">📚 Learn</button>
-            <button class="topic-tab" data-tab="practice">⚡ Practice</button>
+        <nav class="el-jump">
+            <a href="#lessons">📚 Lessons</a>
+            <a href="#formulas">📋 Formula sheet</a>
+            <a href="#playground">🔧 Circuit playground</a>
+            <a href="#homework">📝 Homework</a>
+        </nav>
+
+        <div class="intro-section">
+            <h2>How the course works</h2>
+            <p>Electricity is a big subject, so it is split into fifteen lessons that start with what charge is and end with
+               capacitors, electronics and logic gates. Work through them in order. Every lesson has a
+               <strong>📚 Tutorial</strong> that explains the ideas from the beginning, <strong>✏️ Examples</strong> solved one
+               step at a time, <strong>🎯 Practice</strong> with fresh questions at three levels that are checked as you go, and
+               <strong>📄 Assignments</strong>: five printable 50-problem PDFs, each with an answer key.</p>
         </div>
 
-        <main class="lesson-content">
-            <div id="lesson-view">
-            <!-- Interactive Circuit Playground -->
+        <main id="lessons"><div id="ca-hub"></div></main>
+
+        <section class="el-box" id="formulas">
+            <h2>📋 Formula sheet</h2>
+            <p>The key equations of the course. The small number says which lesson teaches each one.</p>
+            <div class="el-grid">
+                <div class="el-card"><h4>Charge &amp; current <span class="l">L1–2</span></h4><p>\(Q = It\) &nbsp; \(e = 1.6\times10^{-19}\ \text{C}\)</p></div>
+                <div class="el-card"><h4>Voltage <span class="l">L3</span></h4><p>\(V = \dfrac{E}{Q}\) &nbsp; (joules per coulomb)</p></div>
+                <div class="el-card"><h4>Ohm's law <span class="l">L4</span></h4><p>\(V = IR\) &nbsp; \(R = \dfrac{\rho L}{A}\)</p></div>
+                <div class="el-card"><h4>Series <span class="l">L5</span></h4><p>\(R = R_1 + R_2 + \cdots\)</p><p>Same current; voltages add.</p></div>
+                <div class="el-card"><h4>Parallel <span class="l">L6</span></h4><p>\(\dfrac1R = \dfrac1{R_1} + \dfrac1{R_2} + \cdots\)</p><p>Same voltage; currents add.</p></div>
+                <div class="el-card"><h4>Power &amp; energy <span class="l">L7</span></h4><p>\(P = IV = I^2R = \dfrac{V^2}{R}\) &nbsp; \(E = Pt\)</p></div>
+                <div class="el-card"><h4>Kirchhoff <span class="l">L8</span></h4><p>\(\sum I_\text{in} = \sum I_\text{out}\) &nbsp; \(\sum V = 0\) round a loop</p><p>Divider: \(V_\text{out} = V_\text{in}\dfrac{R_2}{R_1+R_2}\)</p></div>
+                <div class="el-card"><h4>AC <span class="l">L9</span></h4><p>\(T = \dfrac1f\) &nbsp; \(V_\text{rms} = \dfrac{V_\text{peak}}{\sqrt2}\)</p></div>
+                <div class="el-card"><h4>Magnetic force <span class="l">L10</span></h4><p>\(F = BIL\sin\theta\) &nbsp; \(B = \dfrac{\mu_0 I}{2\pi r}\)</p></div>
+                <div class="el-card"><h4>Induction &amp; transformers <span class="l">L11</span></h4><p>\(\varepsilon = N\dfrac{\Delta\Phi}{\Delta t}\) &nbsp; \(\dfrac{V_s}{V_p} = \dfrac{N_s}{N_p}\)</p></div>
+                <div class="el-card"><h4>Electric fields <span class="l">L12</span></h4><p>\(F = \dfrac{kq_1q_2}{r^2}\) &nbsp; \(E = \dfrac Fq = \dfrac Vd\)</p></div>
+                <div class="el-card"><h4>Capacitors <span class="l">L13</span></h4><p>\(Q = CV\) &nbsp; \(W = \tfrac12CV^2\) &nbsp; \(\tau = RC\)</p></div>
+                <div class="el-card"><h4>Real cells <span class="l">L14</span></h4><p>\(\varepsilon = I(R + r)\) &nbsp; \(V = \varepsilon - Ir\)</p></div>
+                <div class="el-card"><h4>Electronics <span class="l">L15</span></h4><p>LED resistor: \(R = \dfrac{V_s - V_\text{LED}}{I}\) &nbsp; gain \(= \dfrac{I_C}{I_B}\)</p></div>
+            </div>
+        </section>
+
+        <main class="lesson-content" id="playground">
             <section class="lesson-section playground-section">
                 <h2>🔧 Interactive Circuit Playground</h2>
                 <p class="playground-intro">Build your own circuit! Drag and drop components to create a working circuit. Adjust the voltage and resistance to see how current and power change!</p>
@@ -124,279 +144,9 @@
                     </div>
                 </div>
             </section>
-
-            <!-- Introduction -->
-            <section class="lesson-section intro-box">
-                <h2>🔋 What is Electricity?</h2>
-                <p>Electricity is the flow of tiny particles called <strong>electrons</strong>. These electrons move through wires and other materials to power our lights, computers, phones, and so much more! Think of electricity like water flowing through a pipe - but instead of water, we have electrons flowing through wires.</p>
-            </section>
-
-            <!-- Voltage -->
-            <section class="lesson-section">
-                <div class="concept-header">
-                    <div class="concept-icon">⚡</div>
-                    <h2>Voltage (V) - The Push!</h2>
-                </div>
-                <div class="concept-content">
-                    <p><strong>Voltage</strong> is the "electrical pressure" that pushes electrons through a circuit. It's measured in <strong>volts (V)</strong>.</p>
-                    
-                    <div class="analogy-box">
-                        <h3>💡 Think of it Like This:</h3>
-                        <p>Imagine a water slide at a playground. The higher the slide, the faster the water flows down. Voltage is like the height of the slide - more voltage means more "push" to move electrons!</p>
-                    </div>
-
-                    <div class="example-box">
-                        <h3>📝 Real-World Examples:</h3>
-                        <ul>
-                            <li>A small AAA battery has <strong>1.5 volts</strong></li>
-                            <li>Your phone charger uses <strong>5 volts</strong></li>
-                            <li>A car battery has <strong>12 volts</strong></li>
-                            <li>Wall outlets in your home have <strong>120 volts</strong> (in the US)</li>
-                        </ul>
-                    </div>
-
-                    <div class="safety-note">
-                        <strong>⚠️ Safety First!</strong> Never touch electrical outlets or play with electricity without adult supervision!
-                    </div>
-                </div>
-            </section>
-
-            <!-- Current -->
-            <section class="lesson-section">
-                <div class="concept-header">
-                    <div class="concept-icon">🌊</div>
-                    <h2>Current (I) - The Flow!</h2>
-                </div>
-                <div class="concept-content">
-                    <p><strong>Current</strong> is the amount of electricity (electrons) flowing through a circuit. It's measured in <strong>amperes or amps (A)</strong>.</p>
-                    
-                    <div class="analogy-box">
-                        <h3>💡 Think of it Like This:</h3>
-                        <p>If electricity is like water in a pipe, then current is how much water is flowing through the pipe. A tiny trickle is low current, while a rushing stream is high current!</p>
-                    </div>
-
-                    <div class="example-box">
-                        <h3>📝 Real-World Examples:</h3>
-                        <ul>
-                            <li>A small LED light uses about <strong>0.02 amps</strong> (20 milliamps)</li>
-                            <li>Your phone charger provides about <strong>1-2 amps</strong></li>
-                            <li>A light bulb uses about <strong>0.5-1 amp</strong></li>
-                            <li>A microwave oven uses about <strong>10 amps</strong></li>
-                        </ul>
-                    </div>
-
-                    <div class="fun-fact">
-                        <strong>⚡ Fun Fact:</strong> Lightning carries incredibly high current - sometimes over 20,000 amps!
-                    </div>
-                </div>
-            </section>
-
-            <!-- Resistance -->
-            <section class="lesson-section">
-                <div class="concept-header">
-                    <div class="concept-icon">🚧</div>
-                    <h2>Resistance (R) - The Opposition!</h2>
-                </div>
-                <div class="concept-content">
-                    <p><strong>Resistance</strong> is what slows down or opposes the flow of electricity. It's measured in <strong>ohms (Ω)</strong>.</p>
-                    
-                    <div class="analogy-box">
-                        <h3>💡 Think of it Like This:</h3>
-                        <p>Imagine trying to drink a thick milkshake through a straw. The thicker the shake, the harder it is to drink! Resistance is like that thickness - it makes it harder for electrons to flow through.</p>
-                    </div>
-
-                    <div class="example-box">
-                        <h3>📝 Materials and Resistance:</h3>
-                        <ul>
-                            <li><strong>Low Resistance (Good Conductors):</strong> Copper wires, silver, gold - electricity flows easily!</li>
-                            <li><strong>High Resistance (Insulators):</strong> Rubber, plastic, wood, glass - electricity can't flow through!</li>
-                            <li><strong>Medium Resistance:</strong> Light bulb filaments, heating elements - they resist flow and create heat/light!</li>
-                        </ul>
-                    </div>
-
-                    <div class="formula-box">
-                        <h3>🧮 Ohm's Law:</h3>
-                        <p class="formula">\( \text{Voltage} = \text{Current} \times \text{Resistance} \)</p>
-                        <p class="formula">\( V = I \times R \)</p>
-                        <p>This famous formula shows how voltage, current, and resistance are related!</p>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Power -->
-            <section class="lesson-section">
-                <div class="concept-header">
-                    <div class="concept-icon">💪</div>
-                    <h2>Power (P) - How Fast Energy is Used!</h2>
-                </div>
-                <div class="concept-content">
-                    <p><strong>Power</strong> is how fast electrical energy is being used or converted. It's measured in <strong>watts (W)</strong>.</p>
-                    
-                    <div class="analogy-box">
-                        <h3>💡 Think of it Like This:</h3>
-                        <p>Think about running vs. walking. Running uses more energy per minute than walking. Power is how quickly you're using energy - a powerful device uses energy faster!</p>
-                    </div>
-
-                    <div class="example-box">
-                        <h3>📝 Real-World Examples:</h3>
-                        <ul>
-                            <li>A small LED bulb: <strong>5-10 watts</strong></li>
-                            <li>Your laptop: <strong>50-100 watts</strong></li>
-                            <li>A regular light bulb: <strong>60 watts</strong></li>
-                            <li>A microwave oven: <strong>1000 watts (1 kilowatt)</strong></li>
-                            <li>An electric car motor: <strong>50,000+ watts!</strong></li>
-                        </ul>
-                    </div>
-
-                    <div class="formula-box">
-                        <h3>🧮 Power Formula:</h3>
-                        <p class="formula">\( \text{Power} = \text{Voltage} \times \text{Current} \)</p>
-                        <p class="formula">\( P = V \times I \)</p>
-                        <p>This tells us how much power a device uses!</p>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Energy -->
-            <section class="lesson-section">
-                <div class="concept-header">
-                    <div class="concept-icon">⚡</div>
-                    <h2>Energy (E) - The Total Work Done!</h2>
-                </div>
-                <div class="concept-content">
-                    <p><strong>Electrical Energy</strong> is the total amount of work electricity can do. It's measured in <strong>joules (J)</strong> or <strong>kilowatt-hours (kWh)</strong> for larger amounts.</p>
-                    
-                    <div class="analogy-box">
-                        <h3>💡 Think of it Like This:</h3>
-                        <p>Energy is like fuel in a gas tank. Power tells you how fast you're using the fuel, but energy tells you how much total fuel you have or have used!</p>
-                    </div>
-
-                    <div class="example-box">
-                        <h3>📝 Understanding Energy Usage:</h3>
-                        <ul>
-                            <li>Running a 60-watt light bulb for 1 hour uses <strong>60 watt-hours</strong> of energy</li>
-                            <li>Your electric bill measures energy in <strong>kilowatt-hours (kWh)</strong></li>
-                            <li>1 kWh = running a 1000-watt device for 1 hour</li>
-                            <li>An average home uses about <strong>30 kWh per day</strong></li>
-                        </ul>
-                    </div>
-
-                    <div class="formula-box">
-                        <h3>🧮 Energy Formula:</h3>
-                        <p class="formula">\( \text{Energy} = \text{Power} \times \text{Time} \)</p>
-                        <p class="formula">\( E = P \times t \)</p>
-                        <p>This shows how energy depends on both power and how long you use it!</p>
-                    </div>
-
-                    <div class="green-box">
-                        <strong>🌍 Energy Conservation Tip:</strong> Turn off lights and devices when you're not using them to save energy and help the environment!
-                    </div>
-                </div>
-            </section>
-
-            <!-- How Circuits Work -->
-            <section class="lesson-section highlight-section">
-                <h2>🔌 How Do Circuits Work?</h2>
-                <div class="circuit-explanation">
-                    <p>A <strong>circuit</strong> is a complete path that electricity can flow through. Think of it like a race track - the electrons need a complete loop to keep moving!</p>
-                    
-                    <h3>Parts of a Simple Circuit:</h3>
-                    <ul class="circuit-parts">
-                        <li><strong>🔋 Power Source (Battery):</strong> Provides the voltage to push electrons</li>
-                        <li><strong>🔌 Wires:</strong> The path electrons flow through (low resistance)</li>
-                        <li><strong>💡 Load (Light bulb, motor, etc.):</strong> Uses the electrical energy to do work</li>
-                        <li><strong>🔘 Switch:</strong> Opens or closes the circuit to turn devices on/off</li>
-                    </ul>
-
-                    <div class="circuit-types">
-                        <h3>Two Types of Circuits:</h3>
-                        <div class="circuit-type-box">
-                            <h4>⭕ Series Circuit</h4>
-                            <p>Components connected in a single line, one after another. If one breaks, the whole circuit stops working (like old Christmas lights!).</p>
-                        </div>
-                        <div class="circuit-type-box">
-                            <h4>⚡ Parallel Circuit</h4>
-                            <p>Components connected on separate branches. If one breaks, the others keep working (like lights in your house!).</p>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Summary -->
-            <section class="lesson-section summary-section">
-                <h2>📚 Quick Summary</h2>
-                <div class="summary-grid">
-                    <div class="summary-card">
-                        <h3>⚡ Voltage (V)</h3>
-                        <p>The electrical "push" - measured in volts</p>
-                    </div>
-                    <div class="summary-card">
-                        <h3>🌊 Current (I)</h3>
-                        <p>The flow of electrons - measured in amps</p>
-                    </div>
-                    <div class="summary-card">
-                        <h3>🚧 Resistance (R)</h3>
-                        <p>Opposition to flow - measured in ohms</p>
-                    </div>
-                    <div class="summary-card">
-                        <h3>💪 Power (P)</h3>
-                        <p>How fast energy is used - measured in watts</p>
-                    </div>
-                    <div class="summary-card">
-                        <h3>⚡ Energy (E)</h3>
-                        <p>Total work done - measured in joules or kWh</p>
-                    </div>
-                    <div class="summary-card">
-                        <h3>🔌 Circuits</h3>
-                        <p>Complete paths for electricity to flow through</p>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Activity Ideas -->
-            <section class="lesson-section activity-section">
-                <h2>🎨 Try These Activities!</h2>
-                <div class="activity-list">
-                    <div class="activity-item">
-                        <h3>1. Make a Simple Circuit</h3>
-                        <p>With adult help, use a battery, wires, and a small LED to create your first circuit!</p>
-                    </div>
-                    <div class="activity-item">
-                        <h3>2. Energy Detective</h3>
-                        <p>Look at appliances in your home and find the wattage labels. Calculate how much energy they use!</p>
-                    </div>
-                    <div class="activity-item">
-                        <h3>3. Conductor Test</h3>
-                        <p>Test different materials (with adult supervision) to see which conduct electricity and which don't!</p>
-                    </div>
-                </div>
-            </section>
-            </div><!-- /lesson-view -->
-
-            <div id="practice-view" style="display:none;">
-                <div class="quiz-card">
-                    <p class="quiz-intro">Use <strong>Ohm's Law (V = I × R)</strong> and the power formula <strong>(P = V × I)</strong> to solve each problem!</p>
-                    <div class="mode-group">
-                        <button class="mode-btn active" data-mode="voltage">Find Voltage</button>
-                        <button class="mode-btn" data-mode="current">Find Current</button>
-                        <button class="mode-btn" data-mode="resistance">Find Resistance</button>
-                        <button class="mode-btn" data-mode="power">Find Power</button>
-                        <button class="mode-btn" data-mode="mixed">🎲 Mixed</button>
-                    </div>
-                    <div class="quiz-score">Score: <span id="q-score">0</span>/<span id="q-total">0</span></div>
-                    <div class="quiz-question" id="q-text"></div>
-                    <div class="quiz-answer"><input type="number" id="q-answer" step="any" placeholder="?"></div>
-                    <div class="quiz-buttons">
-                        <button class="btn-primary" id="check-btn">✓ Check</button>
-                        <button class="btn-secondary" id="new-btn">🎲 New Question</button>
-                        <button class="btn-secondary" id="steps-btn">💡 Show Steps</button>
-                    </div>
-                    <div class="quiz-feedback" id="q-feedback"></div>
-                    <div class="quiz-steps" id="q-steps"></div>
-                </div>
-            </div><!-- /practice-view -->
         </main>
 
+        <div id="homework">
         <!-- homework: start (generated by homework/tools/link-pages.mjs) -->
         <section class="hw-homework">
             <h2>📝 Homework</h2>
@@ -410,6 +160,7 @@
             </div>
         </section>
         <!-- homework: end -->
+        </div>
 
         <footer>
             <p>You're becoming an electricity expert! ⚡🌟</p>
@@ -417,93 +168,26 @@
     </div>
     <script src="circuit-playground.js"></script>
     <script>
-    (function () {
-        var views = { lesson: 'lesson-view', practice: 'practice-view' };
-        document.querySelectorAll('.topic-tab').forEach(function (tab) {
-            tab.addEventListener('click', function () {
-                document.querySelectorAll('.topic-tab').forEach(function (t) { t.classList.remove('active'); });
-                tab.classList.add('active');
-                var pick = tab.dataset.tab;
-                Object.keys(views).forEach(function (k) {
-                    document.getElementById(views[k]).style.display = (k === pick) ? '' : 'none';
-                });
-            });
-        });
-
-        var rnd = function (lo, hi) { return Math.floor(Math.random() * (hi - lo + 1)) + lo; };
-        var r2 = function (n) { return Math.round(n * 100) / 100; };
-        var score = 0, total = 0, mode = 'voltage', cur = null;
-        var modeKeys = ['voltage', 'current', 'resistance', 'power'];
-
-        var gens = {
-            voltage: function () {
-                var I = rnd(1, 10), R = rnd(1, 12), V = I * R;
-                return {
-                    q: 'A current of <strong>' + I + ' A</strong> flows through a <strong>' + R + ' Ω</strong> resistor. What is the voltage? (volts)',
-                    ans: V, unit: 'V',
-                    steps: 'V = I × R<br>V = ' + I + ' × ' + R + ' = <strong>' + V + ' V</strong>'
-                };
-            },
-            current: function () {
-                var I = rnd(1, 10), R = rnd(1, 12), V = I * R;
-                return {
-                    q: 'A <strong>' + V + ' V</strong> battery is connected to a <strong>' + R + ' Ω</strong> resistor. What is the current? (amps)',
-                    ans: I, unit: 'A',
-                    steps: 'I = V ÷ R<br>I = ' + V + ' ÷ ' + R + ' = <strong>' + I + ' A</strong>'
-                };
-            },
-            resistance: function () {
-                var I = rnd(1, 10), R = rnd(1, 12), V = I * R;
-                return {
-                    q: 'A <strong>' + V + ' V</strong> battery pushes <strong>' + I + ' A</strong> through a resistor. What is the resistance? (ohms)',
-                    ans: R, unit: 'Ω',
-                    steps: 'R = V ÷ I<br>R = ' + V + ' ÷ ' + I + ' = <strong>' + R + ' Ω</strong>'
-                };
-            },
-            power: function () {
-                var V = rnd(2, 12), I = rnd(1, 10), P = V * I;
-                return {
-                    q: 'A device runs at <strong>' + V + ' V</strong> and draws <strong>' + I + ' A</strong>. How much power does it use? (watts)',
-                    ans: P, unit: 'W',
-                    steps: 'P = V × I<br>P = ' + V + ' × ' + I + ' = <strong>' + P + ' W</strong>'
-                };
-            }
-        };
-
-        function pickMode() { return mode === 'mixed' ? modeKeys[rnd(0, modeKeys.length - 1)] : mode; }
-        function newQ() {
-            cur = gens[pickMode()]();
-            document.getElementById('q-text').innerHTML = cur.q;
-            document.getElementById('q-answer').value = '';
-            document.getElementById('q-feedback').textContent = '';
-            document.getElementById('q-steps').style.display = 'none';
-            document.getElementById('q-answer').focus();
-        }
-        document.querySelectorAll('.mode-btn').forEach(function (b) {
-            b.addEventListener('click', function () {
-                document.querySelectorAll('.mode-btn').forEach(function (x) { x.classList.remove('active'); });
-                b.classList.add('active'); mode = b.dataset.mode; newQ();
-            });
-        });
-        document.getElementById('check-btn').addEventListener('click', function () {
-            if (!cur) return;
-            var v = parseFloat(document.getElementById('q-answer').value);
-            var fb = document.getElementById('q-feedback');
-            if (isNaN(v)) { fb.textContent = 'Type a number first.'; fb.className = 'quiz-feedback incorrect'; return; }
-            total++;
-            if (Math.abs(v - cur.ans) < 0.02) { score++; fb.textContent = '🎉 Correct!'; fb.className = 'quiz-feedback correct'; }
-            else { fb.textContent = 'Not quite — the answer is ' + r2(cur.ans) + ' ' + cur.unit + '.'; fb.className = 'quiz-feedback incorrect'; }
-            document.getElementById('q-score').textContent = score;
-            document.getElementById('q-total').textContent = total;
-        });
-        document.getElementById('q-answer').addEventListener('keydown', function (e) { if (e.key === 'Enter') document.getElementById('check-btn').click(); });
-        document.getElementById('new-btn').addEventListener('click', newQ);
-        document.getElementById('steps-btn').addEventListener('click', function () {
-            if (!cur) return;
-            var s = document.getElementById('q-steps'); s.innerHTML = cur.steps; s.style.display = 'block';
-        });
-        newQ();
-    })();
+    window.addEventListener('DOMContentLoaded', () => {
+        const parts = { A: 'Part 1 · Foundations (Lessons 1–6)', B: 'Part 2 · Using Electricity (Lessons 7–11)', C: 'Part 3 · Advanced (Lessons 12–15)' };
+        const base = 'electricity/';
+        document.getElementById('ca-hub').innerHTML = Object.entries(parts).map(([book, name]) => `
+            <h2 class="ca-book">${name}</h2>
+            <div class="ca-lessons">
+                ${CA.catalog.filter(l => l.book === book).map(l => `
+                <div class="ca-card${CA.isAvailable(l.id) ? '' : ' soon'}">
+                    <div class="ca-card-top">
+                        <span class="ca-card-icon">${l.icon}</span>
+                        <div><div class="ca-card-num">Lesson ${l.id}</div><h3>${l.title}</h3></div>
+                    </div>
+                    <p>${l.blurb}</p>
+                    <div class="ca-card-actions">
+                        <a class="ca-btn" href="${base}lesson.html?n=${l.id}">Start lesson</a>
+                        <a class="ca-btn ghost" href="${base}lesson.html?n=${l.id}#assignment" title="${CA.ASSIGNMENT_SETS} printable sheets of 50 problems, with answers">📄 ${CA.ASSIGNMENT_SETS} Assignments</a>
+                    </div>
+                </div>`).join('')}
+            </div>`).join('');
+    });
     </script>
 </body>
 </html>
