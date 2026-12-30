@@ -26,6 +26,11 @@
     // ── Waveform and spectrum figures ────────────────────────────────────
     const F = CA.fig, INK = F.colors.INK, ACCENT = F.colors.ACCENT, DARK = F.colors.DARK;
     const WL = CA.wl = {};
+    // Unicode subscripts (₁₂₃) are tiny in most SVG fonts: draw every SVG label's subscript digits as lowered,
+    // slightly smaller digits. This file is loaded only by Wireless pages and tools, so other courses are unaffected.
+    const SUB = '₀₁₂₃₄₅₆₇₈₉';
+    WL.subs = t => String(t).replace(/[₀-₉]+/g, run => `<tspan font-size="9" dy="3">${[...run].map(c => SUB.indexOf(c)).join('')}</tspan><tspan dy="-3">\u200b</tspan>`);
+    if (!F.text.wlSubs) { const baseText = F.text; F.text = (x, y, s, opt) => baseText(x, y, WL.subs(s), opt); F.text.wlSubs = true; }
     const r2 = x => Math.round(x * 100) / 100;
     const pathOf = pts => 'M' + pts.map(([x, y]) => `${r2(x)} ${r2(y)}`).join(' L');
 
