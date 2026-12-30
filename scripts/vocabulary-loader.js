@@ -90,14 +90,15 @@ function createLessonCard(lesson) {
         <div class="lesson-number">Lesson ${lesson.number}</div>
         <h3>${lesson.title}</h3>
         <p>${lesson.roots.length} root${lesson.roots.length > 1 ? 's' : ''}, ${countWords(lesson)} words</p>
-        <a href="#" class="lesson-link" data-lesson="${lesson.number}">Start Lesson</a>
     `;
     
-    // Add click handler for lesson link
-    const link = card.querySelector('.lesson-link');
-    link.addEventListener('click', function(e) {
-        e.preventDefault();
-        showLessonDetails(lesson);
+    // The whole card opens the lesson
+    card.tabIndex = 0;
+    card.setAttribute('role', 'button');
+    card.style.cursor = 'pointer';
+    card.addEventListener('click', () => showLessonDetails(lesson));
+    card.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showLessonDetails(lesson); }
     });
     
     return card;

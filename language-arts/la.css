@@ -208,3 +208,8 @@ body.la-sheet-page { background: #edf2f7; padding: 20px; font-family: Georgia, '
 
 /* The generator's printed directions, shown above each practice item too. */
 .la-dir { font-size: 0.9em; color: #4a5568; font-style: italic; margin: 2px 0 8px; }
+
+/* whole step card is a link */
+a:where(.la-step) { color: inherit; text-decoration: none; cursor: pointer; }
+a:where(.la-step):focus-visible { outline: 3px solid var(--course); outline-offset: 3px; border-radius: 14px; }
+a.la-step:hover .la-step-body { border-color: var(--course); }

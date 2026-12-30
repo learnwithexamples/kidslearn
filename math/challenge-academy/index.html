@@ -38,18 +38,14 @@
             <h2 class="ca-book">${name}</h2>
             <div class="ca-lessons">
                 ${CA.catalog.filter(l => l.book === book).map(l => `
-                <div class="ca-card${CA.isAvailable(l.id) ? '' : ' soon'}">
+                ${CA.isAvailable(l.id) ? `<a class="ca-card" href="lesson.html?n=${l.id}">` : `<div class="ca-card soon">`}
                     <div class="ca-card-top">
                         <span class="ca-card-icon">${l.icon}</span>
                         <div><div class="ca-card-num">Lesson ${l.id}</div><h3>${l.title}</h3></div>
                     </div>
                     <p>${l.blurb}</p>
-                    <div class="ca-card-actions">${CA.isAvailable(l.id) ? `
-                        <a class="ca-btn" href="lesson.html?n=${l.id}">Start lesson</a>
-                        <a class="ca-btn ghost" href="lesson.html?n=${l.id}#assignment" title="${CA.ASSIGNMENT_SETS} printable sheets of 50 problems, with answers">📄 ${CA.ASSIGNMENT_SETS} Assignments</a>` : `
-                        <span class="ca-soon">Coming soon</span>`}
-                    </div>
-                </div>`).join('')}
+                    ${CA.isAvailable(l.id) ? '' : '<span class="ca-soon">Coming soon</span>'}
+                ${CA.isAvailable(l.id) ? '</a>' : '</div>'}`).join('')}
             </div>`).join('');
     });
     </script>

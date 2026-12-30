@@ -35,20 +35,15 @@
         document.getElementById('la-path').innerHTML = C.lessons.map((L, i) => {
             const n = i + 1, p = LA.progress.get(c, n);
             return `
-            <div class="la-step${p.visited ? ' visited' : ''}">
+            <a class="la-step${p.visited ? ' visited' : ''}" href="lesson.html?c=${c}&amp;n=${n}">
                 <div class="la-step-num">${p.visited ? '✓' : n}</div>
                 <div class="la-step-body">
                     <div class="la-step-top"><span class="la-step-icon">${L.icon}</span>
                         <div><div class="la-step-kicker">Step ${n} · Grades ${L.grade}</div><h3>${L.title}</h3></div></div>
                     <p>${L.blurb}</p>
-                    <div class="la-step-actions">
-                        <a class="la-btn" href="lesson.html?c=${c}&amp;n=${n}">${p.visited ? 'Review' : 'Start'} lesson</a>
-                        <a class="la-btn ghost" href="lesson.html?c=${c}&amp;n=${n}#practice">🎯 Practice</a>
-                        <a class="la-btn ghost" href="lesson.html?c=${c}&amp;n=${n}#assignment">📄 ${LA.ASSIGNMENT_SETS} Assignments</a>
-                        ${p.best ? `<span class="la-best">🔥 best streak ${p.best}</span>` : ''}
-                    </div>
+                    ${p.best ? `<div class="la-step-actions"><span class="la-best">🔥 best streak ${p.best}</span></div>` : ''}
                 </div>
-            </div>`;
+            </a>`;
         }).join('');
     });
     </script>
