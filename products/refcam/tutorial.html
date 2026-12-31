@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>refCam Tutorial - Learn with Examples</title>
+    <meta name="description" content="How to use refCam, and how it finds the reference scene, guides you and matches colors.">
+    <link rel="icon" href="icon.png">
+    <link rel="stylesheet" href="../../styles/main.css">
+    <link rel="stylesheet" href="../products.css">
+</head>
+<body>
+    <div class="container narrow">
+        <nav class="page-nav" style="justify-content:flex-start;margin-bottom:20px">
+            <a href="index.html" class="back-link">← refCam</a>
+            <a href="../support.html#refcam" class="back-link">💬 Support</a>
+        </nav>
+
+        <header>
+            <h1>📷 refCam Tutorial</h1>
+            <p class="subtitle">How to use it, and how it works inside</p>
+        </header>
+
+        <main class="prose">
+            <div class="toc">
+                <strong>On this page</strong>
+                <ol>
+                    <li><a href="#quick">Quick start</a></li>
+                    <li><a href="#capture">Capture mode: the screen</a></li>
+                    <li><a href="#globe">Reading the guide globe</a></li>
+                    <li><a href="#edit">Edit mode: fix a photo you already have</a></li>
+                    <li><a href="#export">Exporting a comparison</a></li>
+                    <li><a href="#tips">Tips for good matches</a></li>
+                    <li><a href="#inside">How it works inside</a></li>
+                </ol>
+            </div>
+
+            <h2 id="quick">1. Quick start</h2>
+            <ol class="steps">
+                <li><strong>Open refCam and allow camera access.</strong>The app opens in <code>CAPTURE</code> mode.</li>
+                <li><strong>Load a reference photo.</strong>Tap <em>Load a reference photo</em> (the yellow box in the bottom right corner) and pick the picture you want to recreate.</li>
+                <li><strong>Point the phone at the same scene.</strong>Within a moment refCam finds the scene and shows an instruction, such as “Turn the phone right”.</li>
+                <li><strong>Follow the directions.</strong>Turn, tilt, level and step closer or back. refCam zooms for you.</li>
+                <li><strong>Shoot when it turns green.</strong>When you see “Perfect — take the photo!” the shutter ring is green. Tap it. The photo is saved to your photo library.</li>
+                <li><strong>Optional: tap EDIT.</strong>Fine-tune the result and export it next to the reference.</li>
+            </ol>
+
+            <h2 id="capture">2. Capture mode: the screen</h2>
+            <table class="simple">
+                <tr><th>Control</th><th>What it does</th></tr>
+                <tr><td><strong>Instruction + checklist</strong></td><td>The single most important thing to do next (Turn, Tilt, Level, Zoom), with a checklist of what is already right.</td></tr>
+                <tr><td><strong>Guide globe</strong></td><td>A 3D globe in the middle that shows every correction at once. See <a href="#globe">below</a>.</td></tr>
+                <tr><td><strong>Zoom pills</strong> (.5 · 1 · 2 · 3 · AUTO)</td><td>Pick a lens yourself, or leave <code>AUTO</code> on so refCam zooms to the reference's framing.</td></tr>
+                <tr><td><strong>Match look</strong> (top bar)</td><td>Grades color and exposure toward the reference, live. Turn it off for your camera's normal colors.</td></tr>
+                <tr><td><strong>Flash · Flip</strong> (top bar)</td><td>Flash mode, and switch between the back and front camera.</td></tr>
+                <tr><td><strong>Eye + slider</strong></td><td>Shows the reference as a see-through overlay; the slider sets how strong it is.</td></tr>
+                <tr><td><strong>Hold to compare</strong></td><td>Press and hold to show the reference in place of the live picture. Let go to return.</td></tr>
+                <tr><td><strong>Reference picture</strong> (bottom right)</td><td>Tap to choose a different reference; tap the × to remove it.</td></tr>
+                <tr><td><strong>Last photo</strong> (bottom left)</td><td>Opens the photo you just took.</td></tr>
+                <tr><td><strong>CAPTURE · EDIT</strong></td><td>Switches between the two modes.</td></tr>
+            </table>
+
+            <h3>The instructions you will see</h3>
+            <ul>
+                <li><strong>Point at the scene</strong> / <strong>Can't find the scene yet</strong>: refCam hasn't recognized the scene. Aim at what's in the reference, or zoom out to see more.</li>
+                <li><strong>Turn</strong> (left/right) and <strong>Tilt</strong> (up/down): aim toward where the reference picture sits.</li>
+                <li><strong>Rotate the phone clockwise / counter-clockwise</strong>: level the phone so the horizon matches.</li>
+                <li><strong>Zoom in / Zoom out</strong>, <strong>Walk closer</strong>, <strong>Step back</strong>: match the framing. With AUTO on you will see “Zooming in…” while the camera does it. When the lens runs out of zoom, it asks you to walk instead.</li>
+                <li><strong>Hold steady</strong>, then <strong>Perfect — take the photo!</strong></li>
+            </ul>
+
+            <h2 id="globe">3. Reading the guide globe</h2>
+            <p>The globe packs three corrections into one picture, so you can fix them together instead of one at a time.</p>
+            <figure class="figure">
+                <svg width="620" height="230" viewBox="0 0 620 230" role="img" aria-label="Guide globe: off target versus aligned">
+                    <rect width="620" height="230" rx="16" fill="#1c1c1e"/>
+                    <!-- left: off target -->
+                    <g transform="translate(155,105)">
+                        <circle r="80" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2"/>
+                        <circle r="16" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2"/>
+                        <g transform="rotate(-18)">
+                            <circle r="56" fill="none" stroke="#fff" stroke-width="2"/>
+                            <ellipse cx="18" cy="0" rx="34" ry="56" fill="none" stroke="#fff" stroke-opacity=".35"/>
+                            <ellipse cx="30" cy="0" rx="16" ry="34" fill="none" stroke="#fff" stroke-opacity=".35"/>
+                            <line x1="30" y1="0" x2="30" y2="-56" stroke="#ffd60a" stroke-width="3"/>
+                            <line x1="30" y1="0" x2="62" y2="-6" stroke="#ffd60a" stroke-width="4" stroke-linecap="round"/>
+                            <circle cx="62" cy="-6" r="6" fill="#ffd60a"/>
+                        </g>
+                    </g>
+                    <text x="155" y="212" fill="#fff" font-size="15" text-anchor="middle" font-family="-apple-system,Segoe UI,Arial">Off target: turn, level, zoom in</text>
+                    <!-- right: aligned -->
+                    <g transform="translate(465,105)">
+                        <circle r="80" fill="none" stroke="#34c759" stroke-width="3"/>
+                        <circle r="80" fill="none" stroke="#fff" stroke-width="2"/>
+                        <circle r="54" fill="none" stroke="#fff" stroke-opacity=".35"/>
+                        <circle r="28" fill="none" stroke="#fff" stroke-opacity=".35"/>
+                        <line x1="0" y1="0" x2="0" y2="-80" stroke="#ffd60a" stroke-width="3"/>
+                        <line x1="0" y1="0" x2="80" y2="0" stroke="#fff" stroke-opacity=".35"/>
+                        <line x1="0" y1="0" x2="-80" y2="0" stroke="#fff" stroke-opacity=".35"/>
+                        <line x1="0" y1="0" x2="0" y2="80" stroke="#fff" stroke-opacity=".35"/>
+                        <circle r="7" fill="#ffd60a"/>
+                    </g>
+                    <text x="465" y="212" fill="#fff" font-size="15" text-anchor="middle" font-family="-apple-system,Segoe UI,Arial">Aligned: a flat bullseye that fills the ring</text>
+                </svg>
+                <figcaption>Simplified drawing of the guide globe.</figcaption>
+            </figure>
+            <table class="simple">
+                <tr><th>Part of the globe</th><th>What it tells you</th><th>Goal</th></tr>
+                <tr><td><strong>Yellow pole</strong> (the stick and dot)</td><td>Where the reference is. Turn or tilt the phone toward it.</td><td>“Bring the yellow dot into the white circle.” The globe then faces you like a flat bullseye.</td></tr>
+                <tr><td><strong>Yellow spoke</strong></td><td>How level the phone is.</td><td>“Until the yellow spoke points straight up.”</td></tr>
+                <tr><td><strong>Globe size vs. the big ring</strong></td><td>How much zoom is needed.</td><td>The globe exactly fills the big ring. Pinch or spread two fingers if AUTO zoom is off.</td></tr>
+            </table>
+            <p>Only the parts that still need fixing stand out; the rest fades into the background. When all three are right, everything turns green.</p>
+
+            <h2 id="edit">4. Edit mode: fix a photo you already have</h2>
+            <p>Edit mode works with the photo you just took, or any photo from your library, even one taken without refCam.</p>
+            <ol class="steps">
+                <li><strong>Tap EDIT.</strong>The photo you just took appears in the bottom left box (white), the reference in the bottom right (yellow). Tap either one to change it.</li>
+                <li><strong>Tap Auto.</strong>refCam aligns the photo to the reference (scale, straighten, position) and matches its colors: “Aligned and color-matched — fine-tune below”. If the scene can't be found it still matches color only.</li>
+                <li><strong>Fine-tune with gestures.</strong>Drag, pinch and twist the photo to frame it.</li>
+                <li><strong>Fine-tune with sliders.</strong>Three tabs:
+                    <ul>
+                        <li><strong>Frame</strong>: Straighten, Zoom</li>
+                        <li><strong>Light</strong>: Exposure, Contrast, Highlights, Shadows</li>
+                        <li><strong>Color</strong>: Warmth, Tint, Saturation</li>
+                    </ul>
+                    Each slider has a reset. The overlay and “hold to compare” work here too.</li>
+                <li><strong>Tap Export.</strong></li>
+            </ol>
+
+            <h2 id="export">5. Exporting a comparison</h2>
+            <ul>
+                <li><strong>Edited photo</strong> alone, optionally cropped to the reference shape.</li>
+                <li><strong>With reference</strong>:
+                    <ul>
+                        <li><em>Left / Right</em> (side by side) or <em>Top / Bottom</em> (stacked): choose which side the reference is on.</li>
+                        <li><em>Picture in Picture</em>: choose which picture is small, its corner and its size.</li>
+                        <li>Labels (“Your photo” | “Reference”) and a black, white or no frame.</li>
+                    </ul>
+                </li>
+            </ul>
+            <p>Then <strong>Save to Photos</strong> or <strong>Share</strong>.</p>
+
+            <h2 id="tips">6. Tips for good matches</h2>
+            <ul>
+                <li><strong>Start wide.</strong> If refCam can't find the scene, zoom out or step back so more of the reference is in view.</li>
+                <li><strong>Detail helps.</strong> Buildings, signs, trees and furniture are easy to recognize. Plain walls, open sky, water and fog are hard.</li>
+                <li><strong>Things change.</strong> New paint or a missing tree is fine as long as enough stays the same. People in the picture don't matter.</li>
+                <li><strong>Good light.</strong> Very dark scenes have less detail to match.</li>
+                <li><strong>Move slowly</strong> near the end and wait for “Hold steady”.</li>
+                <li><strong>Old prints work too.</strong> Scan or photograph the print straight-on, then use that as the reference.</li>
+            </ul>
+
+            <h2 id="inside">7. How it works inside</h2>
+            <p>For the curious: everything below runs on the iPhone, about as fast as the camera delivers frames.</p>
+
+            <h3>Step 1: Find matching points</h3>
+            <p>refCam looks for <strong>corners</strong> (spots where brightness changes sharply in two directions, like the tip of a roof) in both the reference and the live camera picture. It searches at 7 sizes of each picture (an <em>image pyramid</em>) so it still works when one picture is much more zoomed in than the other. Each corner gets a short <strong>fingerprint</strong> describing the pattern around it, rotated to the corner's own direction so a tilted phone still matches. Corners with matching fingerprints are pairs.</p>
+
+            <h3>Step 2: Keep only the pairs that agree</h3>
+            <p>Some pairs are wrong. refCam repeatedly picks a few pairs at random, works out the movement they imply (shift, zoom and rotation), and counts how many other pairs agree. The movement with the most supporters wins; the rest are thrown away. This method is called <strong>RANSAC</strong>. The winner is then refined into a full perspective model (a <em>homography</em>) that tells exactly where the reference's four corners land in the live picture.</p>
+
+            <h3>Step 3: Turn geometry into instructions</h3>
+            <p>From where the reference sits in the live view, refCam works out how far to turn and tilt, how much to rotate, and the zoom factor needed. These numbers drive the instruction text and the guide globe. A smoothing filter keeps the guide steady when your hand is still and quick when you move, and it predicts slightly ahead, because a camera frame is already a little old by the time it is shown. Recent matches and frame-to-frame tracking keep the reference's position steady.</p>
+
+            <h3>Step 4: Zoom</h3>
+            <p>If the reference photo records its focal length (most phone and camera photos do), refCam uses it for a first guess, then refines the zoom from the live match and picks the right lens.</p>
+
+            <h3>Step 5: Match the look</h3>
+            <p>Over the area both pictures share, refCam compares the average and spread of each color channel and adjusts the live picture so they match. It also measures the brightness difference and nudges the camera's exposure. The graded picture is drawn with the phone's GPU, so the viewfinder shows the final look.</p>
+
+            <div class="callout">Nothing leaves your phone: no account, no upload, no network requests. See the <a href="privacy.html">privacy policy</a>.</div>
+        </main>
+
+        <footer>
+            <p>Questions? Visit <a href="../support.html#refcam" style="color:inherit">Support</a>.</p>
+        </footer>
+    </div>
+</body>
+</html>
