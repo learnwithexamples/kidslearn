@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StableCam Tutorial - Learn with Examples</title>
+    <meta name="description" content="How to use StableCam, what each merge method does, and how it aligns and merges handheld video into a long-exposure photo.">
+    <link rel="icon" href="icon.png">
+    <link rel="stylesheet" href="../../styles/main.css">
+    <link rel="stylesheet" href="../products.css">
+</head>
+<body>
+    <div class="container narrow">
+        <nav class="page-nav" style="justify-content:flex-start;margin-bottom:20px">
+            <a href="index.html" class="back-link">← StableCam</a>
+            <a href="../support.html#stablecam" class="back-link">💬 Support</a>
+        </nav>
+
+        <header>
+            <h1>📷 StableCam Tutorial</h1>
+            <p class="subtitle">How to use it, and how it works inside</p>
+        </header>
+
+        <main class="prose">
+            <div class="toc">
+                <strong>On this page</strong>
+                <ol>
+                    <li><a href="#quick">Quick start</a></li>
+                    <li><a href="#capture">The camera screen</a></li>
+                    <li><a href="#result">The result screen</a></li>
+                    <li><a href="#methods">Merge methods</a></li>
+                    <li><a href="#tips">Tips for good pictures</a></li>
+                    <li><a href="#inside">How it works inside</a></li>
+                </ol>
+            </div>
+
+            <h2 id="quick">1. Quick start</h2>
+            <ol class="steps">
+                <li><strong>Open StableCam and allow camera access.</strong>It looks and works much like the iPhone's own camera.</li>
+                <li><strong>Pick how long to expose.</strong>Tap 1s, 3s, 5s or 10s above the shutter. Longer means smoother water and longer light trails.</li>
+                <li><strong>Tap the shutter and hold still.</strong>A cross appears in the middle with a second cross that moves when the phone moves. Keep them together until the countdown ring finishes.</li>
+                <li><strong>Wait a moment.</strong>StableCam aligns the frames and merges them. A big spinner shows it is working.</li>
+                <li><strong>Try other methods.</strong>Tap the thumbnails at the bottom to see the same shot merged in different ways.</li>
+                <li><strong>Save or share.</strong>Tap Save to add the photo to your library, or Share to send it.</li>
+            </ol>
+
+            <h2 id="capture">2. The camera screen</h2>
+            <table class="simple">
+                <tr><th>Control</th><th>What it does</th></tr>
+                <tr><td><strong>Duration</strong> (1s · 3s · 5s · 10s · ∞)</td><td>How long to record. With <strong>∞</strong>, tap the shutter once to start and again to stop; a timer shows how long it has been running.</td></tr>
+                <tr><td><strong>Frames button</strong> (stack icon, bottom left)</td><td>Opens two linked sliders: the number of frames to merge and the time between them. Change one and the other follows from the duration. The default is 8 frames.</td></tr>
+                <tr><td><strong>Night mode</strong> (moon, top bar)</td><td>Turns on by itself when it is dark. It raises the sensitivity and uses exposures of about 1/4 second per frame when handheld, and up to 1 second when the phone is held very steady or rests on something. Tap to turn it off or on.</td></tr>
+                <tr><td><strong>Flash</strong> (top bar)</td><td>Keeps the light on while recording. Flash and night mode are not used together.</td></tr>
+                <tr><td><strong>Zoom pills</strong> (.5 · 1 · 2 …)</td><td>Pick a lens, as in the built-in camera.</td></tr>
+                <tr><td><strong>Portrait / landscape button</strong></td><td>Takes a landscape picture while holding the phone upright, or back. Turning the phone works too.</td></tr>
+                <tr><td><strong>Switch camera</strong> (bottom right)</td><td>Switches between the back and front cameras.</td></tr>
+                <tr><td><strong>Shutter</strong></td><td>Starts the shot. The ring counts down; the screen says “Hold Still” until it is done.</td></tr>
+            </table>
+            <p>The first and last half second of each recording are left out (at most a quarter of it at each end), because the phone usually shakes when you tap the shutter.</p>
+
+            <h2 id="result">3. The result screen</h2>
+            <table class="simple">
+                <tr><th>Control</th><th>What it does</th></tr>
+                <tr><td><strong>Method thumbnails</strong> (bottom)</td><td>Each shows the shot merged with one method. Tap one to see it large: a quick preview appears first, then the full picture.</td></tr>
+                <tr><td><strong>Frames button</strong> (top)</td><td>Shows how many frames were merged. Tap it to pick more or fewer frames from the same recording and tap Apply. No need to shoot again.</td></tr>
+                <tr><td><strong>Save</strong></td><td>Adds the photo to your library. It changes to “Saved”.</td></tr>
+                <tr><td><strong>Share</strong></td><td>Sends the photo with the usual iPhone share sheet.</td></tr>
+                <tr><td><strong>Close</strong> (×)</td><td>Returns to the camera. The recording is deleted.</td></tr>
+            </table>
+
+            <h2 id="methods">4. Merge methods</h2>
+            <p>All methods look at the same pixel in every aligned frame and combine those values into one. They differ in how they combine them. StableCam has the first four; StableCam Pro has all of them.</p>
+            <table class="simple">
+                <tr><th>Method</th><th>What it does</th><th>Try it for</th></tr>
+                <tr><td><strong>Average</strong></td><td>The mean of all frames. Moving things blur, and noise goes down.</td><td>Waterfalls, clouds, low light</td></tr>
+                <tr><td><strong>Maximum</strong></td><td>Keeps the brightest value of each pixel.</td><td>Light trails, fireworks, light painting</td></tr>
+                <tr><td><strong>Minimum</strong></td><td>Keeps the darkest value of each pixel.</td><td>Removing bright moving things, dark trails</td></tr>
+                <tr><td><strong>Object Removal</strong></td><td>Works out the background of each pixel, then averages only the frames that show it, leaving out whatever passes by.</td><td>Busy streets and landmarks without people or cars</td></tr>
+                <tr><td><strong>Median</strong> <em>(Pro)</em></td><td>The middle value of each pixel. Things that are there in fewer than half of the frames disappear.</td><td>Removing passers-by when many frames are clear</td></tr>
+                <tr><td><strong>Screen</strong> <em>(Pro)</em></td><td>Adds light the way two projectors on one screen do, without blowing out.</td><td>Stars, city lights</td></tr>
+                <tr><td><strong>Additive</strong> <em>(Pro)</em></td><td>Adds the frames together. Very bright.</td><td>Intense light trails in dark scenes</td></tr>
+                <tr><td><strong>Sigma Clip</strong> <em>(Pro)</em></td><td>An average that first drops values far from the rest, such as a bird or a flash.</td><td>Clean low-light pictures</td></tr>
+                <tr><td><strong>Motion Blur</strong> <em>(Pro)</em></td><td>A weighted average that smooths movement into soft streaks.</td><td>Silky water, moving crowds</td></tr>
+                <tr><td><strong>Lucky Imaging</strong> <em>(Pro)</em></td><td>Astronomy-style stacking: keeps the sharpest 40% of the frames, then merges them like Sigma Clip.</td><td>The Moon and stars</td></tr>
+            </table>
+            <p><strong>Median or Object Removal?</strong> Both remove things that are in fewer than half of the frames. Median stops there, so the picture keeps the noise of a single frame. Object Removal then averages every frame that matches that background, so the result is just as clean but much less noisy, which shows most in low light.</p>
+
+            <h2 id="tips">5. Tips for good pictures</h2>
+            <ul>
+                <li><strong>Hold still.</strong> Brace your elbows or lean on something. StableCam fixes small movements, not big ones.</li>
+                <li><strong>More frames, less noise.</strong> In low light use a longer duration and more frames.</li>
+                <li><strong>Moving subject, still background.</strong> Alignment uses the parts of the scene that don't move, so keep plenty of them in view.</li>
+                <li><strong>Stars:</strong> rest the phone on something solid so night mode can use 1-second frames, pick 10s or ∞, and try Screen or Lucky Imaging in StableCam Pro.</li>
+                <li><strong>Change your mind later.</strong> Use the frames button on the result screen to merge more frames from the same shot.</li>
+            </ul>
+
+            <h2 id="inside">6. How it works inside</h2>
+            <p>For the curious: everything below runs on the iPhone.</p>
+
+            <h3>Step 1: Record quietly</h3>
+            <p>The shutter starts a silent video. StableCam leaves out the shaky start and end, then picks evenly spaced frames from the rest, as many as the frames setting asks for. In night mode each video frame is a long exposure of its own, recorded with very little compression so faint detail survives.</p>
+
+            <h3>Step 2: Find matching points</h3>
+            <p>In a smaller copy of each frame StableCam looks for <strong>corners</strong> (spots where brightness changes sharply in two directions) and gives each one a short <strong>fingerprint</strong> of the pattern around it. Corners with matching fingerprints in two frames are pairs. Working on smaller copies makes this step much faster without losing accuracy.</p>
+
+            <h3>Step 3: Keep only the pairs that agree</h3>
+            <p>Some pairs are wrong, for example on moving cars. StableCam repeatedly picks a few pairs at random, works out the movement they imply, and counts how many other pairs agree. The movement with the most supporters wins (this is called <strong>RANSAC</strong>) and becomes a perspective model, a <em>homography</em>, that maps the frame onto the first one. Frames that can't be matched reliably are left out.</p>
+
+            <h3>Step 4: Merge</h3>
+            <p>Each frame is warped onto the first, then for every pixel the merge method combines the values from all frames: the mean, the brightest, the median and so on. The work is split into tiles and spread over all processor cores. A low-resolution version is shown first, so you can compare methods quickly while the full-size picture is finished.</p>
+
+            <div class="callout">Nothing leaves your phone: no account, no upload, no network requests. See the <a href="privacy.html">privacy policy</a>.</div>
+        </main>
+
+        <footer>
+            <p>Questions? Visit <a href="../support.html#stablecam" style="color:inherit">Support</a>.</p>
+        </footer>
+    </div>
+</body>
+</html>
