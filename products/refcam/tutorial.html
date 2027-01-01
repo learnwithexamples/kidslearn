@@ -36,38 +36,56 @@
             <h2 id="quick">1. Quick start</h2>
             <ol class="steps">
                 <li><strong>Open refCam and allow camera access.</strong>Everything happens on this one screen.</li>
-                <li><strong>Load a reference photo.</strong>Tap <em>Load a reference photo</em> (the yellow box in the bottom right corner) and pick the picture you want to recreate.</li>
+                <li><strong>Load a reference photo.</strong>Tap <em>Load a reference photo</em> (or the box in the bottom right corner) and pick the picture you want to recreate. It can be your own photo or one you saved from the internet.</li>
                 <li><strong>Point the phone at the same scene.</strong>Within a moment refCam finds the scene and shows an instruction, such as “Turn the phone right”.</li>
-                <li><strong>Follow the directions.</strong>Turn, tilt, level and step closer or back. refCam zooms for you.</li>
-                <li><strong>Shoot when it turns green.</strong>When you see “Perfect — take the photo!” the shutter ring is green. Tap it. The photo is saved to your photo library.</li>
+                <li><strong>Follow the directions.</strong>Turn, tilt and level the phone, and move when it asks you to. refCam zooms for you, and the percentage shows how similar your photo would be.</li>
+                <li><strong>Shoot when it turns green.</strong>From about 80% you see “Good match, take the photo!” and the shutter ring is green. Tap it. The photo is saved to your photo library.</li>
                 <li><strong>Compare.</strong>Tap the photo in the bottom left corner, then switch between <em>Your photo</em> and <em>Reference</em>.</li>
             </ol>
 
             <h2 id="capture">2. The camera screen</h2>
             <table class="simple">
                 <tr><th>Control</th><th>What it does</th></tr>
-                <tr><td><strong>Instruction + checklist</strong></td><td>The single most important thing to do next (Turn, Tilt, Level, Zoom), with a checklist of what is already right.</td></tr>
+                <tr><td><strong>Instruction + checklist</strong></td><td>The single most important thing to do next, with four <a href="#checks">checks</a> that turn green when they are right: Aim, Zoom, Level and Position.</td></tr>
                 <tr><td><strong>Guide globe</strong></td><td>A 3D globe in the middle that shows every correction at once. See <a href="#globe">below</a>.</td></tr>
+                <tr><td><strong>Percentage</strong> (next to the dot)</td><td>How similar a photo taken right now would be to the reference. See <a href="#score">below</a>.</td></tr>
                 <tr><td><strong>Zoom pills</strong> (.5 · 1 · 2 · 3 · AUTO)</td><td>Pick a lens yourself, or leave <code>AUTO</code> on so refCam zooms to the reference's framing.</td></tr>
                 <tr><td><strong>Match look</strong> (top bar)</td><td>Grades color and exposure toward the reference, live. Turn it off for your camera's normal colors.</td></tr>
-                <tr><td><strong>Flash · Flip</strong> (top bar)</td><td>Flash mode, and switch between the back and front camera.</td></tr>
+                <tr><td><strong>Flash</strong> (top bar)</td><td>Switches the flash between off, auto and on.</td></tr>
                 <tr><td><strong>Eye + slider</strong></td><td>Shows the reference as a see-through overlay; the slider sets how strong it is.</td></tr>
                 <tr><td><strong>Hold to compare</strong></td><td>Press and hold to show the reference in place of the live picture. Let go to return.</td></tr>
                 <tr><td><strong>Reference picture</strong> (bottom right)</td><td>Tap to choose a different reference; tap the × to remove it.</td></tr>
                 <tr><td><strong>Last photo</strong> (bottom left)</td><td>Opens the photo you just took, where you can compare it with the reference.</td></tr>
             </table>
 
+            <h3 id="checks">The four checks</h3>
+            <table class="simple">
+                <tr><th>Check</th><th>What it means</th><th>How to fix it</th></tr>
+                <tr><td><strong>Aim</strong></td><td>Which way the camera points.</td><td>Stay where you are and turn or tilt the phone.</td></tr>
+                <tr><td><strong>Zoom</strong></td><td>How large things appear.</td><td>AUTO does it for you, or pinch.</td></tr>
+                <tr><td><strong>Level</strong></td><td>Whether the phone is as straight as in the reference.</td><td>Rotate the phone.</td></tr>
+                <tr><td><strong>Position</strong></td><td>Where the camera is.</td><td>Move the phone or yourself: left, right, higher, lower, closer or back.</td></tr>
+            </table>
+            <p>Why are Aim and Position separate? Think of a tree in front of a house. If you <em>turn</em> the phone, the tree and the house slide across the picture together. If you <em>step</em> to the side, the tree shifts against the house and hides a different part of it. Only moving can fix that. For flat or very distant scenes Position hardly matters.</p>
+
+            <h3 id="score">The percentage: when is it good enough?</h3>
+            <p>An exact match is often hard to reach, and you rarely need one. From about <strong>80%</strong> everything turns green and it is fine to take the photo. You may still see a suggestion such as “For an even better one: move a little closer”. It is optional.</p>
+            <p>Only the picture counts, so zooming can partly make up for standing too close or too far away. Standing too far to the side costs more, because zoom can't fix it. The percentage measures how well things line up, not the colors or the light.</p>
+
             <h3>The instructions you will see</h3>
             <ul>
                 <li><strong>Point at the scene</strong> / <strong>Can't find the scene yet</strong>: refCam hasn't recognized the scene. Aim at what's in the reference, or zoom out to see more.</li>
+                <li><strong>Hold the phone sideways / upright</strong>: the reference is a landscape or a portrait picture, so hold the phone the same way.</li>
                 <li><strong>Turn</strong> (left/right) and <strong>Tilt</strong> (up/down): aim toward where the reference picture sits.</li>
                 <li><strong>Rotate the phone clockwise / counter-clockwise</strong>: level the phone so the horizon matches.</li>
-                <li><strong>Zoom in / Zoom out</strong>, <strong>Walk closer</strong>, <strong>Step back</strong>: match the framing. With AUTO on you will see “Zooming in…” while the camera does it. When the lens runs out of zoom, it asks you to walk instead.</li>
-                <li><strong>Hold steady</strong>, then <strong>Perfect — take the photo!</strong></li>
+                <li><strong>Zoom in / Zoom out</strong>: match the framing. With AUTO on you will see “Zooming in…” while the camera does it. When the lens runs out of zoom, refCam asks you to <strong>walk closer</strong> or <strong>step back</strong> instead.</li>
+                <li><strong>Sway the phone left and right</strong>, or <strong>Take a small step sideways</strong>: near and far things don't line up yet. Moving a little shows refCam what is near and what is far, so it can tell you which way to go.</li>
+                <li><strong>Move the phone left / right</strong>, <strong>Hold the phone higher / lower</strong>, <strong>Move closer</strong>, <strong>Move back</strong>: go to where the reference was taken. Keep aiming at the same spot while you move.</li>
+                <li><strong>Good match, take the photo!</strong> From about 80%. <strong>Perfect, take the photo!</strong> means all checks are right and the match is at least 90%.</li>
             </ul>
 
             <h2 id="globe">3. Reading the guide globe</h2>
-            <p>The globe packs three corrections into one picture, so you can fix them together instead of one at a time.</p>
+            <p>The globe packs three corrections (Aim, Zoom and Level) into one picture, so you can fix them together instead of one at a time. The percentage moves along with the dot.</p>
             <figure class="figure">
                 <svg width="620" height="230" viewBox="0 0 620 230" role="img" aria-label="Guide globe: off target versus aligned">
                     <rect width="620" height="230" rx="16" fill="#1c1c1e"/>
@@ -83,21 +101,24 @@
                             <line x1="30" y1="0" x2="62" y2="-6" stroke="#ffd60a" stroke-width="4" stroke-linecap="round"/>
                             <circle cx="62" cy="-6" r="6" fill="#ffd60a"/>
                         </g>
+                        <rect x="35" y="-10" width="46" height="22" rx="11" fill="#000" fill-opacity=".7"/>
+                        <text x="58" y="6" fill="#fff" font-size="14" font-weight="700" text-anchor="middle" font-family="-apple-system,Segoe UI,Arial">40%</text>
                     </g>
                     <text x="155" y="212" fill="#fff" font-size="15" text-anchor="middle" font-family="-apple-system,Segoe UI,Arial">Off target: turn, level, zoom in</text>
                     <!-- right: aligned -->
                     <g transform="translate(465,105)">
                         <circle r="80" fill="none" stroke="#34c759" stroke-width="3"/>
-                        <circle r="80" fill="none" stroke="#fff" stroke-width="2"/>
                         <circle r="54" fill="none" stroke="#fff" stroke-opacity=".35"/>
                         <circle r="28" fill="none" stroke="#fff" stroke-opacity=".35"/>
-                        <line x1="0" y1="0" x2="0" y2="-80" stroke="#ffd60a" stroke-width="3"/>
+                        <line x1="0" y1="0" x2="0" y2="-80" stroke="#34c759" stroke-width="2"/>
                         <line x1="0" y1="0" x2="80" y2="0" stroke="#fff" stroke-opacity=".35"/>
                         <line x1="0" y1="0" x2="-80" y2="0" stroke="#fff" stroke-opacity=".35"/>
                         <line x1="0" y1="0" x2="0" y2="80" stroke="#fff" stroke-opacity=".35"/>
-                        <circle r="7" fill="#ffd60a"/>
+                        <circle r="8" fill="#34c759"/>
+                        <rect x="-23" y="16" width="46" height="22" rx="11" fill="#34c759"/>
+                        <text y="32" fill="#000" font-size="14" font-weight="700" text-anchor="middle" font-family="-apple-system,Segoe UI,Arial">99%</text>
                     </g>
-                    <text x="465" y="212" fill="#fff" font-size="15" text-anchor="middle" font-family="-apple-system,Segoe UI,Arial">Aligned: a flat bullseye that fills the ring</text>
+                    <text x="465" y="212" fill="#fff" font-size="15" text-anchor="middle" font-family="-apple-system,Segoe UI,Arial">Aligned: green and fills the ring</text>
                 </svg>
                 <figcaption>Simplified drawing of the guide globe.</figcaption>
             </figure>
@@ -107,7 +128,7 @@
                 <tr><td><strong>Yellow spoke</strong></td><td>How level the phone is.</td><td>“Until the yellow spoke points straight up.”</td></tr>
                 <tr><td><strong>Globe size vs. the big ring</strong></td><td>How much zoom is needed.</td><td>The globe exactly fills the big ring. Pinch or spread two fingers if AUTO zoom is off.</td></tr>
             </table>
-            <p>Only the parts that still need fixing stand out; the rest fades into the background. When all three are right, everything turns green.</p>
+            <p>Only the parts that still need fixing stand out; the rest fades into the background. When the match is good enough, everything turns green.</p>
 
             <h2 id="tips">4. Tips for good matches</h2>
             <ul>
@@ -115,7 +136,9 @@
                 <li><strong>Detail helps.</strong> Buildings, signs, trees and furniture are easy to recognize. Plain walls, open sky, water and fog are hard.</li>
                 <li><strong>Things change.</strong> New paint or a missing tree is fine as long as enough stays the same. People in the picture don't matter.</li>
                 <li><strong>Good light.</strong> Very dark scenes have less detail to match.</li>
-                <li><strong>Move slowly</strong> near the end and wait for “Hold steady”.</li>
+                <li><strong>Move slowly</strong> near the end and watch the percentage.</li>
+                <li><strong>Don't chase 100%.</strong> If you can't stand in the right place, get as close as you can, let the zoom help, and shoot when it's green.</li>
+                <li><strong>Pictures from the internet work.</strong> refCam only needs what the picture shows. Cropped or resized copies are fine as long as there is enough detail.</li>
                 <li><strong>Old prints work too.</strong> Scan or photograph the print straight-on, then use that as the reference.</li>
             </ul>
 
@@ -129,12 +152,15 @@
             <p>Some pairs are wrong. refCam repeatedly picks a few pairs at random, works out the movement they imply (shift, zoom and rotation), and counts how many other pairs agree. The movement with the most supporters wins; the rest are thrown away. This method is called <strong>RANSAC</strong>. The winner is then refined into a full perspective model (a <em>homography</em>) that tells exactly where the reference's four corners land in the live picture.</p>
 
             <h3>Step 3: Turn geometry into instructions</h3>
-            <p>From where the reference sits in the live view, refCam works out how far to turn and tilt, how much to rotate, and the zoom factor needed. These numbers drive the instruction text and the guide globe. A smoothing filter keeps the guide steady when your hand is still and quick when you move, and it predicts slightly ahead, because a camera frame is already a little old by the time it is shown. Recent matches and frame-to-frame tracking keep the reference's position steady.</p>
+            <p>From where the reference sits in the live view, refCam works out how far to turn and tilt, how much to rotate, and the zoom factor needed. These numbers drive the instruction text, the guide globe and the percentage. A smoothing filter keeps the guide steady when your hand is still and quick when you move, and it predicts slightly ahead, because a camera frame is already a little old by the time it is shown. Recent matches and frame-to-frame tracking keep the reference's position steady.</p>
 
-            <h3>Step 4: Zoom</h3>
-            <p>If the reference photo records its focal length (most phone and camera photos do), refCam uses it for a first guess, then refines the zoom from the live match and picks the right lens.</p>
+            <h3>Step 4: Find the right place to stand</h3>
+            <p>When you stand somewhere else, near things shift against far things. This is called <strong>parallax</strong>. Turning and zooming can't undo it, so refCam checks how well near and far points agree once aim, zoom and level are accounted for. If they don't, it compares several live frames taken while you sway the phone. Together they reveal what is near and what is far, how strongly the reference was zoomed or cropped, and whether to move sideways, closer or back.</p>
 
-            <h3>Step 5: Match the look</h3>
+            <h3>Step 5: Zoom</h3>
+            <p>refCam measures how much larger or smaller things appear in the live picture than in the reference, then picks the lens and zoom that make them equal. This needs nothing but the picture itself. If the photo file also records its focal length, refCam uses that as a head start.</p>
+
+            <h3>Step 6: Match the look</h3>
             <p>Over the area both pictures share, refCam compares the average and spread of each color channel and adjusts the live picture so they match. It also measures the brightness difference and nudges the camera's exposure. The graded picture is drawn with the phone's GPU, so the viewfinder shows the final look.</p>
 
             <div class="callout">Nothing leaves your phone: no account, no upload, no network requests. See the <a href="privacy.html">privacy policy</a>.</div>
